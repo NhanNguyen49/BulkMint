@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 import { authenticatedApiFetch } from "@/lib/api/authenticated-fetch";
 import { supabase } from "@/lib/supabase";
+import { readInitialSession } from "@/lib/supabase/initial-session";
 
 type BackendStatus =
   | { state: "logged-out" }
@@ -18,6 +19,7 @@ export function AuthStatus() {
   const router = useRouter();
   const [email, setEmail] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionError, setSessionError] = useState<string | null>(null);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [backendStatus, setBackendStatus] = useState<BackendStatus>({
     state: "logged-out",
@@ -63,6 +65,7 @@ export function AuthStatus() {
     }
 
     function applySession(session: Session | null) {
+      setSessionError(null);
       setEmail(session?.user.email ?? null);
       setLoading(false);
 
@@ -80,16 +83,27 @@ export function AuthStatus() {
       }, 0);
     }
 
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active) {
-        applySession(data.session);
-      }
-    });
+    void readInitialSession(() => supabase.auth.getSession())
+      .then((session) => {
+        if (active) {
+          applySession(session);
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setSessionError(
+            error instanceof Error ? error.message : "Unable to check session",
+          );
+          setLoading(false);
+        }
+      });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      applySession(session);
+      if (active) {
+        applySession(session);
+      }
     });
 
     return () => {
@@ -112,6 +126,14 @@ export function AuthStatus() {
 
   if (loading) {
     return <p className="text-sm text-zinc-500">Checking session…</p>;
+  }
+
+  if (sessionError) {
+    return (
+      <p role="alert" className="max-w-sm text-right text-sm text-red-400">
+        Authentication unavailable: {sessionError}
+      </p>
+    );
   }
 
   if (!email) {
