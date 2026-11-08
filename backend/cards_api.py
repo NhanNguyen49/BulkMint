@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, UploadFile, status
 from pydantic import ValidationError
 
 from auth import AuthenticatedUser, get_current_user
@@ -16,8 +16,10 @@ from cards_repository import (
     CardNotFoundError,
     CardsRepositoryConfigurationError,
     CardsRepositoryError,
+    CardsRepositoryRequestError,
     get_cards_repository,
 )
+from identification_validation import identification_warnings
 from image_storage import (
     CARD_IMAGES_BUCKET,
     ImageStorageConfigurationError,
@@ -45,6 +47,12 @@ def repository_error(error: Exception) -> HTTPException:
         return HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Card storage is not configured",
+        )
+
+    if isinstance(error, CardsRepositoryRequestError):
+        return HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(error),
         )
 
     return HTTPException(
@@ -167,6 +175,10 @@ async def create_card(
     user: Annotated[AuthenticatedUser, Depends(get_current_user)],
     card_json: Annotated[str, Form(alias="card")],
     image: Annotated[UploadFile | None, File()] = None,
+    idempotency_key: Annotated[
+        str | None,
+        Header(alias="Idempotency-Key", min_length=1, max_length=200),
+    ] = None,
 ) -> CardResponse:
     try:
         card = CardCreate.model_validate_json(card_json)
@@ -176,16 +188,35 @@ async def create_card(
             detail="Invalid card payload",
         ) from error
 
+    warnings = identification_warnings(
+        card.detected_game, card.card_number,
+        text=f"{card.ebay_title}\n{card.ebay_description}",
+    )
+    if warnings or card.identification_status == "review_required" or card.validation_warnings:
+        raise HTTPException(
+            status_code=422,
+            detail="Identification review required before saving. "
+            + " ".join(warnings or ["Re-analyze a clearer image and review the game and number."]),
+        )
+
     validated_image = await read_validated_image(image) if image is not None else None
 
     try:
         repository = get_cards_repository()
         image_storage = get_image_storage() if validated_image is not None else None
-        created_card = repository.create_card(
-            owner_id=user.user_id,
-            access_token=user.access_token,
-            card=card,
-        )
+        if idempotency_key:
+            created_card = repository.create_card(
+                owner_id=user.user_id,
+                access_token=user.access_token,
+                card=card,
+                save_idempotency_key=idempotency_key,
+            )
+        else:
+            created_card = repository.create_card(
+                owner_id=user.user_id,
+                access_token=user.access_token,
+                card=card,
+            )
     except (
         CardsRepositoryConfigurationError,
         CardsRepositoryError,

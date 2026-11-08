@@ -1,20 +1,21 @@
-import base64
-import json
-from functools import lru_cache
-from typing import Annotated, Any
+from typing import Annotated
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, File, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from openai import OpenAI
 
+from analysis_jobs_api import router as analysis_jobs_router
 from app_config import AppSettings
 from auth import AuthenticatedUser, get_current_user
+from card_analysis import CardAnalysisError, get_card_analysis_service
 from card_detection_api import router as card_detection_router
-from card_models import CardCreate
+from card_detector_factory import get_card_detector
+from card_models import CardAnalysis
 from cards_api import router as cards_router
-from image_validation import read_validated_image
+from image_validation import ValidatedImage, read_validated_image
 from listing_api import router as listing_router
+from multi_card_preflight import validate_single_card_image
 
 load_dotenv()
 
@@ -26,6 +27,7 @@ app = FastAPI(
 )
 app.include_router(cards_router)
 app.include_router(card_detection_router)
+app.include_router(analysis_jobs_router)
 app.include_router(listing_router)
 
 app.add_middleware(
@@ -35,11 +37,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@lru_cache
-def get_openai_client() -> OpenAI:
-    return OpenAI()
 
 
 @app.get("/")
@@ -59,90 +56,18 @@ def me(
     return {"user_id": str(user.user_id)}
 
 
-@app.post("/analyze-card")
+def analyze_image(image: ValidatedImage) -> CardAnalysis:
+    validate_single_card_image(image, detector=get_card_detector())
+    return get_card_analysis_service().analyze(image)
+
+
+@app.post("/analyze-card", response_model=CardAnalysis)
 async def analyze_card(
     _user: Annotated[AuthenticatedUser, Depends(get_current_user)],
     file: UploadFile = File(...),
-) -> dict[str, Any]:
+) -> CardAnalysis:
     image = await read_validated_image(file)
-    base64_image = base64.b64encode(image.content).decode("utf-8")
-
-    response = get_openai_client().chat.completions.create(
-        model="gpt-4.1-mini",
-        messages=[
-            {
-                "role": "user",
-                "content": [
-                    {
-                        "type": "text",
-                        "text": """
-Analyze this trading card for a seller.
-
-First identify the trading card game. Then identify the card. Finally extract
-fields appropriate to that game's own terminology and visible card details.
-
-The detected_game value must be exactly one of:
-"Pokemon", "One Piece", "Magic: The Gathering", "Yu-Gi-Oh!",
-"Disney Lorcana", "Digimon", "Dragon Ball Super", or "Unknown".
-
-Return ONLY valid JSON in this exact format:
-
-{
-
-  "detected_game": "",
-
-  "card_name": "",
-
-  "set": "",
-
-  "card_number": "",
-
-  "rarity": "",
-
-  "condition_guess": "",
-
-  "suggested_price": "",
-
-  "ebay_title": "",
-
-  "ebay_description": ""
-
-}
-
-Rules:
-
-- Use the visible card text and card number if possible.
-
-- If the game or any field is uncertain, use "Unknown" for that value.
-
-- Do not apply One Piece-specific terminology to other games.
-
-- Keep ebay_title under 80 characters.
-
-- Make ebay_description clean and seller-friendly.
-
-- Do not include markdown.
-
-- Do not include explanations.
-
-Only return JSON.
-""",
-                    },
-                    {
-                        "type": "image_url",
-                        "image_url": {
-                            "url": f"data:{image.content_type};base64,{base64_image}"
-                        },
-                    },
-                ],
-            }
-        ],
-        max_tokens=300,
-    )
-
-    content = response.choices[0].message.content
-    if content is None:
-        raise ValueError("OpenAI returned no response content")
-
-    parsed = json.loads(content)
-    return CardCreate.model_validate(parsed).model_dump()
+    try:
+        return await run_in_threadpool(analyze_image, image)
+    except CardAnalysisError as error:
+        raise HTTPException(status_code=error.status_code, detail=str(error)) from error

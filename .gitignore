@@ -153,3 +153,18 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Card detection training data and model artifacts
+datasets/card-detection/
+backend/datasets/card-detection/
+models/card-detection/
+backend/models/card-detection/
+*.pt
+*.onnx
+*.engine
+*.tflite
+*.mlpackage/
+*.mlmodel
+
+.DS_Store
+**/.DS_Store

@@ -38,6 +38,14 @@ class CardsRepositoryError(RuntimeError):
     """Raised when Supabase cannot complete or validate a cards operation."""
 
 
+class CardsRepositoryRequestError(CardsRepositoryError):
+    """Raised when Supabase rejects a cards request with an HTTP status."""
+
+    def __init__(self, status_code: int) -> None:
+        self.status_code = status_code
+        super().__init__(f"Supabase cards request failed (HTTP {status_code})")
+
+
 class CardNotFoundError(CardsRepositoryError):
     """Raised when the requested card is missing or not owned by the caller."""
 
@@ -119,20 +127,64 @@ class SupabaseCardsRepository:
         owner_id: UUID,
         access_token: str,
         card: CardCreate,
+        save_idempotency_key: str | None = None,
     ) -> CardResponse:
-        response = self._request(
-            "POST",
-            "/rest/v1/cards",
-            access_token=access_token,
-            headers={"Prefer": "return=representation"},
-            json=card.to_database_payload(owner_id),
-            params={"select": CARD_COLUMNS},
-        )
+        if save_idempotency_key:
+            existing = self.get_by_save_idempotency_key(
+                owner_id=owner_id,
+                access_token=access_token,
+                save_idempotency_key=save_idempotency_key,
+            )
+            if existing is not None:
+                return existing
+        payload = card.to_database_payload(owner_id)
+        if save_idempotency_key:
+            payload["save_idempotency_key"] = save_idempotency_key
+        try:
+            response = self._request(
+                "POST",
+                "/rest/v1/cards",
+                access_token=access_token,
+                headers={"Prefer": "return=representation"},
+                json=payload,
+                params={"select": CARD_COLUMNS},
+            )
+        except CardsRepositoryError:
+            if save_idempotency_key:
+                existing = self.get_by_save_idempotency_key(
+                    owner_id=owner_id,
+                    access_token=access_token,
+                    save_idempotency_key=save_idempotency_key,
+                )
+                if existing is not None:
+                    return existing
+            raise
         rows = self._parse_rows(response)
         if len(rows) != 1:
             raise CardsRepositoryError("Supabase did not return exactly one created card")
 
         return rows[0]
+
+    def get_by_save_idempotency_key(
+        self,
+        *,
+        owner_id: UUID,
+        access_token: str,
+        save_idempotency_key: str,
+    ) -> CardResponse | None:
+        response = self._request(
+            "GET",
+            "/rest/v1/cards",
+            access_token=access_token,
+            params={
+                "select": CARD_COLUMNS,
+                "owner_id": f"eq.{owner_id}",
+                "save_idempotency_key": f"eq.{save_idempotency_key}",
+                "limit": "1",
+            },
+        )
+        rows = self._parse_rows(response)
+        return rows[0] if rows else None
 
     def delete_card(
         self,
@@ -222,6 +274,8 @@ class SupabaseCardsRepository:
                     json=json,
                 )
             response.raise_for_status()
+        except httpx.HTTPStatusError as error:
+            raise CardsRepositoryRequestError(error.response.status_code) from error
         except httpx.HTTPError as error:
             raise CardsRepositoryError("Supabase cards request failed") from error
 

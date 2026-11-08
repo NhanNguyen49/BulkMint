@@ -1,5 +1,4 @@
 import base64
-import json
 from collections.abc import Iterator
 from io import BytesIO
 from types import SimpleNamespace
@@ -12,6 +11,10 @@ from PIL import Image
 
 import main
 from auth import AuthenticatedUser, get_current_user
+from card_analysis import CardAnalysisService
+from card_detection_models import CardDetection, CardDetectionResponse
+from card_detector import DetectionCandidate, OpenCVCardDetector
+from card_models import CardIdentification
 from image_validation import MAX_IMAGE_BYTES
 from main import app
 
@@ -23,7 +26,7 @@ ANALYSIS_RESULT = {
     "card_number": "TEST-001",
     "rarity": "Rare",
     "condition_guess": "Near Mint",
-    "suggested_price": "$5.00",
+    "suggested_price": "Unknown",
     "ebay_title": "Test Card",
     "ebay_description": "Test description",
 }
@@ -108,16 +111,7 @@ def test_analyze_card_accepts_and_normalizes_supported_image(
     content_type: str,
     image_format: str,
 ) -> None:
-    completion = SimpleNamespace(
-        choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(ANALYSIS_RESULT)))]
-    )
-    create_completion = Mock(return_value=completion)
-    openai_client = SimpleNamespace(
-        chat=SimpleNamespace(
-            completions=SimpleNamespace(create=create_completion),
-        )
-    )
-    monkeypatch.setattr(main, "get_openai_client", lambda: openai_client)
+    parse_response = mock_analysis(monkeypatch, ANALYSIS_RESULT)
 
     response = authenticated_client.post(
         "/analyze-card",
@@ -131,9 +125,11 @@ def test_analyze_card_accepts_and_normalizes_supported_image(
     )
 
     assert response.status_code == 200
-    assert response.json() == ANALYSIS_RESULT
-    request = create_completion.call_args.kwargs
-    image_url = request["messages"][0]["content"][1]["image_url"]["url"]
+    assert response.json() == {
+        **ANALYSIS_RESULT, "identification_status": "unverified", "validation_warnings": [],
+    }
+    request = parse_response.call_args.kwargs
+    image_url = request["input"][0]["content"][0]["image_url"]
     assert image_url.startswith("data:image/jpeg;base64,")
     normalized_bytes = base64.b64decode(image_url.partition(",")[2])
     with Image.open(BytesIO(normalized_bytes)) as normalized:
@@ -163,18 +159,7 @@ def test_analyze_card_detects_representative_trading_card_games(
         "card_name": card_name,
         "card_number": card_number,
     }
-    completion = SimpleNamespace(
-        choices=[
-            SimpleNamespace(message=SimpleNamespace(content=json.dumps(result)))
-        ]
-    )
-    create_completion = Mock(return_value=completion)
-    openai_client = SimpleNamespace(
-        chat=SimpleNamespace(
-            completions=SimpleNamespace(create=create_completion),
-        )
-    )
-    monkeypatch.setattr(main, "get_openai_client", lambda: openai_client)
+    parse_response = mock_analysis(monkeypatch, result)
 
     response = authenticated_client.post(
         "/analyze-card",
@@ -183,8 +168,123 @@ def test_analyze_card_detects_representative_trading_card_games(
 
     assert response.status_code == 200
     assert response.json()["detected_game"] == detected_game
-    prompt = create_completion.call_args.kwargs["messages"][0]["content"][0][
-        "text"
-    ]
+    prompt = parse_response.call_args.kwargs["instructions"]
     assert "First identify the trading card game" in prompt
-    assert '"Magic: The Gathering"' in prompt
+    assert parse_response.call_args.kwargs["text_format"] is CardIdentification
+
+
+def test_analyze_card_rejects_confident_multi_card_image_before_ai(
+    authenticated_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    analysis_service = Mock()
+    detector = Mock()
+    detector.detect.return_value = detection_response([0.91, 0.84])
+    monkeypatch.setattr(main, "get_card_detector", lambda: detector)
+    monkeypatch.setattr(main, "get_card_analysis_service", lambda: analysis_service)
+
+    response = authenticated_client.post(
+        "/analyze-card",
+        files={"file": ("grid.png", image_bytes("PNG"), "image/png")},
+    )
+
+    assert response.status_code == 409
+    assert "Use Bulk Scan Beta" in response.json()["detail"]
+    analysis_service.analyze.assert_not_called()
+
+
+def test_analyze_card_preflight_handles_out_of_bounds_candidates(
+    authenticated_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    analysis_service = Mock()
+    detector = OpenCVCardDetector()
+    candidates = [
+        DetectionCandidate(
+            x=-1, y=0, width=2, height=2, confidence=0.91, area=4
+        ),
+        DetectionCandidate(
+            x=1, y=0, width=2, height=2, confidence=0.84, area=4
+        ),
+    ]
+    monkeypatch.setattr(detector, "_detect_candidates", lambda _image, _debug: candidates)
+    monkeypatch.setattr(main, "get_card_detector", lambda: detector)
+    monkeypatch.setattr(main, "get_card_analysis_service", lambda: analysis_service)
+
+    response = authenticated_client.post(
+        "/analyze-card",
+        files={"file": ("grid.png", image_bytes("PNG"), "image/png")},
+    )
+
+    assert response.status_code == 409
+    assert "Use Bulk Scan Beta" in response.json()["detail"]
+    analysis_service.analyze.assert_not_called()
+
+
+def test_analyze_card_allows_single_confident_detection(
+    authenticated_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    parse_response = mock_analysis(monkeypatch, ANALYSIS_RESULT)
+    detector = Mock()
+    detector.detect.return_value = detection_response([0.91])
+    monkeypatch.setattr(main, "get_card_detector", lambda: detector)
+
+    response = authenticated_client.post(
+        "/analyze-card",
+        files={"file": ("card.png", image_bytes("PNG"), "image/png")},
+    )
+
+    assert response.status_code == 200
+    parse_response.assert_called_once()
+
+
+def test_analyze_card_does_not_block_on_uncertain_extra_candidate(
+    authenticated_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    parse_response = mock_analysis(monkeypatch, ANALYSIS_RESULT)
+    detector = Mock()
+    detector.detect.return_value = detection_response([0.91, 0.42])
+    monkeypatch.setattr(main, "get_card_detector", lambda: detector)
+
+    response = authenticated_client.post(
+        "/analyze-card",
+        files={"file": ("card.png", image_bytes("PNG"), "image/png")},
+    )
+
+    assert response.status_code == 200
+    parse_response.assert_called_once()
+
+
+def detection_response(confidences: list[float]) -> CardDetectionResponse:
+    detections = [
+        CardDetection(
+            index=index,
+            x=index * 100,
+            y=0,
+            width=80,
+            height=120,
+            confidence=confidence,
+            crop_image="data:image/jpeg;base64,test",
+        )
+        for index, confidence in enumerate(confidences)
+    ]
+    return CardDetectionResponse(
+        image_width=400,
+        image_height=300,
+        count=len(detections),
+        detections=detections,
+        debug_image="data:image/jpeg;base64,test",
+    )
+
+
+def mock_analysis(monkeypatch: pytest.MonkeyPatch, result: dict[str, str]) -> Mock:
+    identification = {key: value for key, value in result.items() if key != "suggested_price"}
+    parse_response = Mock(return_value=SimpleNamespace(
+        status="completed", output=[],
+        output_parsed=CardIdentification.model_validate(identification),
+    ))
+    service = CardAnalysisService(client=Mock(responses=Mock(parse=parse_response)))
+    monkeypatch.setattr(main, "get_card_analysis_service", lambda: service)
+    return parse_response

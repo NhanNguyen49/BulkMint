@@ -6,12 +6,20 @@ import { DraftDisplay } from "./draft-display";
 import { DraftEditor } from "./draft-editor";
 import { DraftVersionSelector } from "./draft-version-selector";
 import { draftKeywords, itemSpecificRows } from "./item-specifics-table";
+import { ListingCrewStatus } from "../ai-crew";
 
 import {
-  createListingDraft,
   fetchListingDrafts,
   updateListingDraft,
 } from "@/lib/api/listing-drafts";
+import {
+  AnalysisJobError,
+  createIdempotencyKey,
+  createListingAnalysisJob,
+  isAbortError,
+  pollAnalysisJob,
+  type AnalysisJobState,
+} from "@/lib/api/analysis-jobs";
 import { errorMessage, reportUnexpectedError } from "@/lib/api/client";
 import type { DraftForm, ListingDraft } from "@/types/listings";
 
@@ -96,6 +104,7 @@ export function ListingDraftPanel({
   const [form, setForm] = useState<DraftForm | null>(null);
   const [editing, setEditing] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [generationState, setGenerationState] = useState<AnalysisJobState | null>(null);
   const [loadingDrafts, setLoadingDrafts] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,7 +112,12 @@ export function ListingDraftPanel({
   const [copySuccess, setCopySuccess] = useState<string | null>(null);
   const [imagePreviewOpen, setImagePreviewOpen] = useState(false);
   const generatedCardRef = useRef<string | null>(null);
+  const generationController = useRef<AbortController | null>(null);
   const imageTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    return () => generationController.current?.abort();
+  }, [cardId]);
 
   const closeImagePreview = useCallback(() => {
     setImagePreviewOpen(false);
@@ -154,20 +168,41 @@ export function ListingDraftPanel({
   const generateDraft = useCallback(async () => {
     if (generating) return;
 
+    const controller = new AbortController();
+    generationController.current?.abort();
+    generationController.current = controller;
     setGenerating(true);
+    setGenerationState("queued");
     setError(null);
     setSuccess(null);
     setCopySuccess(null);
 
     try {
-      const createdDraft = await createListingDraft(cardId);
+      const job = await createListingAnalysisJob(cardId, createIdempotencyKey());
+      const completed = await pollAnalysisJob(job, {
+        signal: controller.signal,
+        onUpdate: (updated) => setGenerationState(updated.state),
+      });
+      if (completed.state === "review_required") {
+        throw new AnalysisJobError(completed);
+      }
+      const createdDraft = completed.result?.draft;
+      if (!createdDraft) throw new Error("The listing job returned no draft.");
       await loadDrafts(createdDraft.id);
       setSuccess(`Draft v${createdDraft.version} created.`);
     } catch (caughtError) {
+      if (isAbortError(caughtError)) return;
       reportUnexpectedError("Listing draft generation error:", caughtError);
-      setError(errorMessage(caughtError, "Unable to generate listing draft."));
+      setError(
+        caughtError instanceof AnalysisJobError
+          ? caughtError.message
+          : errorMessage(caughtError, "Unable to generate listing draft."),
+      );
     } finally {
-      setGenerating(false);
+      if (generationController.current === controller) {
+        generationController.current = null;
+        setGenerating(false);
+      }
     }
   }, [cardId, generating, loadDrafts]);
 
@@ -301,9 +336,28 @@ export function ListingDraftPanel({
         </button>
       </div>
 
+      <ListingCrewStatus
+        state={
+          generationState === "queued" || generationState === "running"
+            ? "active"
+            : generationState === "failed"
+              ? "failed"
+              : generationState === "completed" || generationState === "review_required"
+                ? "completed"
+                : "idle"
+        }
+      />
+
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-400">
           {error}
+        </p>
+      )}
+      {(generationState === "failed" || generationState === "review_required") && error && (
+        <p role="status" className="mt-1 text-sm text-red-400">
+          {generationState === "review_required"
+            ? "Listing generation requires identification review."
+            : "Listing generation failed."}
         </p>
       )}
       {success && (
@@ -327,7 +381,9 @@ export function ListingDraftPanel({
             className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-600 border-t-green-400"
           />
           {generating
-            ? "Generating and validating your listing draft…"
+            ? generationState === "queued"
+              ? "Listing draft queued…"
+              : "Generating and validating your listing draft…"
             : "Loading draft versions…"}
         </div>
       )}

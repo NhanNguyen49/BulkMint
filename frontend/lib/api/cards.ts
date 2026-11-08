@@ -45,6 +45,7 @@ export async function analyzeCardImage(file: File): Promise<CardAnalysisResult> 
 export async function createCard(
   card: CardAnalysisResult,
   image: File | null,
+  idempotencyKey?: string,
 ): Promise<InventoryCard> {
   const formData = new FormData();
   formData.append("card", JSON.stringify(card));
@@ -54,6 +55,7 @@ export async function createCard(
 
   const response = await authenticatedApiFetch("/cards", {
     method: "POST",
+    headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
     body: formData,
   });
 

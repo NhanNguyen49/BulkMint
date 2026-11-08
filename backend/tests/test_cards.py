@@ -50,6 +50,7 @@ class FakeCardsRepository:
         self.list_limit: int | None = None
         self.create_owner_id: UUID | None = None
         self.create_access_token: str | None = None
+        self.create_idempotency_key: str | None = None
         self.created_card: CardCreate | None = None
         self.deleted_card_id: UUID | None = None
         self.update_owner_id: UUID | None = None
@@ -87,10 +88,12 @@ class FakeCardsRepository:
         owner_id: UUID,
         access_token: str,
         card: CardCreate,
+        save_idempotency_key: str | None = None,
     ) -> CardResponse:
         self.create_owner_id = owner_id
         self.create_access_token = access_token
         self.created_card = card
+        self.create_idempotency_key = save_idempotency_key
         return self.cards[0]
 
     def delete_card(
@@ -152,6 +155,7 @@ class FakeImageStorage:
         self.persist_owner_id: UUID | None = None
         self.deleted_card_id: UUID | None = None
         self.raise_on_delete: Exception | None = None
+        self.persisted_image: ValidatedImage | None = None
 
     def attach_signed_urls(
         self,
@@ -182,6 +186,7 @@ class FakeImageStorage:
         assert image.original.content_type == "image/png"
         assert image.normalized.content_type == "image/jpeg"
         self.persist_owner_id = owner_id
+        self.persisted_image = image
         self.persisted = True
         return StoredCardImage(
             image_id=IMAGE_ID,
@@ -348,6 +353,44 @@ def test_create_card_attaches_authenticated_owner(
     assert repository.created_card == CardCreate.model_validate(CARD_PAYLOAD)
 
 
+def test_create_card_forwards_save_idempotency_key(
+    authenticated_client: TestClient,
+    card_response: CardResponse,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = FakeCardsRepository([card_response])
+    monkeypatch.setattr(cards_api, "get_cards_repository", lambda: repository)
+
+    response = authenticated_client.post(
+        "/cards",
+        headers={"Idempotency-Key": "bulk-parent-0"},
+        data={"card": json.dumps(CARD_PAYLOAD)},
+    )
+
+    assert response.status_code == 201
+    assert repository.create_idempotency_key == "bulk-parent-0"
+
+
+@pytest.mark.parametrize("updates", [
+    {"detected_game": "Dragon Ball Super", "card_number": "OP13-051",
+     "identification_status": "unverified", "validation_warnings": []},
+    {"identification_status": "review_required", "ebay_title": "", "ebay_description": ""},
+    {"ebay_title": "Dragon Ball Super Boa Hancock"},
+])
+def test_create_rejects_conflicting_or_flagged_analysis(
+    authenticated_client: TestClient, card_response: CardResponse,
+    monkeypatch: pytest.MonkeyPatch, updates: dict[str, object],
+) -> None:
+    repository = FakeCardsRepository([card_response])
+    monkeypatch.setattr(cards_api, "get_cards_repository", lambda: repository)
+    response = authenticated_client.post(
+        "/cards", data={"card": json.dumps({**CARD_PAYLOAD, **updates})},
+    )
+    assert response.status_code == 422
+    assert "Identification review required" in response.json()["detail"]
+    assert repository.created_card is None
+
+
 def test_create_card_persists_owner_image(
     authenticated_client: TestClient,
     card_response: CardResponse,
@@ -369,6 +412,35 @@ def test_create_card_persists_owner_image(
     assert response.json()["image_url"] == "http://example.test/signed-image"
     assert image_storage.persisted is True
     assert image_storage.persist_owner_id == USER_ID
+
+
+def test_create_card_persists_uploaded_crop_bytes_and_never_ai_price(
+    authenticated_client: TestClient,
+    card_response: CardResponse,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = FakeCardsRepository([card_response])
+    image_storage = FakeImageStorage()
+    monkeypatch.setattr(cards_api, "get_cards_repository", lambda: repository)
+    monkeypatch.setattr(cards_api, "get_image_storage", lambda: image_storage)
+    crop = BytesIO()
+    Image.new("RGB", (17, 29), color=(210, 20, 30)).save(crop, format="PNG")
+    response = authenticated_client.post(
+        "/cards",
+        data={"card": json.dumps({**CARD_PAYLOAD, "suggested_price": "$999.99"})},
+        files={"image": ("detected-card-4.png", crop.getvalue(), "image/png")},
+    )
+    assert response.status_code == 201
+    assert repository.created_card is not None
+    assert repository.created_card.to_database_payload(USER_ID)["price_amount"] is None
+    assert image_storage.persisted_image is not None
+    assert image_storage.persisted_image.original.content == crop.getvalue()
+    with Image.open(BytesIO(image_storage.persisted_image.normalized.content)) as saved_crop:
+        assert saved_crop.size == (17, 29)
+        pixel = saved_crop.convert("RGB").getpixel((8, 14))
+        assert isinstance(pixel, tuple)
+        red, green, blue = pixel
+        assert red > 190 and green < 40 and blue < 50
 
 
 def test_create_card_deletes_card_after_clean_image_failure(

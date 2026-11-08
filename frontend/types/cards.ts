@@ -31,6 +31,8 @@ export type CardAnalysisResult = {
   suggested_price: string;
   ebay_title: string;
   ebay_description: string;
+  identification_status?: "unverified" | "review_required";
+  validation_warnings?: string[];
 };
 
 export type InventoryCard = CardAnalysisResult & {

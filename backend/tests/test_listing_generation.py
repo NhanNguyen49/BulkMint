@@ -1,3 +1,4 @@
+from dataclasses import replace
 from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
@@ -6,6 +7,7 @@ from uuid import UUID
 import pytest
 from pydantic import ValidationError
 
+from identification_validation import IdentificationReviewRequired
 from image_storage import CardImageForGeneration
 from listing_generation import (
     LISTING_GENERATION_PROMPT,
@@ -105,22 +107,27 @@ def test_generate_uses_structured_output_card_data_and_image(
 
 
 @pytest.mark.parametrize(
-    "detected_game",
-    ["Pokemon", "One Piece", "Magic: The Gathering", "Yu-Gi-Oh!"],
+    ("detected_game", "card_number"),
+    [("Pokemon", "125/197"), ("One Piece", "OP01-024"),
+     ("Magic: The Gathering", "150"), ("Yu-Gi-Oh!", "LOB-005")],
 )
 def test_generate_includes_representative_game_context(
     card_context: ListingCardContext,
     generated_output: GeneratedListingDraft,
     detected_game: str,
+    card_number: str,
 ) -> None:
-    client = FakeOpenAIClient(generated_output)
+    output = generated_output.model_copy(update={
+        "title": f"Test Card {card_number}", "item_specifics": [], "keywords": ["Test Card"],
+    })
+    client = FakeOpenAIClient(output)
     service = ListingGenerationService(client=client, model="gpt-4.1-mini")
     game_card = ListingCardContext(
         card_id=card_context.card_id,
         detected_game=detected_game,
         card_name=card_context.card_name,
         set_name=card_context.set_name,
-        card_number=card_context.card_number,
+        card_number=card_number,
         rarity=card_context.rarity,
         condition_guess=card_context.condition_guess,
         price_amount=card_context.price_amount,
@@ -169,6 +176,27 @@ def test_generate_rejects_missing_parsed_output(
     )
 
     with pytest.raises(ListingGenerationError):
+        service.generate(card=card_context, image=None)
+
+
+def test_conflicting_saved_game_prevents_model_call(
+    card_context: ListingCardContext, generated_output: GeneratedListingDraft,
+) -> None:
+    client = FakeOpenAIClient(generated_output)
+    card = replace(card_context, detected_game="Dragon Ball Super",
+                   card_name="Boa Hancock", card_number="OP13-051")
+    with pytest.raises(IdentificationReviewRequired, match="One Piece"):
+        ListingGenerationService(client=client, model="test").generate(card=card, image=None)
+    assert client.responses.calls == []
+
+
+@pytest.mark.parametrize("field", ["title", "description"])
+def test_conflicting_generated_game_is_not_returned_as_a_draft(
+    card_context: ListingCardContext, generated_output: GeneratedListingDraft, field: str,
+) -> None:
+    output = generated_output.model_copy(update={field: "Dragon Ball Super Boa Hancock"})
+    service = ListingGenerationService(client=FakeOpenAIClient(output), model="test")
+    with pytest.raises(IdentificationReviewRequired, match="Generated text mentions"):
         service.generate(card=card_context, image=None)
 
 

@@ -1,6 +1,7 @@
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from decimal import Decimal
+from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
@@ -8,6 +9,7 @@ from fastapi.testclient import TestClient
 
 import listing_api
 from auth import AuthenticatedUser, get_current_user
+from identification_validation import IdentificationReviewRequired
 from image_storage import CardImageForGeneration
 from listing_generation import LISTING_PROMPT_VERSION
 from listing_models import (
@@ -341,6 +343,51 @@ def test_create_ai_draft_discards_unverified_price_and_creates_audit(
     assert generation.calls[0]["image"] == images.image
     assert audit.events[0]["action"] == "listing_draft.created"
     assert audit.events[0]["draft_id"] == DRAFT_ID
+
+
+def test_existing_conflicted_inventory_card_cannot_generate_listing(
+    authenticated_client: TestClient, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    card = ListingCardContext(
+        card_id=CARD_ID, detected_game="Dragon Ball Super", card_name="Boa Hancock",
+        set_name=None, card_number="OP13-051", rarity=None, condition_guess=None,
+        price_amount=None, currency="USD",
+    )
+    repository = Mock(get_card_context=Mock(return_value=card))
+    generation = Mock()
+    images = Mock()
+    audit = Mock()
+    monkeypatch.setattr(listing_api, "get_listing_repository", lambda: repository)
+    monkeypatch.setattr(listing_api, "get_listing_generation_service", generation)
+    monkeypatch.setattr(listing_api, "get_image_storage", images)
+    monkeypatch.setattr(listing_api, "get_audit_repository", audit)
+    response = authenticated_client.post(f"/cards/{CARD_ID}/listing-drafts", json={})
+    assert response.status_code == 422
+    assert "One Piece" in response.json()["detail"]
+    generation.assert_not_called()
+    images.assert_not_called()
+    audit.assert_not_called()
+    repository.create_draft.assert_not_called()
+
+
+def test_conflicting_generated_listing_is_not_persisted(
+    authenticated_client: TestClient, draft_response: ListingDraftResponse,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = FakeListingRepository(draft_response)
+    audit = FakeAuditRepository()
+    generation = Mock(generate=Mock(side_effect=IdentificationReviewRequired(
+        ["Generated text conflicts with the saved game. Re-analyze or correct the card."]
+    )))
+    monkeypatch.setattr(listing_api, "get_listing_repository", lambda: repository)
+    monkeypatch.setattr(listing_api, "get_listing_generation_service", lambda: generation)
+    monkeypatch.setattr(listing_api, "get_image_storage", FakeImageStorage)
+    monkeypatch.setattr(listing_api, "get_audit_repository", lambda: audit)
+    response = authenticated_client.post(f"/cards/{CARD_ID}/listing-drafts", json={})
+    assert response.status_code == 422
+    assert "Identification review required" in response.json()["detail"]
+    assert repository.created_input is None
+    assert audit.events == []
 
 
 def test_list_and_get_drafts(

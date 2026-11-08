@@ -35,6 +35,7 @@ class ListingDraftCreate(BaseModel):
     generation_model: str
     prompt_version: str
     generated_at: datetime
+    analysis_job_id: UUID | None = None
 
     def to_database_payload(
         self,
@@ -46,6 +47,9 @@ class ListingDraftCreate(BaseModel):
         return {
             "owner_id": str(owner_id),
             "card_id": str(card_id),
+            "analysis_job_id": (
+                str(self.analysis_job_id) if self.analysis_job_id is not None else None
+            ),
             "marketplace_target": "ebay",
             "status": "draft",
             "title": self.title,

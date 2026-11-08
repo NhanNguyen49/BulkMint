@@ -13,6 +13,8 @@ def test_development_defaults_preserve_local_frontend_and_docs() -> None:
     assert settings.environment == "development"
     assert settings.cors_allowed_origins == (LOCAL_FRONTEND_ORIGIN,)
     assert settings.docs_enabled is True
+    assert settings.card_detector_backend == "opencv"
+    assert settings.card_detection_model_path is None
 
 
 def test_production_requires_explicit_cors_origins() -> None:
@@ -64,3 +66,20 @@ def test_production_rejects_unsafe_origins(origin: str) -> None:
 def test_invalid_docs_flag_is_rejected() -> None:
     with pytest.raises(AppConfigurationError, match="ENABLE_API_DOCS"):
         AppSettings.from_environment({"ENABLE_API_DOCS": "sometimes"})
+
+
+def test_card_detector_backend_configuration() -> None:
+    settings = AppSettings.from_environment(
+        {
+            "CARD_DETECTOR_BACKEND": "auto",
+            "CARD_DETECTION_MODEL_PATH": "/models/card-detector.pt",
+        }
+    )
+
+    assert settings.card_detector_backend == "auto"
+    assert settings.card_detection_model_path == "/models/card-detector.pt"
+
+
+def test_invalid_card_detector_backend_is_rejected() -> None:
+    with pytest.raises(AppConfigurationError, match="CARD_DETECTOR_BACKEND"):
+        AppSettings.from_environment({"CARD_DETECTOR_BACKEND": "coco"})

@@ -9,11 +9,12 @@ from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from card_models import CurrencyCode
+from identification_validation import require_consistent_identification
 from image_storage import CardImageForGeneration
 from listing_models import ListingDraftCreate
 from listing_repository import ListingCardContext
 
-LISTING_PROMPT_VERSION = "listing-draft-v3"
+LISTING_PROMPT_VERSION = "listing-draft-v4"
 DEFAULT_LISTING_MODEL = "gpt-4.1-mini"
 
 LISTING_GENERATION_PROMPT = """
@@ -30,6 +31,9 @@ Requirements:
   different game.
 - Use terminology appropriate to that game only when supported by the saved
   card data or image.
+- Cross-check visible branding, exact card number, and layout against the saved
+  game. Do not introduce another game into the title, description, or specifics.
+  Do not resolve conflicting or unreadable evidence by inventing metadata.
 - Produce a concise marketplace title no longer than 80 characters.
 - Produce a factual seller-friendly description.
 - Treat the saved condition as an estimate and write a cautious condition summary.
@@ -185,6 +189,7 @@ class ListingGenerationService:
         card: ListingCardContext,
         image: CardImageForGeneration | None,
     ) -> ListingDraftCreate:
+        require_consistent_identification(card.detected_game, card.card_number)
         card_context = {
             "detected_game": card.detected_game,
             "card_name": card.card_name,
@@ -234,6 +239,16 @@ class ListingGenerationService:
                 "OpenAI returned no validated listing draft"
             )
 
+        require_consistent_identification(
+            card.detected_game,
+            card.card_number,
+            text="\n".join([
+                generated.title, generated.description, generated.condition_summary,
+                generated.category_suggestion,
+                *(specific.value for specific in generated.item_specifics),
+                *generated.keywords,
+            ]),
+        )
         return generated.to_listing_draft(
             model=self.model,
             fallback_currency=card.currency,

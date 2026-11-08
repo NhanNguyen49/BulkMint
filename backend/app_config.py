@@ -7,6 +7,7 @@ PRODUCTION = "production"
 LOCAL_FRONTEND_ORIGIN = "http://localhost:3000"
 TRUE_VALUES = frozenset({"1", "true", "yes", "on"})
 FALSE_VALUES = frozenset({"0", "false", "no", "off"})
+CARD_DETECTOR_BACKENDS = frozenset({"opencv", "yolo", "auto"})
 
 
 class AppConfigurationError(RuntimeError):
@@ -63,6 +64,8 @@ class AppSettings:
     environment: str
     cors_allowed_origins: tuple[str, ...]
     docs_enabled: bool
+    card_detector_backend: str
+    card_detection_model_path: str | None
 
     @classmethod
     def from_environment(
@@ -98,9 +101,17 @@ class AppSettings:
             values.get("ENABLE_API_DOCS"),
             default=True,
         )
+        card_detector_backend = values.get("CARD_DETECTOR_BACKEND", "opencv").strip().lower()
+        if card_detector_backend not in CARD_DETECTOR_BACKENDS:
+            raise AppConfigurationError(
+                "CARD_DETECTOR_BACKEND must be one of: auto, opencv, yolo"
+            )
+        card_detection_model_path = values.get("CARD_DETECTION_MODEL_PATH", "").strip() or None
 
         return cls(
             environment=app_environment,
             cors_allowed_origins=origins,
             docs_enabled=requested_docs and not production,
+            card_detector_backend=card_detector_backend,
+            card_detection_model_path=card_detection_model_path,
         )

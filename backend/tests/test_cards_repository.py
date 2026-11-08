@@ -7,7 +7,11 @@ import httpx
 import pytest
 
 from card_models import CardCreate, CardUpdate, DetectedGame
-from cards_repository import CardNotFoundError, SupabaseCardsRepository
+from cards_repository import (
+    CardNotFoundError,
+    CardsRepositoryRequestError,
+    SupabaseCardsRepository,
+)
 
 USER_ID = UUID("c03d31fd-fe2e-45f8-8df3-fc6a1a4927bf")
 CARD_ID = UUID("089c94e8-489a-4f87-a1ee-80f25c3f4b34")
@@ -160,7 +164,7 @@ def test_repository_attaches_owner_to_created_card() -> None:
         assert payload["owner_id"] == str(USER_ID)
         assert payload["detected_game"] == CARD_PAYLOAD["detected_game"]
         assert payload["set_name"] == CARD_PAYLOAD["set"]
-        assert payload["price_amount"] == 8
+        assert payload["price_amount"] is None
         assert payload["currency"] == "USD"
         assert payload["status"] == "draft"
         assert "suggested_price" not in payload
@@ -182,6 +186,51 @@ def test_repository_attaches_owner_to_created_card() -> None:
     )
 
     assert card.id == CARD_ID
+
+
+def test_repository_reuses_existing_card_for_save_idempotency_key() -> None:
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.method)
+        assert request.method == "GET"
+        assert request.url.params["owner_id"] == f"eq.{USER_ID}"
+        assert request.url.params["save_idempotency_key"] == "eq.bulk-parent-0"
+        return httpx.Response(200, json=[DATABASE_ROW])
+
+    repository = SupabaseCardsRepository(
+        supabase_url="https://test-project.supabase.co",
+        publishable_key="test-publishable-key",
+        transport=httpx.MockTransport(handler),
+    )
+
+    card = repository.create_card(
+        owner_id=USER_ID,
+        access_token=ACCESS_TOKEN,
+        card=CardCreate.model_validate(CARD_PAYLOAD),
+        save_idempotency_key="bulk-parent-0",
+    )
+
+    assert card.id == CARD_ID
+    assert calls == ["GET"]
+
+
+def test_repository_preserves_upstream_http_status_for_diagnostics() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(400, json={"code": "42703"})
+
+    repository = SupabaseCardsRepository(
+        supabase_url="https://test-project.supabase.co",
+        publishable_key="test-publishable-key",
+        transport=httpx.MockTransport(handler),
+    )
+
+    with pytest.raises(CardsRepositoryRequestError, match="HTTP 400"):
+        repository.get_by_save_idempotency_key(
+            owner_id=USER_ID,
+            access_token=ACCESS_TOKEN,
+            save_idempotency_key="bulk-parent-0",
+        )
 
 
 def test_repository_updates_only_authenticated_owner_cards() -> None:

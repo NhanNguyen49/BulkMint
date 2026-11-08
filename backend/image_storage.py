@@ -54,6 +54,12 @@ class CardImageForGeneration:
     content_type: str
 
 
+@dataclass(frozen=True)
+class StoredAnalysisInput:
+    image_id: UUID
+    storage_path: str
+
+
 class SupabaseImageStorage:
     def __init__(
         self,
@@ -159,6 +165,121 @@ class SupabaseImageStorage:
             original_image_id=original_image_id,
             original_storage_path=images[0].storage_path,
         )
+
+    def persist_analysis_input(
+        self,
+        *,
+        owner_id: UUID,
+        access_token: str,
+        image: ValidatedImage,
+    ) -> StoredAnalysisInput:
+        image_id = uuid4()
+        storage_path = f"{owner_id}/analysis/{image_id}.{image.normalized.extension}"
+        pending = PendingCardImage(
+            image_id=image_id,
+            storage_path=storage_path,
+            image_kind="other",
+            image=image.normalized,
+        )
+        try:
+            self._request(
+                "POST",
+                "/rest/v1/card_images",
+                access_token=access_token,
+                headers={"Prefer": "return=minimal"},
+                json={
+                    "id": str(image_id),
+                    "owner_id": str(owner_id),
+                    "storage_bucket": CARD_IMAGES_BUCKET,
+                    "storage_path": storage_path,
+                    "image_kind": "other",
+                    "mime_type": image.normalized.content_type,
+                    "byte_size": image.normalized.byte_size,
+                    "sha256": image.normalized.sha256,
+                    "status": "removed",
+                },
+            )
+            self._upload_object(pending_image=pending, access_token=access_token)
+            self._request(
+                "PATCH",
+                "/rest/v1/card_images",
+                access_token=access_token,
+                params={"id": f"eq.{image_id}", "owner_id": f"eq.{owner_id}"},
+                json={"status": "active"},
+            )
+        except ImageStorageError as error:
+            try:
+                self._delete_object(
+                    storage_path=storage_path,
+                    access_token=access_token,
+                    allow_missing=True,
+                )
+                self._delete_metadata(
+                    image_id=image_id,
+                    owner_id=owner_id,
+                    access_token=access_token,
+                )
+            except ImageStorageError:
+                pass
+            raise ImageStoragePersistenceError(
+                "Analysis input image persistence failed", cleanup_complete=False
+            ) from error
+        return StoredAnalysisInput(image_id=image_id, storage_path=storage_path)
+
+    def get_image_by_id(
+        self, *, owner_id: UUID, image_id: UUID, access_token: str
+    ) -> CardImageForGeneration | None:
+        response = self._request(
+            "GET",
+            "/rest/v1/card_images",
+            access_token=access_token,
+            params={
+                "select": "storage_bucket,storage_path,mime_type",
+                "id": f"eq.{image_id}",
+                "owner_id": f"eq.{owner_id}",
+                "status": "eq.active",
+                "limit": "1",
+            },
+        )
+        body = self._json(response)
+        if not isinstance(body, list) or not body:
+            return None
+        row = body[0]
+        if not isinstance(row, dict):
+            raise ImageStorageError("Supabase returned invalid image metadata")
+        bucket = str(row["storage_bucket"])
+        storage_path = str(row["storage_path"])
+        content_type = str(row["mime_type"])
+        image_response = self._request(
+            "GET",
+            f"/storage/v1/object/authenticated/{bucket}/{quote(storage_path, safe='/')}",
+            access_token=access_token,
+        )
+        if not image_response.content:
+            raise ImageStorageError("Stored analysis image is empty")
+        return CardImageForGeneration(content=image_response.content, content_type=content_type)
+
+    def delete_analysis_input(
+        self, *, owner_id: UUID, image_id: UUID, access_token: str
+    ) -> None:
+        response = self._request(
+            "GET",
+            "/rest/v1/card_images",
+            access_token=access_token,
+            params={
+                "select": "storage_path",
+                "id": f"eq.{image_id}",
+                "owner_id": f"eq.{owner_id}",
+                "limit": "1",
+            },
+        )
+        body = self._json(response)
+        if not isinstance(body, list) or not body:
+            return
+        path = body[0].get("storage_path") if isinstance(body[0], dict) else None
+        if isinstance(path, str):
+            self._delete_object(storage_path=path, access_token=access_token, allow_missing=True)
+        self._delete_metadata(image_id=image_id, owner_id=owner_id, access_token=access_token)
 
     def attach_signed_urls(
         self,
@@ -544,11 +665,9 @@ class SupabaseImageStorage:
         json: dict[str, object] | None = None,
         content: bytes | None = None,
     ) -> httpx.Response:
-        request_headers = {
-            "apikey": self.publishable_key,
-            "Authorization": f"Bearer {access_token}",
-            **(headers or {}),
-        }
+        request_headers = {"apikey": self.publishable_key, **(headers or {})}
+        if not access_token.startswith("sb_secret_"):
+            request_headers["Authorization"] = f"Bearer {access_token}"
 
         try:
             with httpx.Client(

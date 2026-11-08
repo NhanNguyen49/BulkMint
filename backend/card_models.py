@@ -1,4 +1,3 @@
-import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Literal
@@ -6,7 +5,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-PRICE_PATTERN = re.compile(r"\d[\d,]*(?:\.\d{1,2})?")
 CardStatus = Literal["draft", "active", "listed", "sold", "archived"]
 DetectedGame = Literal[
     "Pokemon",
@@ -47,17 +45,6 @@ CurrencyCode = Annotated[
 PriceAmount = Annotated[Decimal, Field(ge=Decimal("0"), max_digits=12, decimal_places=2)]
 
 
-def parse_price(value: str) -> Decimal | None:
-    match = PRICE_PATTERN.search(value)
-    if match is None:
-        return None
-
-    try:
-        return Decimal(match.group().replace(",", "")).quantize(Decimal("0.01"))
-    except InvalidOperation:
-        return None
-
-
 def display_price(amount: object, currency: object) -> str:
     if amount is None:
         return "Unknown"
@@ -74,22 +61,32 @@ def display_price(amount: object, currency: object) -> str:
     return f"{normalized_amount} {normalized_currency}"
 
 
-class CardCreate(BaseModel):
+class CardIdentification(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    detected_game: DetectedGame = "Unknown"
+    detected_game: DetectedGame
     card_name: CardName
     set: SetName
     card_number: CardNumber
     rarity: CardRarity
     condition_guess: ConditionGuess
-    suggested_price: PriceDisplay
     ebay_title: EbayTitle
     ebay_description: EbayDescription
 
-    def to_database_payload(self, owner_id: UUID) -> dict[str, object]:
-        price_amount = parse_price(self.suggested_price)
 
+class CardAnalysis(CardIdentification):
+    suggested_price: Literal["Unknown"] = "Unknown"
+    identification_status: Literal["unverified", "review_required"] = "unverified"
+    validation_warnings: list[str] = Field(default_factory=list)
+
+
+class CardCreate(CardIdentification):
+    detected_game: DetectedGame = "Unknown"
+    suggested_price: PriceDisplay = "Unknown"
+    identification_status: Literal["unverified", "review_required"] = "unverified"
+    validation_warnings: list[str] = Field(default_factory=list)
+
+    def to_database_payload(self, owner_id: UUID) -> dict[str, object]:
         return {
             "owner_id": str(owner_id),
             "detected_game": self.detected_game,
@@ -98,7 +95,7 @@ class CardCreate(BaseModel):
             "card_number": self.card_number,
             "rarity": self.rarity,
             "condition_guess": self.condition_guess,
-            "price_amount": float(price_amount) if price_amount is not None else None,
+            "price_amount": None,
             "currency": "USD",
             "status": "draft",
         }

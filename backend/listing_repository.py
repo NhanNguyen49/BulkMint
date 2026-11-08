@@ -193,7 +193,8 @@ class SupabaseListingRepository:
         access_token: str,
         card_id: UUID,
         draft: ListingDraftCreate,
-        selected_pricing_observation_id: UUID | None,
+        selected_pricing_observation_id: UUID | None = None,
+        analysis_job_id: UUID | None = None,
     ) -> ListingDraftResponse:
         response = self._request(
             "POST",
@@ -201,7 +202,7 @@ class SupabaseListingRepository:
             access_token=access_token,
             headers={"Prefer": "return=representation"},
             params={"select": LISTING_DRAFT_COLUMNS},
-            json=draft.to_database_payload(
+            json=draft.model_copy(update={"analysis_job_id": analysis_job_id}).to_database_payload(
                 owner_id=owner_id,
                 card_id=card_id,
                 selected_pricing_observation_id=selected_pricing_observation_id,
@@ -253,6 +254,23 @@ class SupabaseListingRepository:
             raise ListingDraftNotFoundError("Listing draft not found")
         return drafts[0]
 
+    def get_draft_by_analysis_job(
+        self, *, owner_id: UUID, access_token: str, analysis_job_id: UUID
+    ) -> ListingDraftResponse | None:
+        response = self._request(
+            "GET",
+            "/rest/v1/listing_drafts",
+            access_token=access_token,
+            params={
+                "select": LISTING_DRAFT_COLUMNS,
+                "owner_id": f"eq.{owner_id}",
+                "analysis_job_id": f"eq.{analysis_job_id}",
+                "limit": "1",
+            },
+        )
+        drafts = self._parse_drafts(response)
+        return drafts[0] if drafts else None
+
     def update_draft(
         self,
         *,
@@ -295,11 +313,9 @@ class SupabaseListingRepository:
         params: dict[str, str] | None = None,
         json: dict[str, object] | None = None,
     ) -> httpx.Response:
-        request_headers = {
-            "apikey": self.publishable_key,
-            "Authorization": f"Bearer {access_token}",
-            **(headers or {}),
-        }
+        request_headers = {"apikey": self.publishable_key, **(headers or {})}
+        if not access_token.startswith("sb_secret_"):
+            request_headers["Authorization"] = f"Bearer {access_token}"
         try:
             with httpx.Client(
                 base_url=self.supabase_url,

@@ -9,6 +9,10 @@ from audit_repository import (
     get_audit_repository,
 )
 from auth import AuthenticatedUser, get_current_user
+from identification_validation import (
+    IdentificationReviewRequired,
+    require_consistent_identification,
+)
 from image_storage import (
     ImageStorageConfigurationError,
     ImageStorageError,
@@ -41,6 +45,8 @@ router = APIRouter(tags=["listing-drafts"])
 
 
 def listing_error(error: Exception) -> HTTPException:
+    if isinstance(error, IdentificationReviewRequired):
+        return HTTPException(status_code=422, detail=str(error))
     if isinstance(error, ListingCardNotFoundError):
         return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found")
     if isinstance(error, ListingDraftNotFoundError):
@@ -87,12 +93,13 @@ def create_listing_draft(
 ) -> ListingDraftResponse:
     try:
         repository = get_listing_repository()
-        audit_repository = get_audit_repository()
         card = repository.get_card_context(
             owner_id=user.user_id,
             access_token=user.access_token,
             card_id=card_id,
         )
+        require_consistent_identification(card.detected_game, card.card_number)
+        audit_repository = get_audit_repository()
         image = get_image_storage().get_card_image_for_generation(
             owner_id=user.user_id,
             card_id=card_id,
@@ -126,6 +133,7 @@ def create_listing_draft(
         )
         return created_draft
     except (
+        IdentificationReviewRequired,
         AuditRepositoryConfigurationError,
         AuditRepositoryError,
         ImageStorageConfigurationError,

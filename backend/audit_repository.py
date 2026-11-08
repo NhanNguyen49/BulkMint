@@ -90,6 +90,31 @@ class SupabaseAuditRepository:
         except httpx.HTTPError as error:
             raise AuditRepositoryError("Supabase audit request failed") from error
 
+    def listing_event_exists(self, *, owner_id: UUID, draft_id: UUID) -> bool:
+        headers = {"apikey": self.secret_key}
+        if self.authorization_token is not None:
+            headers["Authorization"] = f"Bearer {self.authorization_token}"
+        try:
+            with httpx.Client(
+                base_url=self.supabase_url, timeout=10, transport=self.transport
+            ) as client:
+                response = client.get(
+                    "/rest/v1/audit_events",
+                    headers=headers,
+                    params={
+                        "owner_id": f"eq.{owner_id}",
+                        "action": "eq.listing_draft.created",
+                        "entity_type": "eq.listing_draft",
+                        "entity_id": f"eq.{draft_id}",
+                        "limit": "1",
+                    },
+                )
+            response.raise_for_status()
+            body = response.json()
+            return isinstance(body, list) and bool(body)
+        except (httpx.HTTPError, ValueError) as error:
+            raise AuditRepositoryError("Supabase audit request failed") from error
+
 
 @lru_cache
 def get_audit_repository() -> SupabaseAuditRepository:

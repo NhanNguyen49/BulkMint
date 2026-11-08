@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { AnalysisReview } from "./components/analysis-review";
+import { AiCrewPanel } from "./components/ai-crew";
 import { AuthStatus } from "./components/auth-status";
 import { BulkDetectionPreview } from "./components/bulk-detection-preview";
 import { InventoryFiltersForm } from "./components/inventory-filters";
@@ -10,15 +11,27 @@ import { InventoryList } from "./components/inventory-list";
 import { UploadPanel } from "./components/upload-panel";
 
 import {
-  analyzeCardImage,
   archiveCardById,
   createCard,
   deleteCardById,
   fetchCards,
   updateCard,
 } from "@/lib/api/cards";
-import { errorMessage, reportUnexpectedError } from "@/lib/api/client";
+import {
+  AnalysisJobError,
+  createIdempotencyKey,
+  createIdentificationJob,
+  isAbortError,
+  pollAnalysisJob,
+  type AnalysisJobState,
+} from "@/lib/api/analysis-jobs";
+import {
+  ApiResponseError,
+  errorMessage,
+  reportUnexpectedError,
+} from "@/lib/api/client";
 import { AuthenticationRequiredError } from "@/lib/api/authenticated-fetch";
+import { AnalysisSession } from "@/lib/analysis-session";
 import { BROWSER_PREVIEW_TYPES, validateImageFile } from "@/lib/validation/images";
 import type {
   CardAnalysisResult,
@@ -39,6 +52,9 @@ export default function Home() {
   const [inventoryLoading, setInventoryLoading] = useState(true);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
+  const [analysisUseBulkScan, setAnalysisUseBulkScan] = useState(false);
+  const [analysisJobState, setAnalysisJobState] = useState<AnalysisJobState | null>(null);
+  const [bulkAnalysisActive, setBulkAnalysisActive] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [inventoryError, setInventoryError] = useState<string | null>(null);
   const [inventoryAuthRequired, setInventoryAuthRequired] = useState(false);
@@ -61,6 +77,8 @@ export default function Home() {
   );
   const [draftCardId, setDraftCardId] = useState<string | null>(null);
   const savingRef = useRef(false);
+  const analysisSession = useRef(new AnalysisSession<CardAnalysisResult>());
+  const analysisController = useRef<AbortController | null>(null);
 
   const loadInventory = useCallback(async (filters: InventoryFilters) => {
     setInventoryLoading(true);
@@ -111,6 +129,7 @@ export default function Home() {
 
   useEffect(() => {
     return () => {
+      analysisController.current?.abort();
       if (selectedImage) {
         URL.revokeObjectURL(selectedImage);
       }
@@ -118,8 +137,14 @@ export default function Home() {
   }, [selectedImage]);
 
   function selectImageFile(file: File): boolean {
+    analysisController.current?.abort();
+    analysisController.current = null;
+    analysisSession.current.select(null);
+    setAnalyzing(false);
     setUploadError(null);
     setAnalysisError(null);
+    setAnalysisUseBulkScan(false);
+    setAnalysisJobState(null);
     setSaveError(null);
     setResult(null);
     setSaved(false);
@@ -133,6 +158,7 @@ export default function Home() {
     }
 
     const contentType = file.type.trim().toLowerCase();
+    analysisSession.current.select(file);
     setSelectedFile(file);
     setSelectedImage(
       BROWSER_PREVIEW_TYPES.has(contentType) ? URL.createObjectURL(file) : null,
@@ -158,30 +184,60 @@ export default function Home() {
   }
 
   async function analyzeCard() {
-    if (!selectedFile) {
+    const request = analysisSession.current.begin();
+    if (!request) {
       setAnalysisError("Choose a card image before analyzing.");
       return;
     }
 
     setAnalyzing(true);
     setAnalysisError(null);
+    setAnalysisUseBulkScan(false);
+    setAnalysisJobState("queued");
     setSaveError(null);
     setResult(null);
     setSaved(false);
 
+    const controller = new AbortController();
+    analysisController.current?.abort();
+    analysisController.current = controller;
     try {
-      const data = await analyzeCardImage(selectedFile);
-      setResult(data);
+      const job = await createIdentificationJob(request.file, createIdempotencyKey());
+      const completed = await pollAnalysisJob(job, {
+        signal: controller.signal,
+        onUpdate: (updated) => {
+          if (analysisSession.current.isCurrent(request)) setAnalysisJobState(updated.state);
+        },
+      });
+      const data = completed.result?.analysis;
+      if (!data) throw new Error("The analysis job returned no identification result.");
+      if (analysisSession.current.complete(request, data)) setResult(data);
     } catch (error) {
+      if (!analysisSession.current.isCurrent(request)) return;
+      if (isAbortError(error)) return;
       reportUnexpectedError("Card analysis error:", error);
-      setAnalysisError(errorMessage(error, "Unable to analyze card."));
+      setAnalysisUseBulkScan(error instanceof ApiResponseError && error.status === 409);
+      setAnalysisError(
+        error instanceof AnalysisJobError
+          ? error.message
+          : errorMessage(error, "Unable to analyze card."),
+      );
     } finally {
-      setAnalyzing(false);
+      if (analysisSession.current.isCurrent(request)) setAnalyzing(false);
+      if (analysisController.current === controller) analysisController.current = null;
     }
   }
 
   async function saveCard() {
-    if (!result || saved || savingRef.current) {
+    const snapshot = analysisSession.current.forSave();
+    if (!snapshot || snapshot.result !== result || saved || savingRef.current) {
+      return;
+    }
+    if (
+      snapshot.result.identification_status === "review_required" ||
+      snapshot.result.validation_warnings?.length
+    ) {
+      setSaveError("Resolve identification warnings before saving.");
       return;
     }
 
@@ -190,15 +246,16 @@ export default function Home() {
     setSaveError(null);
 
     try {
-      const savedCard = await createCard(result, selectedFile);
+      const savedCard = await createCard(snapshot.result, snapshot.file);
       setInventory((previous) => {
         if (previous.some((card) => card.id === savedCard.id)) {
           return previous;
         }
         return [savedCard, ...previous];
       });
-      setSaved(true);
+      if (analysisSession.current.isCurrent(snapshot)) setSaved(true);
     } catch (error) {
+      if (!analysisSession.current.isCurrent(snapshot)) return;
       reportUnexpectedError("Inventory save error:", error);
       setSaveError(errorMessage(error, "Unable to save card."));
     } finally {
@@ -361,6 +418,11 @@ export default function Home() {
 
         <p className="text-zinc-400 mb-8">AI-powered TCG listing assistant</p>
 
+        <AiCrewPanel
+          identificationState={analysisJobState}
+          batchIdentificationActive={bulkAnalysisActive}
+        />
+
         <p className="mb-4 text-sm text-zinc-400">
           Supports Pokémon, One Piece, MTG, Yu-Gi-Oh!, Lorcana, Digimon,
           Dragon Ball, and more.
@@ -378,9 +440,25 @@ export default function Home() {
         />
 
         {analysisError && (
-          <p role="alert" className="mt-3 text-sm text-red-400">
-            {analysisError}
+          <div role="alert" className="mt-3 text-sm text-red-400">
+            <p>{analysisError}</p>
+            {analysisUseBulkScan && (
+              <a
+                href="#bulk-scan"
+                className="mt-2 inline-block font-semibold text-emerald-300 underline underline-offset-2"
+              >
+                Open Bulk Scan Beta
+              </a>
+            )}
+          </div>
+        )}
+        {analysisJobState && !analysisError && analysisJobState !== "completed" && analysisJobState !== "review_required" && (
+          <p role="status" className="mt-3 text-sm text-zinc-300">
+            {analysisJobState === "queued" ? "Analysis queued…" : "Analysis running…"}
           </p>
+        )}
+        {analysisJobState === "failed" && analysisError && (
+          <p role="status" className="mt-1 text-sm text-red-400">Analysis failed.</p>
         )}
 
         {result && (
@@ -393,7 +471,16 @@ export default function Home() {
           />
         )}
 
-        <BulkDetectionPreview />
+        <BulkDetectionPreview
+          selectedFile={selectedFile}
+          selectedImage={selectedImage}
+          onCardSaved={(card) => {
+            setInventory((current) =>
+              current.some((item) => item.id === card.id) ? current : [card, ...current],
+            );
+          }}
+          onBatchActivity={setBulkAnalysisActive}
+        />
 
         <div className="mt-8">
           <h2 className="text-2xl font-bold mb-4">Inventory History</h2>
