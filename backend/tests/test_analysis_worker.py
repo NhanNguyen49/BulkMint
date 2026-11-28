@@ -1,9 +1,16 @@
 from datetime import UTC, datetime
+from io import BytesIO
 from typing import Any, cast
 from uuid import UUID, uuid4
 
+import pytest
+from PIL import Image
+
+import analysis_worker
 from analysis_job_models import AnalysisJobResponse
 from analysis_worker import AnalysisWorker
+from card_models import CardAnalysis
+from image_storage import CardImageForGeneration
 
 OWNER_ID = UUID("e5cc2c8c-43a9-47d9-9f79-1dc3be8c9f5d")
 
@@ -84,3 +91,53 @@ def test_worker_crash_records_retryable_failure_for_lease_recovery() -> None:
     assert worker.run_once() is True
     assert jobs.updates[0]["status"] == "pending"
     assert jobs.updates[0]["error_code"] == "worker_failed"
+
+
+def test_worker_completes_identification_with_mocked_ai_and_cleans_input(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    image_output = BytesIO()
+    Image.new("RGB", (100, 150), color="white").save(image_output, format="JPEG")
+    job = make_job().model_copy(update={"input_image_id": uuid4()})
+    jobs = FakeJobs(job)
+
+    class FakeStorage:
+        cleaned = False
+
+        def get_image_by_id(self, **_kwargs: object) -> CardImageForGeneration:
+            return CardImageForGeneration(
+                content=image_output.getvalue(), content_type="image/jpeg"
+            )
+
+        def delete_analysis_input(self, **_kwargs: object) -> None:
+            self.cleaned = True
+
+    class FakeAI:
+        calls = 0
+
+        def analyze(self, _image: object) -> CardAnalysis:
+            self.calls += 1
+            return CardAnalysis(
+                detected_game="One Piece",
+                card_name="Monkey D. Luffy",
+                set="Romance Dawn",
+                card_number="OP01-001",
+                rarity="Rare",
+                condition_guess="Near Mint",
+                ebay_title="Monkey D. Luffy OP01-001",
+                ebay_description="Review-only draft.",
+            )
+
+    ai = FakeAI()
+    storage = FakeStorage()
+    monkeypatch.setattr(analysis_worker, "get_card_analysis_service", lambda: ai)
+    worker = AnalysisWorker.__new__(AnalysisWorker)
+    worker.worker_id = "test-worker"
+    worker.jobs = cast(Any, jobs)
+    worker.storage = cast(Any, storage)
+    worker.access_token = "test-key"
+
+    assert worker.run_once() is True
+    assert ai.calls == 1
+    assert jobs.updates[0]["status"] == "succeeded"
+    assert storage.cleaned is True

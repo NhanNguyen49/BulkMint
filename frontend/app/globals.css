@@ -170,40 +170,25 @@ body {
 }
 
 .crew-progress-rail {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0;
-  width: min(100%, 30rem);
+  gap: 6px;
+  max-width: 100%;
 }
 
 .crew-progress-dot {
-  position: relative;
   display: block;
-  width: 0.9rem;
-  height: 0.9rem;
-  border: 3px solid #687884;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border: 2px solid #687884;
   border-radius: 50%;
   background: #10191c;
 }
 
-.crew-progress-dot:not(:last-child)::after {
-  position: absolute;
-  top: 50%;
-  left: 0.75rem;
-  width: 3rem;
-  height: 3px;
-  background: #3d4a57;
-  content: "";
-}
-
 .crew-progress-dot.crew-state-active {
   border-color: #72d9ba;
-  background: #72d9ba;
-  box-shadow: 0 0 0 4px rgb(114 217 186 / 16%);
-}
-
-.crew-progress-dot.crew-state-active::after,
-.crew-progress-dot.crew-state-completed::after {
   background: #72d9ba;
 }
 

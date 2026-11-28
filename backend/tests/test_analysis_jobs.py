@@ -14,6 +14,7 @@ from analysis_job_models import (
     WorkflowError,
     WorkflowName,
 )
+from analysis_jobs_repository import AnalysisJobConflictError
 from auth import AuthenticatedUser, get_current_user
 from card_detection_models import CardDetection, CardDetectionResponse
 from card_models import CardAnalysis
@@ -84,9 +85,11 @@ class FakeAnalysisJobsRepository:
         model: str,
         prompt_version: str,
         workflow: WorkflowName = "identification",
+        request_sha256: str | None = None,
     ) -> AnalysisJobResponse:
         self.create_calls += 1
         job = make_job(status="pending", attempt_count=0, workflow=workflow)
+        job.request_sha256 = request_sha256
         self.jobs[idempotency_key] = job
         return job
 
@@ -437,6 +440,77 @@ def test_duplicate_idempotency_key_returns_original_result_without_second_ai_cal
     assert second.status_code == 202
     assert second.json()["id"] == first.json()["id"]
     assert service.calls == 0
+
+
+def test_reused_job_key_rejects_different_image_and_workflow(
+    authenticated_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = FakeAnalysisJobsRepository()
+    storage = FakeInputImageStorage()
+    monkeypatch.setattr(analysis_jobs_api, "get_analysis_jobs_repository", lambda: repository)
+    monkeypatch.setattr(analysis_jobs_api, "get_image_storage", lambda: storage)
+    first = authenticated_client.post(
+        "/analysis-jobs",
+        headers={"Idempotency-Key": "same-key"},
+        files={"file": ("Cards (1).png", image_bytes(), "image/png")},
+    )
+    other = BytesIO()
+    Image.new("RGB", (2, 2), color="black").save(other, format="PNG")
+    conflict = authenticated_client.post(
+        "/analysis-jobs",
+        headers={"Idempotency-Key": "same-key"},
+        files={"file": ("別のカード.png", other.getvalue(), "image/png")},
+    )
+    workflow_conflict = authenticated_client.post(
+        f"/analysis-jobs/listing-drafts/{CARD_ID}",
+        headers={"Idempotency-Key": "same-key"},
+    )
+    assert first.status_code == 201
+    assert conflict.status_code == 409
+    assert workflow_conflict.status_code == 409
+    assert repository.create_calls == 1
+    assert storage.calls == 1
+
+
+def test_conflicting_insert_race_reuses_matching_job(
+    authenticated_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class RacingRepository(FakeAnalysisJobsRepository):
+        def __init__(self) -> None:
+            super().__init__()
+            self.first_lookup = True
+
+        def get_by_idempotency_key(
+            self, *, owner_id: UUID, access_token: str, idempotency_key: str
+        ) -> AnalysisJobResponse | None:
+            if self.first_lookup:
+                self.first_lookup = False
+                return None
+            return super().get_by_idempotency_key(
+                owner_id=owner_id, access_token=access_token, idempotency_key=idempotency_key
+            )
+
+        def create_pending(self, **kwargs: object) -> AnalysisJobResponse:
+            job = make_job(status="pending", attempt_count=0)
+            job.request_sha256 = str(kwargs["request_sha256"])
+            self.jobs[str(kwargs["idempotency_key"])] = job
+            raise AnalysisJobConflictError("duplicate key")
+
+    repository = RacingRepository()
+    storage = FakeInputImageStorage()
+    monkeypatch.setattr(analysis_jobs_api, "get_analysis_jobs_repository", lambda: repository)
+    monkeypatch.setattr(analysis_jobs_api, "get_image_storage", lambda: storage)
+
+    response = authenticated_client.post(
+        "/analysis-jobs",
+        headers={"Idempotency-Key": "bulk-concurrent-0"},
+        files={"file": ("Cards (1).png", image_bytes(), "image/png")},
+    )
+    assert response.status_code == 202
+    assert response.json()["id"] == str(repository.jobs["bulk-concurrent-0"].id)
+    assert storage.calls == 0
 
 
 def test_provider_failure_is_persisted_as_controlled_retryable_error(

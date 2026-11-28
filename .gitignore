@@ -89,6 +89,7 @@ web_modules/
 # Next.js build output
 .next
 out
+frontend/test-artifacts/
 
 # Nuxt.js build / generate output
 .nuxt

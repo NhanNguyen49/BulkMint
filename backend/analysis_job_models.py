@@ -61,6 +61,7 @@ class AnalysisJobResponse(BaseModel):
     owner_id: UUID | None = None
     card_id: UUID | None = None
     input_image_id: UUID | None = None
+    request_sha256: str | None = None
     workflow: WorkflowName = "identification"
     status: AnalysisJobStatus
     state: AnalysisJobState = "queued"
@@ -103,6 +104,7 @@ class AnalysisJobResponse(BaseModel):
             owner_id=_optional_uuid(row.get("owner_id")),
             card_id=_optional_uuid(row.get("card_id")),
             input_image_id=_optional_uuid(row.get("input_image_id")),
+            request_sha256=row.get("request_sha256"),
             workflow=_workflow_from_row(row, result),
             status=status,
             state=_state_from_result(status, result, error),

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
@@ -85,7 +86,7 @@ class IdentificationOrchestrator:
         self,
         *,
         analysis_service: IdentificationAnalysis,
-        preflight=validate_single_card_image,
+        preflight: Callable[[ValidatedImage], object] = validate_single_card_image,
     ) -> None:
         self.analysis_service = analysis_service
         self.preflight = preflight

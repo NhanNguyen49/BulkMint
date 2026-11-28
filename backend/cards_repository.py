@@ -26,6 +26,7 @@ CARD_COLUMNS = ",".join(
         "price_amount",
         "currency",
         "status",
+        "save_request_sha256",
     )
 )
 
@@ -48,6 +49,10 @@ class CardsRepositoryRequestError(CardsRepositoryError):
 
 class CardNotFoundError(CardsRepositoryError):
     """Raised when the requested card is missing or not owned by the caller."""
+
+
+class CardIdempotencyConflictError(CardsRepositoryError):
+    """A save key was previously used with another payload."""
 
 
 class SupabaseCardsRepository:
@@ -128,7 +133,26 @@ class SupabaseCardsRepository:
         access_token: str,
         card: CardCreate,
         save_idempotency_key: str | None = None,
+        save_request_sha256: str | None = None,
     ) -> CardResponse:
+        card_response, _created = self.create_card_with_state(
+            owner_id=owner_id,
+            access_token=access_token,
+            card=card,
+            save_idempotency_key=save_idempotency_key,
+            save_request_sha256=save_request_sha256,
+        )
+        return card_response
+
+    def create_card_with_state(
+        self,
+        *,
+        owner_id: UUID,
+        access_token: str,
+        card: CardCreate,
+        save_idempotency_key: str | None,
+        save_request_sha256: str | None,
+    ) -> tuple[CardResponse, bool]:
         if save_idempotency_key:
             existing = self.get_by_save_idempotency_key(
                 owner_id=owner_id,
@@ -136,10 +160,12 @@ class SupabaseCardsRepository:
                 save_idempotency_key=save_idempotency_key,
             )
             if existing is not None:
-                return existing
+                self._check_save_fingerprint(existing, save_request_sha256)
+                return existing, False
         payload = card.to_database_payload(owner_id)
         if save_idempotency_key:
             payload["save_idempotency_key"] = save_idempotency_key
+            payload["save_request_sha256"] = save_request_sha256
         try:
             response = self._request(
                 "POST",
@@ -157,13 +183,19 @@ class SupabaseCardsRepository:
                     save_idempotency_key=save_idempotency_key,
                 )
                 if existing is not None:
-                    return existing
+                    self._check_save_fingerprint(existing, save_request_sha256)
+                    return existing, False
             raise
         rows = self._parse_rows(response)
         if len(rows) != 1:
             raise CardsRepositoryError("Supabase did not return exactly one created card")
 
-        return rows[0]
+        return rows[0], True
+
+    @staticmethod
+    def _check_save_fingerprint(existing: CardResponse, expected: str | None) -> None:
+        if expected is None or existing.save_request_sha256 != expected:
+            raise CardIdempotencyConflictError("Idempotency key belongs to a different save")
 
     def get_by_save_idempotency_key(
         self,

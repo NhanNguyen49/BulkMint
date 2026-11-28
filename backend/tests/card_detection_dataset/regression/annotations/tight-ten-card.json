@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "image": "tight-ten-card.webp",
+  "image_width": 3670,
+  "image_height": 2060,
+  "expected_count": 10,
+  "cards": [
+    {"x": 55, "y": 10, "width": 745, "height": 1005},
+    {"x": 800, "y": 10, "width": 735, "height": 1005},
+    {"x": 1535, "y": 10, "width": 730, "height": 1005},
+    {"x": 2265, "y": 10, "width": 730, "height": 1005},
+    {"x": 2995, "y": 10, "width": 665, "height": 1005},
+    {"x": 15, "y": 990, "width": 755, "height": 1060},
+    {"x": 770, "y": 990, "width": 750, "height": 1060},
+    {"x": 1520, "y": 990, "width": 750, "height": 1060},
+    {"x": 2270, "y": 990, "width": 730, "height": 1060},
+    {"x": 3000, "y": 990, "width": 660, "height": 1060}
+  ]
+}

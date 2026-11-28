@@ -1,7 +1,7 @@
 import base64
 from dataclasses import dataclass, replace
 from io import BytesIO
-from typing import Any
+from typing import Any, cast
 
 import cv2
 import numpy as np
@@ -20,6 +20,7 @@ from image_validation import ValidatedImage
 BOUNDARY_MARGIN_RATIO = 0.01
 MAX_BOUNDARY_SPAN_RATIO = 0.92
 DEBUG_JPEG_QUALITY = 88
+MAX_DEBUG_PREVIEW_DIMENSION = 1600
 MIN_RECTANGULARITY = 0.42
 ADAPTIVE_THRESHOLD_BLOCK_SIZE = 41
 ADAPTIVE_THRESHOLD_C = 7
@@ -27,6 +28,9 @@ MAX_DEBUG_DIAGNOSTICS = 300
 GRID_RECOVERY_MIN_CANDIDATES = 6
 GRID_RECOVERY_MAX_CELLS = 12
 GRID_RECOVERY_CLUSTER_TOLERANCE = 0.35
+TILED_RECOVERY_SIZE_TOLERANCE = 0.25
+TILED_RECOVERY_ALIGNMENT_TOLERANCE = 0.30
+TILED_RECOVERY_MIN_IMAGE_COVERAGE = 0.65
 
 
 class CardDetectionError(RuntimeError):
@@ -97,6 +101,7 @@ class DetectionCandidate:
     source: str = "unknown"
     rectangularity: float = 0.0
     aspect_ratio: float = 0.0
+    corners: tuple[tuple[float, float], ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -108,6 +113,7 @@ class CandidateShape:
     shape_area: float
     polygon_points: int
     used_fallback: bool
+    corners: tuple[tuple[float, float], ...]
 
 
 class OpenCVCardDetector:
@@ -213,6 +219,43 @@ class OpenCVCardDetector:
             )
 
         selected = self._suppress_and_sort(candidates, self.settings, debug_capture)
+        tiled_recovered = _recover_tiled_layout_candidates(
+            selected,
+            image_width=image_width,
+            image_height=image_height,
+            settings=self.settings,
+        )
+        if tiled_recovered:
+            retained: list[DetectionCandidate] = []
+            for candidate in selected:
+                if _candidate_spans_multiple_cells(candidate, tiled_recovered):
+                    if debug_capture is not None:
+                        debug_capture.suppressed_candidates += 1
+                    _record_lifecycle_diagnostic(
+                        debug_capture,
+                        CandidateDiagnostic(
+                            candidate_id=candidate.candidate_id,
+                            source=candidate.source,
+                            status="rejected",
+                            reason="merged multi-card candidate",
+                            x=candidate.x,
+                            y=candidate.y,
+                            width=candidate.width,
+                            height=candidate.height,
+                            area=candidate.area,
+                            aspect_ratio=candidate.aspect_ratio,
+                            rectangularity=candidate.rectangularity,
+                            confidence=candidate.confidence,
+                        ),
+                    )
+                    continue
+                retained.append(candidate)
+            selected = retained
+            selected = self._suppress_and_sort(
+                selected + tiled_recovered,
+                self.settings,
+                debug_capture,
+            )
         recovered = _recover_regular_grid_candidates(
             selected,
             image_width=image_width,
@@ -452,6 +495,7 @@ class OpenCVCardDetector:
                     source=_candidate_source(source, candidate_shape.used_fallback),
                     rectangularity=rectangularity,
                     aspect_ratio=aspect_ratio,
+                    corners=candidate_shape.corners,
                 )
             )
 
@@ -477,6 +521,9 @@ class OpenCVCardDetector:
                         shape_area=float(width * height),
                         polygon_points=len(polygon),
                         used_fallback=False,
+                        corners=tuple(
+                            (float(point[0][0]), float(point[0][1])) for point in polygon
+                        ),
                     ),
                     "",
                     len(polygon),
@@ -496,6 +543,7 @@ class OpenCVCardDetector:
 
         box = cv2.boxPoints(rect)
         box = box.astype(np.int32)
+        box_points = cast(list[list[float]], box.tolist())
         x, y, width, height = cv2.boundingRect(box)
         return (
             CandidateShape(
@@ -506,6 +554,7 @@ class OpenCVCardDetector:
                 shape_area=float(rect_width * rect_height),
                 polygon_points=len(approx),
                 used_fallback=True,
+                corners=tuple((float(point[0]), float(point[1])) for point in box_points),
             ),
             "",
             len(approx),
@@ -769,6 +818,7 @@ def _short_rejection_reason(reason: str) -> str:
         "spans image boundary": "frame",
         "outside image after clipping": "clip",
         "partial boundary candidate": "partial",
+        "merged multi-card candidate": "merged",
     }.get(reason, "reject")
 
 
@@ -990,6 +1040,153 @@ def _recover_regular_grid_candidates(
     return recovered
 
 
+def _recover_tiled_layout_candidates(
+    candidates: list[DetectionCandidate],
+    *,
+    image_width: int,
+    image_height: int,
+    settings: CardDetectionSettings,
+) -> list[DetectionCandidate]:
+    """Recover a card-dominated tiled layout from repeated, aligned card evidence.
+
+    This fallback is intentionally evidence-gated. It derives cell size, spacing,
+    phase, row count, and column count from accepted portrait candidates and the
+    image extent. It does not run for isolated or irregular cards.
+    """
+    portrait = [
+        candidate
+        for candidate in candidates
+        if settings.portrait_aspect_ratio_range[0]
+        <= candidate.aspect_ratio
+        <= settings.portrait_aspect_ratio_range[1]
+    ]
+    if len(portrait) < 2:
+        return []
+
+    median_width = float(np.median([candidate.width for candidate in portrait]))
+    median_height = float(np.median([candidate.height for candidate in portrait]))
+    consistent = [
+        candidate
+        for candidate in portrait
+        if abs(candidate.width - median_width) / median_width <= TILED_RECOVERY_SIZE_TOLERANCE
+        and abs(candidate.height - median_height) / median_height <= TILED_RECOVERY_SIZE_TOLERANCE
+    ]
+    if len(consistent) < 2:
+        return []
+    if len(consistent) >= GRID_RECOVERY_MIN_CANDIDATES:
+        return []
+    detected_coverage = sum(
+        candidate.width * candidate.height for candidate in consistent
+    ) / (image_width * image_height)
+    if detected_coverage >= TILED_RECOVERY_MIN_IMAGE_COVERAGE:
+        return []
+
+    x_centers = [candidate.x + candidate.width / 2 for candidate in consistent]
+    y_centers = [candidate.y + candidate.height / 2 for candidate in consistent]
+    x_step = _aligned_center_step(
+        x_centers,
+        y_centers,
+        primary_size=median_width,
+        orthogonal_size=median_height,
+    )
+    y_step = _aligned_center_step(
+        y_centers,
+        x_centers,
+        primary_size=median_height,
+        orthogonal_size=median_width,
+    )
+    if x_step is None and y_step is None:
+        return []
+
+    x_step = x_step or median_width
+    y_step = y_step or median_height
+    x_lattice = _lattice_centers(x_centers[0], x_step, image_width, median_width)
+    y_lattice = _lattice_centers(y_centers[0], y_step, image_height, median_height)
+    cell_count = len(x_lattice) * len(y_lattice)
+    if cell_count <= len(consistent) or cell_count > settings.max_detection_count:
+        return []
+
+    coverage = cell_count * median_width * median_height / (image_width * image_height)
+    if coverage < TILED_RECOVERY_MIN_IMAGE_COVERAGE:
+        return []
+
+    recovered: list[DetectionCandidate] = []
+    candidate_id = -200000
+    for center_y in y_lattice:
+        for center_x in x_lattice:
+            proposal = _clip_candidate_to_image(
+                DetectionCandidate(
+                    x=round(center_x - median_width / 2),
+                    y=round(center_y - median_height / 2),
+                    width=round(median_width),
+                    height=round(median_height),
+                    confidence=0.55,
+                    area=median_width * median_height,
+                    candidate_id=candidate_id,
+                    source="adaptive_tiled_recovery",
+                    rectangularity=0.65,
+                    aspect_ratio=median_width / median_height,
+                ),
+                image_width=image_width,
+                image_height=image_height,
+            )
+            candidate_id -= 1
+            if (
+                proposal is not None
+                and proposal.width >= median_width * 0.65
+                and proposal.height >= median_height * 0.65
+            ):
+                recovered.append(proposal)
+    return recovered
+
+
+def _aligned_center_step(
+    primary_centers: list[float],
+    orthogonal_centers: list[float],
+    *,
+    primary_size: float,
+    orthogonal_size: float,
+) -> float | None:
+    steps = [
+        abs(primary_centers[first] - primary_centers[second])
+        for first in range(len(primary_centers))
+        for second in range(first + 1, len(primary_centers))
+        if abs(orthogonal_centers[first] - orthogonal_centers[second])
+        <= orthogonal_size * TILED_RECOVERY_ALIGNMENT_TOLERANCE
+        and primary_size * (1 - TILED_RECOVERY_SIZE_TOLERANCE)
+        <= abs(primary_centers[first] - primary_centers[second])
+        <= primary_size * (1 + TILED_RECOVERY_SIZE_TOLERANCE)
+    ]
+    return float(np.median(steps)) if steps else None
+
+
+def _lattice_centers(
+    anchor: float,
+    step: float,
+    image_extent: int,
+    cell_extent: float,
+) -> list[float]:
+    if step <= 0:
+        return []
+    while anchor - step >= 0:
+        anchor -= step
+    centers: list[float] = []
+    center = anchor
+    while center - cell_extent / 2 < image_extent:
+        if center + cell_extent / 2 > 0:
+            centers.append(center)
+        center += step
+    return centers
+
+
+def _candidate_spans_multiple_cells(
+    candidate: DetectionCandidate,
+    cells: list[DetectionCandidate],
+) -> bool:
+    overlapped_cells = sum(_contained_overlap(cell, candidate) > 0.65 for cell in cells)
+    return overlapped_cells > 1
+
+
 def _cluster_grid_centers(values: list[float], tolerance: float) -> list[float]:
     clusters: list[list[float]] = []
     for value in sorted(values):
@@ -1087,15 +1284,21 @@ def render_debug_preview(
     detections: list[CardDetection],
 ) -> str:
     preview = image.copy()
+    preview.thumbnail(
+        (MAX_DEBUG_PREVIEW_DIMENSION, MAX_DEBUG_PREVIEW_DIMENSION),
+        Image.Resampling.LANCZOS,
+    )
+    scale_x = preview.width / image.width
+    scale_y = preview.height / image.height
     draw = ImageDraw.Draw(preview)
     font = ImageFont.load_default()
 
     for detection in detections:
-        x1 = detection.x
-        y1 = detection.y
-        x2 = detection.x + detection.width
-        y2 = detection.y + detection.height
-        draw.rectangle((x1, y1, x2, y2), outline=(34, 197, 94), width=6)
+        x1 = round(detection.x * scale_x)
+        y1 = round(detection.y * scale_y)
+        x2 = round((detection.x + detection.width) * scale_x)
+        y2 = round((detection.y + detection.height) * scale_y)
+        draw.rectangle((x1, y1, x2, y2), outline=(34, 197, 94), width=4)
         label = str(detection.index)
         text_bbox = draw.textbbox((x1, y1), label, font=font)
         text_width = text_bbox[2] - text_bbox[0]
@@ -1119,8 +1322,10 @@ def render_crop_preview(
     candidate: DetectionCandidate,
     settings: CardDetectionSettings,
 ) -> str:
-    x1, y1, x2, y2 = _padded_crop_bounds(image, candidate, settings)
-    crop = image.crop((x1, y1, x2, y2))
+    crop = _perspective_crop(image, candidate)
+    if crop is None:
+        x1, y1, x2, y2 = _padded_crop_bounds(image, candidate, settings)
+        crop = image.crop((x1, y1, x2, y2))
 
     # Only normalize obvious portrait cards. Landscape cards intentionally remain landscape.
     if candidate.height > candidate.width and crop.width > crop.height:
@@ -1142,6 +1347,48 @@ def render_crop_preview(
     return f"data:image/jpeg;base64,{encoded}"
 
 
+def _perspective_crop(
+    image: Image.Image,
+    candidate: DetectionCandidate,
+) -> Image.Image | None:
+    if candidate.corners is None or len(candidate.corners) != 4:
+        return None
+    points = np.asarray(candidate.corners, dtype=np.float32)
+    sums = points.sum(axis=1)
+    differences = np.diff(points, axis=1).reshape(-1)
+    ordered = np.asarray(
+        [
+            points[np.argmin(sums)],
+            points[np.argmin(differences)],
+            points[np.argmax(sums)],
+            points[np.argmax(differences)],
+        ],
+        dtype=np.float32,
+    )
+    top_left, top_right, bottom_right, bottom_left = ordered
+    width = round(
+        max(
+            np.linalg.norm(bottom_right - bottom_left),
+            np.linalg.norm(top_right - top_left),
+        )
+    )
+    height = round(
+        max(
+            np.linalg.norm(top_right - bottom_right),
+            np.linalg.norm(top_left - bottom_left),
+        )
+    )
+    if width <= 1 or height <= 1:
+        return None
+    destination = np.asarray(
+        [[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]],
+        dtype=np.float32,
+    )
+    transform = cv2.getPerspectiveTransform(ordered, destination)
+    warped = cv2.warpPerspective(np.asarray(image.convert("RGB")), transform, (width, height))
+    return Image.fromarray(warped)
+
+
 def _pil_to_jpeg_data_uri(image: Image.Image, *, quality: int) -> str:
     output = BytesIO()
     image.save(output, format="JPEG", quality=quality, optimize=True)
@@ -1154,7 +1401,11 @@ def _padded_crop_bounds(
     candidate: DetectionCandidate,
     settings: CardDetectionSettings,
 ) -> tuple[int, int, int, int]:
-    padding = round(max(candidate.width, candidate.height) * settings.crop_padding_ratio)
+    # Tiled cards share boundaries. Padding a recovered cell pulls neighboring
+    # cards into its preview and saved inventory image.
+    padding = 0 if candidate.source == "adaptive_tiled_recovery" else round(
+        max(candidate.width, candidate.height) * settings.crop_padding_ratio
+    )
     x1 = max(0, candidate.x - padding)
     y1 = max(0, candidate.y - padding)
     x2 = min(image.width, candidate.x + candidate.width + padding)

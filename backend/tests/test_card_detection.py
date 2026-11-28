@@ -1,4 +1,5 @@
 import base64
+import json
 from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
@@ -311,6 +312,24 @@ def test_crop_padding_is_clamped_to_image_boundaries() -> None:
     assert crop.height > candidate.height
 
 
+def test_tiled_recovery_crop_does_not_include_neighboring_card() -> None:
+    image = Image.new("RGB", (200, 150), color=(220, 30, 30))
+    ImageDraw.Draw(image).rectangle((0, 0, 99, 149), fill=(20, 40, 160))
+    candidate = DetectionCandidate(
+        x=0, y=0, width=100, height=150, confidence=0.55, area=15000,
+        source="adaptive_tiled_recovery",
+    )
+
+    crop = decode_data_uri_image(
+        render_crop_preview(image, candidate, CardDetectionSettings(crop_padding_ratio=0.1))
+    )
+
+    assert crop.size == (100, 150)
+    pixel = crop.convert("RGB").getpixel((95, 75))
+    assert isinstance(pixel, tuple)
+    assert pixel[2] > pixel[0]
+
+
 @pytest.mark.parametrize(
     ("candidate", "expected"),
     [
@@ -422,6 +441,37 @@ def test_real_nine_card_fixture_has_nine_distinct_complete_detections() -> None:
     assert all(
         max(_box_iou(detected, expected) for detected in detected_boxes) >= 0.70
         for expected in ground_truth
+    )
+    assert all(
+        _box_iou(first, second) < 0.20
+        for index, first in enumerate(detected_boxes)
+        for second in detected_boxes[index + 1 :]
+    )
+
+
+@pytest.mark.parametrize("fixture_name", ["real-nine-card.png", "tight-ten-card.webp"])
+def test_real_regression_dataset_has_distinct_complete_detections(
+    fixture_name: str,
+) -> None:
+    dataset = Path(__file__).parent / "card_detection_dataset" / "regression"
+    fixture = dataset / "images" / fixture_name
+    annotation = json.loads(
+        (dataset / "annotations" / f"{fixture.stem}.json").read_text()
+    )
+    response = OpenCVCardDetector().detect(validated_image_from_bytes(fixture.read_bytes()))
+    detected_boxes = [
+        (detection.x, detection.y, detection.width, detection.height)
+        for detection in response.detections
+    ]
+    expected_boxes = [
+        (card["x"], card["y"], card["width"], card["height"])
+        for card in annotation["cards"]
+    ]
+
+    assert response.count == annotation["expected_count"]
+    assert all(
+        max(_box_iou(detected, expected) for detected in detected_boxes) >= 0.65
+        for expected in expected_boxes
     )
     assert all(
         _box_iou(first, second) < 0.20
@@ -653,3 +703,4 @@ def test_crop_response_size_stays_bounded_for_large_images() -> None:
 
     assert max(crop.size) <= CardDetectionSettings().max_crop_dimension
     assert len(response.detections[0].crop_image) < 300_000
+    assert max(decode_data_uri_image(response.debug_image).size) <= 1600

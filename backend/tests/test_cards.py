@@ -11,7 +11,7 @@ from PIL import Image
 import cards_api
 from auth import AuthenticatedUser, get_current_user
 from card_models import CardCreate, CardResponse, CardUpdate
-from cards_repository import CardNotFoundError
+from cards_repository import CardIdempotencyConflictError, CardNotFoundError
 from image_storage import (
     ImageStorageDeletionError,
     ImageStoragePersistenceError,
@@ -51,6 +51,7 @@ class FakeCardsRepository:
         self.create_owner_id: UUID | None = None
         self.create_access_token: str | None = None
         self.create_idempotency_key: str | None = None
+        self.saved_by_key: dict[str, CardResponse] = {}
         self.created_card: CardCreate | None = None
         self.deleted_card_id: UUID | None = None
         self.update_owner_id: UUID | None = None
@@ -95,6 +96,29 @@ class FakeCardsRepository:
         self.created_card = card
         self.create_idempotency_key = save_idempotency_key
         return self.cards[0]
+
+    def create_card_with_state(
+        self,
+        *,
+        owner_id: UUID,
+        access_token: str,
+        card: CardCreate,
+        save_idempotency_key: str,
+        save_request_sha256: str,
+    ) -> tuple[CardResponse, bool]:
+        existing = self.saved_by_key.get(save_idempotency_key)
+        if existing is not None:
+            if existing.save_request_sha256 != save_request_sha256:
+                raise CardIdempotencyConflictError("Idempotency key belongs to a different save")
+            return existing, False
+        created = self.create_card(
+            owner_id=owner_id,
+            access_token=access_token,
+            card=card,
+            save_idempotency_key=save_idempotency_key,
+        ).model_copy(update={"save_request_sha256": save_request_sha256})
+        self.saved_by_key[save_idempotency_key] = created
+        return created, True
 
     def delete_card(
         self,
@@ -369,6 +393,32 @@ def test_create_card_forwards_save_idempotency_key(
 
     assert response.status_code == 201
     assert repository.create_idempotency_key == "bulk-parent-0"
+
+
+def test_duplicate_save_reuses_card_and_rejects_changed_payload(
+    authenticated_client: TestClient,
+    card_response: CardResponse,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = FakeCardsRepository([card_response])
+    monkeypatch.setattr(cards_api, "get_cards_repository", lambda: repository)
+    monkeypatch.setattr(cards_api, "get_image_storage", lambda: FakeImageStorage())
+    key = "bulk-save-aa409ed1-09ed-4b7a-a36a-477b75192d42-0"
+    first = authenticated_client.post(
+        "/cards", headers={"Idempotency-Key": key}, data={"card": json.dumps(CARD_PAYLOAD)}
+    )
+    retry = authenticated_client.post(
+        "/cards", headers={"Idempotency-Key": key}, data={"card": json.dumps(CARD_PAYLOAD)}
+    )
+    conflict = authenticated_client.post(
+        "/cards",
+        headers={"Idempotency-Key": key},
+        data={"card": json.dumps({**CARD_PAYLOAD, "card_name": "Different Card"})},
+    )
+    assert first.status_code == retry.status_code == 201
+    assert first.json()["id"] == retry.json()["id"]
+    assert conflict.status_code == 409
+    assert len(repository.saved_by_key) == 1
 
 
 @pytest.mark.parametrize("updates", [

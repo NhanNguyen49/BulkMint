@@ -18,18 +18,26 @@ import {
 import { detectCardsInImage } from "@/lib/api/detection";
 import { errorMessage, reportUnexpectedError } from "@/lib/api/client";
 import { BulkCropSession } from "@/lib/bulk-crop-session";
+import { createClient } from "@/lib/supabase/client";
 import {
   batchProgress,
+  bulkSaveKey,
   bulkStatusLabel,
+  canRestoreBatch,
+  compactBatchItems,
   createBatchItems,
+  createUploadId,
+  expandPersistedBatchItems,
+  fileSha256,
   formatBulkAnalysisError,
   mergePersistedBatchItems,
+  retryBatchKey,
   isBulkSaveEligible,
-  parentFileKey,
   runBoundedBatch,
   shouldSubmitBatchJob,
   statusAfterBatchError,
   type BulkAnalysisItem,
+  type PersistedBulkAnalysis,
 } from "@/lib/bulk-analysis-batch";
 import type { CardAnalysisResult, InventoryCard } from "@/types/cards";
 import type {
@@ -95,6 +103,11 @@ export function BulkDetectionPreview({
   const batchRevision = useRef(0);
   const batchController = useRef<AbortController | null>(null);
   const batchStorageKey = "bulkmint-bulk-analysis";
+  const uploadId = useRef<string | null>(null);
+  const sourceSha256 = useRef<string | null>(null);
+  const ownerId = useRef<string | null>(null);
+  const firstSelection = useRef(true);
+  const [identityReady, setIdentityReady] = useState(false);
   const [showDetectorDebug, setShowDetectorDebug] = useState(false);
   const [detectionError, setDetectionError] = useState<string | null>(null);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
@@ -115,7 +128,6 @@ export function BulkDetectionPreview({
     cropSession.current.selectParent(selectedFile);
     detectionRevision.current += 1;
     // A parent-image change invalidates detection, crop analysis, and save feedback.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setResult(null);
     setDetectedParentFile(null);
     setSelectedDetectionIndex(null);
@@ -141,47 +153,70 @@ export function BulkDetectionPreview({
 
   useEffect(() => {
     if (!selectedFile || typeof window === "undefined") return;
-    try {
-      const raw = window.sessionStorage.getItem(batchStorageKey);
-      if (!raw) return;
-      const saved = JSON.parse(raw) as {
-        parentKey?: string;
-        result?: CardDetectionResponse;
-        items?: BulkAnalysisItem[];
-      };
-      if (saved.parentKey !== parentFileKey(selectedFile) || !saved.result || !saved.items?.length) return;
-      // Restores durable batch state after a page refresh.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setResult((current) => current ?? saved.result!);
-      setDetectedParentFile((current) => current ?? selectedFile);
-      setBatchItems((current) => mergePersistedBatchItems(current, saved.items!));
-    } catch {
-      window.sessionStorage.removeItem(batchStorageKey);
-    }
+    let active = true;
+    const mayRestore = firstSelection.current;
+    firstSelection.current = false;
+    uploadId.current = createUploadId();
+    sourceSha256.current = null;
+    ownerId.current = null;
+    setIdentityReady(false);
+    void Promise.all([
+      fileSha256(selectedFile),
+      createClient().auth.getSession(),
+    ]).then(([digest, sessionResult]) => {
+      if (!active || selectedFileRef.current !== selectedFile) return;
+      sourceSha256.current = digest;
+      ownerId.current = sessionResult.data.session?.user.id ?? null;
+      let saved: PersistedBulkAnalysis | null = null;
+      try {
+        const raw = window.sessionStorage.getItem(batchStorageKey);
+        saved = raw ? JSON.parse(raw) as PersistedBulkAnalysis : null;
+      } catch {
+        // Invalid or obsolete session state is discarded below.
+      }
+      if (mayRestore && canRestoreBatch(saved, digest, ownerId.current)) {
+        uploadId.current = saved.uploadId;
+        setResult((current) => current ?? saved.result);
+        setDetectedParentFile((current) => current ?? selectedFile);
+        setBatchItems((current) => mergePersistedBatchItems(current, expandPersistedBatchItems(saved)));
+      } else {
+        window.sessionStorage.removeItem(batchStorageKey);
+      }
+      setIdentityReady(true);
+    }).catch(() => {
+      if (active) setDetectionError("Unable to read the selected image.");
+    });
+    return () => { active = false; };
   }, [selectedFile]);
 
   useEffect(() => {
     if (
       typeof window === "undefined" ||
       !selectedFile ||
+      !identityReady ||
+      !uploadId.current ||
+      !sourceSha256.current ||
+      !ownerId.current ||
       !result ||
       detectedParentFile !== selectedFile ||
       !batchItems.length
     ) return;
     try {
       window.sessionStorage.setItem(batchStorageKey, JSON.stringify({
-        parentKey: parentFileKey(selectedFile),
+        ownerId: ownerId.current,
+        uploadId: uploadId.current,
+        sourceSha256: sourceSha256.current,
         result,
-        items: batchItems,
+        items: compactBatchItems(batchItems),
       }));
     } catch {
       return;
     }
-  }, [batchItems, detectedParentFile, result, selectedFile]);
+  }, [batchItems, detectedParentFile, identityReady, result, selectedFile]);
 
   async function detectCards() {
     const parentFile = selectedFile;
-    if (!parentFile) {
+    if (!parentFile || !identityReady) {
       setDetectionError("Upload an image above before detecting cards.");
       return;
     }
@@ -203,6 +238,7 @@ export function BulkDetectionPreview({
     batchController.current?.abort();
     batchController.current = null;
     batchRevision.current += 1;
+    uploadId.current = createUploadId();
     onBatchActivity?.(false);
     const requestRevision = ++detectionRevision.current;
 
@@ -216,7 +252,7 @@ export function BulkDetectionPreview({
       ) return;
       setResult(detectionResult);
       setDetectedParentFile(parentFile);
-      setBatchItems(createBatchItems(detectionResult.detections, parentFileKey(parentFile)));
+      setBatchItems(createBatchItems(detectionResult.detections, uploadId.current!));
     } catch (error) {
       if (requestRevision !== detectionRevision.current) return;
       reportUnexpectedError("Bulk detection error:", error);
@@ -227,6 +263,7 @@ export function BulkDetectionPreview({
   }
 
   function clearResults() {
+    window.sessionStorage.removeItem(batchStorageKey);
     analysisController.current?.abort();
     analysisController.current = null;
     batchController.current?.abort();
@@ -371,8 +408,8 @@ export function BulkDetectionPreview({
     try {
       if (batchRevision.current !== revision || !batchController.current) return;
       const signal = batchController.current.signal;
-      const retryKey = !item.job && item.status === "failed"
-        ? `${item.idempotencyKey}-retry-${Date.now()}`
+      const retryKey = item.job?.state === "failed"
+        ? retryBatchKey(uploadId.current!, item.index)
         : item.idempotencyKey;
       update({ status: "queued", error: null, idempotencyKey: retryKey });
       const cropFile = cropFileFromDataUri(item.cropImage, item.index);
@@ -387,6 +424,7 @@ export function BulkDetectionPreview({
       const completed = await pollAnalysisJob(job, {
         signal,
         onUpdate: (updated) => {
+          submittedJob = updated;
           diagnostic(updated, updated.state);
           update({ job: updated, status: updated.state });
         },
@@ -407,9 +445,10 @@ export function BulkDetectionPreview({
       });
     } catch (error) {
       if (batchRevision.current !== revision || isAbortError(error)) return;
+      if (error instanceof AnalysisJobError) submittedJob = error.job;
       diagnostic(submittedJob, submittedJob?.state);
       update({
-        status: statusAfterBatchError(submittedJob),
+        status: statusAfterBatchError(submittedJob, stage),
         job: submittedJob,
         error: error instanceof AnalysisJobError
           ? `Analysis job failed (${error.job.error?.code ?? "unknown"}): ${error.message}`
@@ -425,9 +464,9 @@ export function BulkDetectionPreview({
     batchController.current = new AbortController();
     const sourceItems = batchItems.length === result.detections.length
       ? batchItems
-      : createBatchItems(result.detections, parentFileKey(selectedFile!));
+      : createBatchItems(result.detections, uploadId.current!);
     const queue = sourceItems.filter((item) =>
-      item.status === "idle" || item.status === "failed" || item.status === "queued" || item.status === "running"
+      item.status === "idle" || item.status === "failed" || item.status === "stalled" || item.status === "queued" || item.status === "running"
     );
     if (!queue.length) return;
     setBatchItems(sourceItems.map((item) => item.status === "failed"
@@ -498,7 +537,9 @@ export function BulkDetectionPreview({
       const card = await createCard(
         request.result,
         request.cropFile,
-        selectedDetectionIndex === null ? undefined : `bulk-save-${parentFileKey(selectedFile!)}-${selectedDetectionIndex}`,
+        selectedDetectionIndex === null || !uploadId.current
+          ? undefined
+          : bulkSaveKey(uploadId.current, selectedDetectionIndex),
       );
       if (!cropSession.current.completeSave(request)) return;
       setSaving(false);
@@ -521,6 +562,8 @@ export function BulkDetectionPreview({
     if (!selectedFile || batchSaving || batchRunning) return;
     const revision = batchRevision.current;
     const parent = selectedFile;
+    const saveUploadId = uploadId.current;
+    if (!saveUploadId) return;
     const eligible = batchItems.filter((item) =>
       isBulkSaveEligible(item) && (!onlyFailed || item.saveStatus === "failed"),
     );
@@ -555,12 +598,13 @@ export function BulkDetectionPreview({
         const card = await createCard(
           reviewed,
           cropFileFromDataUri(item.cropImage, item.index),
-          `bulk-save-${parentFileKey(parent)}-${item.index}`,
+          bulkSaveKey(saveUploadId, item.index),
         );
         if (batchRevision.current !== revision || selectedFileRef.current !== parent) return;
         setBatchItems((current) => current.map((entry) => entry.index === item.index
           ? { ...entry, saveStatus: "saved", savedCardId: card.id, saveError: null }
           : entry));
+        if (selectedDetectionIndex === item.index) setSaved(true);
         onCardSaved?.(card);
       } catch (error) {
         if (batchRevision.current !== revision || selectedFileRef.current !== parent) return;
@@ -582,8 +626,8 @@ export function BulkDetectionPreview({
       <div>
         <h2 className="text-2xl font-bold">Bulk Scan Beta</h2>
         <p className="mt-1 text-sm text-zinc-400">
-          Detection is local and deterministic. AI analysis runs only after you
-          select one crop and choose to analyze it.
+          Detection is local and deterministic. Choose a crop to analyze it alone,
+          or use Analyze All Cards to process the batch.
         </p>
       </div>
 
@@ -618,7 +662,7 @@ export function BulkDetectionPreview({
         <button
           type="button"
           onClick={() => void detectCards()}
-          disabled={!selectedFile || detecting || analyzing || saving}
+          disabled={!selectedFile || !identityReady || detecting || analyzing || saving}
           className="rounded-xl bg-green-500 px-5 py-3 font-semibold text-black transition hover:bg-green-400 disabled:bg-zinc-600 disabled:text-zinc-300"
         >
           {detecting ? "Detecting…" : "Detect Cards"}
@@ -938,6 +982,7 @@ export function BulkDetectionPreview({
                           <p className="text-sm text-zinc-400">
                             {progress.completed}/{progress.total} completed · {progress.processing} processing
                             {progress.failed ? ` · ${progress.failed} failed` : ""}
+                            {progress.stalled ? ` · ${progress.stalled} stalled` : ""}
                             {progress.needsReview ? ` · ${progress.needsReview} needs review` : ""}
                           </p>
                         </div>
@@ -974,6 +1019,8 @@ export function BulkDetectionPreview({
                                   <span className="text-xs text-amber-200">Skipped</span>
                                 ) : item.status === "failed" ? (
                                   <span className="text-xs text-red-300">Retry</span>
+                                ) : item.status === "stalled" ? (
+                                  <span className="text-xs text-amber-200">Resume</span>
                                 ) : (
                                   <span className="text-xs text-zinc-500">{bulkStatusLabel(item.status)}</span>
                                 )}

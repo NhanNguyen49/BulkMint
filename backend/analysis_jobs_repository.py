@@ -15,6 +15,7 @@ ANALYSIS_JOB_COLUMNS = ",".join(
         "owner_id",
         "card_id",
         "input_image_id",
+        "request_sha256",
         "workflow",
         "status",
         "provider",
@@ -114,6 +115,7 @@ class SupabaseAnalysisJobsRepository:
         model: str,
         prompt_version: str,
         workflow: str = "identification",
+        request_sha256: str | None = None,
         card_id: UUID | None = None,
         input_image_id: UUID | None = None,
     ) -> AnalysisJobResponse:
@@ -131,6 +133,7 @@ class SupabaseAnalysisJobsRepository:
                 "model": model,
                 "prompt_version": prompt_version,
                 "idempotency_key": idempotency_key,
+                "request_sha256": request_sha256,
                 "card_id": str(card_id) if card_id else None,
                 "input_image_id": str(input_image_id) if input_image_id else None,
             },

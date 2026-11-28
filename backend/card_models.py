@@ -109,6 +109,7 @@ class CardResponse(CardCreate):
     status: CardStatus = "draft"
     image_id: UUID | None = None
     image_url: str | None = None
+    save_request_sha256: str | None = None
 
     @classmethod
     def from_database_row(cls, row: object) -> "CardResponse":
@@ -128,6 +129,7 @@ class CardResponse(CardCreate):
                 "price_amount": row.get("price_amount"),
                 "currency": row.get("currency") or "USD",
                 "status": row.get("status") or "draft",
+                "save_request_sha256": row.get("save_request_sha256"),
                 "suggested_price": display_price(
                     row.get("price_amount"),
                     row.get("currency"),

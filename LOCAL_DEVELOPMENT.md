@@ -45,8 +45,8 @@ uv run mypy main.py
 uv run pytest
 ```
 
-No backend test suite exists yet, so `pytest` will report that no tests were
-collected until tests are added in a later phase.
+The backend test suite includes the card detection regression fixtures. For the
+local mock HTTP/database and browser workflows, see [Bulk E2E testing](docs/BULK_E2E.md).
 
 ## Frontend
 

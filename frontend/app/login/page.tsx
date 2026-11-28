@@ -42,7 +42,7 @@ export default function LoginPage() {
           Use an existing Supabase email-password account.
         </p>
 
-        <form onSubmit={login} className="mt-8 space-y-5">
+        <form method="post" onSubmit={login} className="mt-8 space-y-5">
           <div>
             <label htmlFor="email" className="block text-sm text-zinc-300">
               Email

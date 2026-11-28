@@ -5,7 +5,7 @@ import type { CardDetectionResponse } from "@/types/detection";
 
 export type BulkAnalysisStage = "prepare" | "submit" | "poll" | "result";
 
-export type BulkAnalysisStatus = AnalysisJobState | "idle";
+export type BulkAnalysisStatus = AnalysisJobState | "idle" | "stalled";
 export type BulkSaveStatus = "idle" | "saving" | "saved" | "failed" | "skipped";
 export type BulkAnalysisForm = Pick<CardAnalysisResult, "detected_game" | "card_name" | "set" | "card_number" | "rarity" | "condition_guess">;
 
@@ -26,14 +26,61 @@ export type BulkAnalysisItem = {
   saveError: string | null;
 };
 
-export function parentFileKey(file: File): string {
-  return `${file.name}:${file.size}:${file.lastModified}`;
+const UPLOAD_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function createUploadId(): string {
+  return crypto.randomUUID();
+}
+
+export async function fileSha256(file: File): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export function canRestoreBatch(
+  saved: PersistedBulkAnalysis | null,
+  digest: string,
+  ownerId: string | null,
+): saved is PersistedBulkAnalysis {
+  return Boolean(
+    saved &&
+    ownerId &&
+    saved.ownerId === ownerId &&
+    UPLOAD_ID_PATTERN.test(saved.uploadId) &&
+    saved.sourceSha256 === digest &&
+    saved.result &&
+    Array.isArray(saved.result.detections) &&
+    Array.isArray(saved.items) &&
+    saved.items.length === saved.result.detections.length &&
+    saved.items.length > 0 &&
+    saved.items.every((item) => {
+      if (!Number.isSafeInteger(item.index) || item.index < 0 ||
+        typeof item.idempotencyKey !== "string" ||
+        !saved.result.detections.some((detection) => detection.index === item.index)) return false;
+      const base = `bulk-${saved.uploadId}-${item.index}`;
+      const suffix = item.idempotencyKey.slice(base.length);
+      return item.idempotencyKey.startsWith(base) &&
+        (suffix === "" || (suffix.startsWith("-r-") && UPLOAD_ID_PATTERN.test(suffix.slice(3))));
+    })
+  );
+}
+
+export function bulkSaveKey(uploadId: string, index: number): string {
+  if (!UPLOAD_ID_PATTERN.test(uploadId) || !Number.isSafeInteger(index) || index < 0) {
+    throw new Error("Invalid bulk upload identity");
+  }
+  return `bulk-save-${uploadId}-${index}`;
+}
+
+export function retryBatchKey(uploadId: string, index: number): string {
+  return `${bulkSaveKey(uploadId, index).replace("bulk-save-", "bulk-")}-r-${createUploadId()}`;
 }
 
 export function createBatchItems(
   detections: CardDetection[],
-  parentKey: string,
+  uploadId: string,
 ): BulkAnalysisItem[] {
+  if (!UPLOAD_ID_PATTERN.test(uploadId)) throw new Error("Invalid bulk upload identity");
   return detections.map((detection) => ({
     index: detection.index,
     detection,
@@ -45,7 +92,7 @@ export function createBatchItems(
     form: null,
     identificationEdited: false,
     error: null,
-    idempotencyKey: `bulk-${parentKey}-${detection.index}`,
+    idempotencyKey: `bulk-${uploadId}-${detection.index}`,
     saveStatus: "idle",
     savedCardId: null,
     saveError: null,
@@ -59,6 +106,7 @@ export function batchProgress(items: BulkAnalysisItem[]) {
       item.status === "completed" || item.status === "review_required"
     ).length,
     processing: items.filter((item) => item.status === "queued" || item.status === "running").length,
+    stalled: items.filter((item) => item.status === "stalled").length,
     failed: items.filter((item) => item.status === "failed").length,
     needsReview: items.filter((item) => item.status === "review_required").length,
   };
@@ -67,11 +115,12 @@ export function batchProgress(items: BulkAnalysisItem[]) {
 function statusRank(status: BulkAnalysisStatus): number {
   return {
     idle: 0,
-    failed: 1,
-    queued: 2,
-    running: 3,
-    review_required: 4,
-    completed: 5,
+    stalled: 1,
+    failed: 2,
+    queued: 3,
+    running: 4,
+    review_required: 5,
+    completed: 6,
   }[status];
 }
 
@@ -93,7 +142,7 @@ export function isTerminalBulkStatus(status: BulkAnalysisStatus): boolean {
 }
 
 export function shouldSubmitBatchJob(item: BulkAnalysisItem): boolean {
-  return item.job === null;
+  return item.job === null || item.job.state === "failed";
 }
 
 export function isBulkSaveEligible(item: BulkAnalysisItem): boolean {
@@ -110,13 +159,18 @@ export function isBulkSaveEligible(item: BulkAnalysisItem): boolean {
 
 export function statusAfterBatchError(
   job: AnalysisJob | null,
+  stage?: BulkAnalysisStage,
 ): BulkAnalysisStatus {
+  if (job && stage === "poll" && ["queued", "running"].includes(job.state)) {
+    return "stalled";
+  }
   return job?.state ?? "failed";
 }
 
 export function bulkStatusLabel(status: BulkAnalysisStatus): string {
   if (status === "running") return "processing";
   if (status === "review_required") return "needs review";
+  if (status === "stalled") return "polling stalled";
   return status;
 }
 
@@ -145,6 +199,13 @@ export function formatBulkAnalysisError(
       : " (browser reported TypeError)";
     return `Network error while ${stageLabel}${detail}. Check the local API connection and try again.`;
   }
+  if (
+    stage === "poll" &&
+    error instanceof Error &&
+    error.message === "The worker did not complete this job within the polling window."
+  ) {
+    return "Polling timed out. The job may still be queued or running. Resume to check the existing job; no duplicate job will be created.";
+  }
   if (error instanceof Error && error.message) {
     return `${stageLabel} failed: ${error.message}`;
   }
@@ -168,7 +229,27 @@ export async function runBoundedBatch<T>(
 }
 
 export type PersistedBulkAnalysis = {
-  parentKey: string;
+  ownerId: string;
+  uploadId: string;
+  sourceSha256: string;
   result: CardDetectionResponse;
-  items: BulkAnalysisItem[];
+  items: PersistedBulkAnalysisItem[];
 };
+
+export type PersistedBulkAnalysisItem = Omit<BulkAnalysisItem, "detection" | "cropImage">;
+
+export function compactBatchItems(items: BulkAnalysisItem[]): PersistedBulkAnalysisItem[] {
+  return items.map(({ detection, cropImage, ...state }) => {
+    void detection;
+    void cropImage;
+    return state;
+  });
+}
+
+export function expandPersistedBatchItems(saved: PersistedBulkAnalysis): BulkAnalysisItem[] {
+  const byIndex = new Map(saved.items.map((item) => [item.index, item]));
+  return createBatchItems(saved.result.detections, saved.uploadId).map((item) => ({
+    ...item,
+    ...byIndex.get(item.index),
+  }));
+}

@@ -9,6 +9,8 @@ import time
 from datetime import UTC, datetime
 from uuid import UUID
 
+from dotenv import load_dotenv
+
 from analysis_job_models import AnalysisJobResponse, ListingStepOutput
 from analysis_jobs_repository import (
     AnalysisJobNotFoundError,
@@ -33,6 +35,8 @@ from orchestration import (
 
 LOGGER = logging.getLogger(__name__)
 LEASE_SECONDS = 300
+
+load_dotenv()
 
 
 class AnalysisWorker:

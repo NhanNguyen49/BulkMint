@@ -1,6 +1,8 @@
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from decimal import Decimal
+from threading import Barrier, Lock
 from uuid import UUID
 
 import httpx
@@ -8,6 +10,7 @@ import pytest
 
 from card_models import CardCreate, CardUpdate, DetectedGame
 from cards_repository import (
+    CardIdempotencyConflictError,
     CardNotFoundError,
     CardsRepositoryRequestError,
     SupabaseCardsRepository,
@@ -196,7 +199,7 @@ def test_repository_reuses_existing_card_for_save_idempotency_key() -> None:
         assert request.method == "GET"
         assert request.url.params["owner_id"] == f"eq.{USER_ID}"
         assert request.url.params["save_idempotency_key"] == "eq.bulk-parent-0"
-        return httpx.Response(200, json=[DATABASE_ROW])
+        return httpx.Response(200, json=[{**DATABASE_ROW, "save_request_sha256": "a" * 64}])
 
     repository = SupabaseCardsRepository(
         supabase_url="https://test-project.supabase.co",
@@ -209,10 +212,68 @@ def test_repository_reuses_existing_card_for_save_idempotency_key() -> None:
         access_token=ACCESS_TOKEN,
         card=CardCreate.model_validate(CARD_PAYLOAD),
         save_idempotency_key="bulk-parent-0",
+        save_request_sha256="a" * 64,
     )
 
     assert card.id == CARD_ID
     assert calls == ["GET"]
+
+
+def test_concurrent_save_requests_create_only_one_card() -> None:
+    lock = Lock()
+    initial_reads = Barrier(2)
+    rows: list[dict[str, object]] = []
+    reads = [0]
+    created = [0]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            with lock:
+                row = rows[0] if rows else None
+                reads[0] += 1
+                synchronize = row is None and reads[0] <= 2
+            if synchronize:
+                initial_reads.wait(timeout=5)
+            return httpx.Response(200, json=[row] if row is not None else [])
+        assert request.method == "POST"
+        with lock:
+            if rows:
+                return httpx.Response(409, json={"code": "23505"})
+            row = {**DATABASE_ROW, "save_request_sha256": "a" * 64}
+            rows.append(row)
+            created[0] += 1
+            return httpx.Response(201, json=[row])
+
+    repository = SupabaseCardsRepository(
+        supabase_url="https://test-project.supabase.co",
+        publishable_key="test-publishable-key",
+        transport=httpx.MockTransport(handler),
+    )
+
+    def save() -> tuple[UUID, bool]:
+        card, created = repository.create_card_with_state(
+            owner_id=USER_ID,
+            access_token=ACCESS_TOKEN,
+            card=CardCreate.model_validate(CARD_PAYLOAD),
+            save_idempotency_key="bulk-save-concurrent",
+            save_request_sha256="a" * 64,
+        )
+        return card.id, created
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(lambda _index: save(), range(2)))
+    assert outcomes == [(CARD_ID, True), (CARD_ID, False)] or outcomes == [
+        (CARD_ID, False), (CARD_ID, True)
+    ]
+    assert created[0] == 1
+    with pytest.raises(CardIdempotencyConflictError):
+        repository.create_card_with_state(
+            owner_id=USER_ID,
+            access_token=ACCESS_TOKEN,
+            card=CardCreate.model_validate(CARD_PAYLOAD),
+            save_idempotency_key="bulk-save-concurrent",
+            save_request_sha256="b" * 64,
+        )
 
 
 def test_repository_preserves_upstream_http_status_for_diagnostics() -> None:

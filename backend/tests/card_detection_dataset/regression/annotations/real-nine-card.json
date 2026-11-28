@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "image": "real-nine-card.png",
+  "image_width": 966,
+  "image_height": 1266,
+  "expected_count": 9,
+  "cards": [
+    {"x": 0, "y": 50, "width": 278, "height": 410},
+    {"x": 320, "y": 50, "width": 280, "height": 410},
+    {"x": 680, "y": 45, "width": 275, "height": 415},
+    {"x": 0, "y": 460, "width": 278, "height": 395},
+    {"x": 320, "y": 465, "width": 280, "height": 390},
+    {"x": 680, "y": 490, "width": 275, "height": 375},
+    {"x": 0, "y": 870, "width": 280, "height": 396},
+    {"x": 320, "y": 875, "width": 280, "height": 390},
+    {"x": 680, "y": 875, "width": 280, "height": 390}
+  ]
+}

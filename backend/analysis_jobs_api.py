@@ -28,12 +28,23 @@ from analysis_jobs_repository import (
 from auth import AuthenticatedUser, get_current_user
 from card_analysis import ANALYSIS_PROMPT_VERSION
 from card_detector_factory import get_card_detector
+from idempotency import identification_request_hash, listing_request_hash
 from image_storage import get_image_storage
 from image_validation import read_validated_image
 from listing_generation import DEFAULT_LISTING_MODEL, LISTING_PROMPT_VERSION
 from multi_card_preflight import MultiCardPreflightError, validate_single_card_image
 
 router = APIRouter(prefix="/analysis-jobs", tags=["analysis-jobs"])
+
+
+def require_matching_request(
+    existing: AnalysisJobResponse, *, workflow: str, request_sha256: str
+) -> None:
+    if existing.workflow != workflow or existing.request_sha256 != request_sha256:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Idempotency key belongs to a different request",
+        )
 
 
 def job_error(error: Exception) -> HTTPException:
@@ -61,6 +72,7 @@ async def create_analysis_job(
     file: UploadFile = File(...),
 ) -> AnalysisJobResponse:
     image = await read_validated_image(file)
+    request_sha256 = identification_request_hash(image)
     try:
         repository = get_analysis_jobs_repository()
         existing = repository.get_by_idempotency_key(
@@ -69,6 +81,9 @@ async def create_analysis_job(
             idempotency_key=idempotency_key,
         )
         if existing is not None:
+            require_matching_request(
+                existing, workflow="identification", request_sha256=request_sha256
+            )
             response.status_code = (
                 status.HTTP_202_ACCEPTED
                 if existing.status in {"pending", "running"}
@@ -93,6 +108,7 @@ async def create_analysis_job(
                 model="gpt-4.1-mini",
                 prompt_version=ANALYSIS_PROMPT_VERSION,
                 workflow="identification",
+                request_sha256=request_sha256,
             )
         except AnalysisJobConflictError:
             existing = repository.get_by_idempotency_key(
@@ -102,6 +118,9 @@ async def create_analysis_job(
             )
             if existing is None:
                 raise
+            require_matching_request(
+                existing, workflow="identification", request_sha256=request_sha256
+            )
             response.status_code = (
                 status.HTTP_202_ACCEPTED
                 if existing.status in {"pending", "running"}
@@ -178,6 +197,7 @@ async def create_listing_analysis_job(
         Header(min_length=1, max_length=200, pattern=r"^[A-Za-z0-9._:-]+$"),
     ],
 ) -> AnalysisJobResponse:
+    request_sha256 = listing_request_hash(card_id)
     try:
         repository = get_analysis_jobs_repository()
         existing = repository.get_by_idempotency_key(
@@ -186,6 +206,9 @@ async def create_listing_analysis_job(
             idempotency_key=idempotency_key,
         )
         if existing is not None:
+            require_matching_request(
+                existing, workflow="listing_draft", request_sha256=request_sha256
+            )
             response.status_code = (
                 status.HTTP_202_ACCEPTED
                 if existing.status in {"pending", "running"}
@@ -201,6 +224,7 @@ async def create_listing_analysis_job(
                 model=DEFAULT_LISTING_MODEL,
                 prompt_version=LISTING_PROMPT_VERSION,
                 workflow="listing_draft",
+                request_sha256=request_sha256,
             )
         except AnalysisJobConflictError:
             existing = repository.get_by_idempotency_key(
@@ -210,6 +234,9 @@ async def create_listing_analysis_job(
             )
             if existing is None:
                 raise
+            require_matching_request(
+                existing, workflow="listing_draft", request_sha256=request_sha256
+            )
             response.status_code = (
                 status.HTTP_202_ACCEPTED
                 if existing.status in {"pending", "running"}

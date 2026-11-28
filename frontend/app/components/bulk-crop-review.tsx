@@ -40,7 +40,7 @@ export function BulkCropReview({
         Confirm the crop and edit inventory fields before saving. No price is saved.
       </p>
 
-      {reviewRequired && (
+      {reviewRequired && !saved && (
         <div role="alert" className="mt-4 rounded-lg border border-amber-500 p-3 text-amber-200">
           <p className="font-semibold">Identification review required</p>
           {warnings.length > 0 && (

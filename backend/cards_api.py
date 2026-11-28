@@ -13,12 +13,14 @@ from card_models import (
     DetectedGame,
 )
 from cards_repository import (
+    CardIdempotencyConflictError,
     CardNotFoundError,
     CardsRepositoryConfigurationError,
     CardsRepositoryError,
     CardsRepositoryRequestError,
     get_cards_repository,
 )
+from idempotency import card_save_request_hash
 from identification_validation import identification_warnings
 from image_storage import (
     CARD_IMAGES_BUCKET,
@@ -34,6 +36,8 @@ router = APIRouter(prefix="/cards", tags=["cards"])
 
 
 def repository_error(error: Exception) -> HTTPException:
+    if isinstance(error, CardIdempotencyConflictError):
+        return HTTPException(status_code=409, detail=str(error))
     if isinstance(error, CardNotFoundError):
         return HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -200,29 +204,45 @@ async def create_card(
         )
 
     validated_image = await read_validated_image(image) if image is not None else None
+    save_request_sha256 = card_save_request_hash(card, validated_image) if idempotency_key else None
 
     try:
         repository = get_cards_repository()
         image_storage = get_image_storage() if validated_image is not None else None
         if idempotency_key:
-            created_card = repository.create_card(
+            created_card, was_created = repository.create_card_with_state(
                 owner_id=user.user_id,
                 access_token=user.access_token,
                 card=card,
                 save_idempotency_key=idempotency_key,
+                save_request_sha256=save_request_sha256,
             )
         else:
+            was_created = True
             created_card = repository.create_card(
                 owner_id=user.user_id,
                 access_token=user.access_token,
                 card=card,
             )
     except (
+        CardIdempotencyConflictError,
         CardsRepositoryConfigurationError,
         CardsRepositoryError,
         ImageStorageConfigurationError,
     ) as error:
         raise repository_error(error) from error
+
+    if not was_created:
+        try:
+            existing_with_image = attach_card_images(cards=[created_card], user=user)[0]
+        except ImageStorageError as error:
+            raise repository_error(error) from error
+        if validated_image is not None and existing_with_image.image_id is None:
+            raise HTTPException(
+                status_code=503,
+                detail="Card image save is still in progress; retry this save",
+            )
+        return existing_with_image
 
     if validated_image is None or image_storage is None:
         return created_card
