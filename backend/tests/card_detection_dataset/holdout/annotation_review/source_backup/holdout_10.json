@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "image": "holdout_10.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 1,
+  "cards": [
+    {
+      "x": 369,
+      "y": 522,
+      "width": 338,
+      "height": 509,
+      "id": 1,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          483,
+          553
+        ],
+        [
+          678,
+          548
+        ],
+        [
+          637,
+          999
+        ],
+        [
+          506,
+          998
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "this is not a card, it not regtangle, it a battery"
+    }
+  ],
+  "tags": [],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "verified_at": null
+  }
+}

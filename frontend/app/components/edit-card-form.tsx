@@ -87,7 +87,7 @@ export function EditCardFormView({
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-zinc-400">Price</span>
+          <span className="mb-1 block text-zinc-400">Manual asking price</span>
           <input
             type="number"
             min="0"

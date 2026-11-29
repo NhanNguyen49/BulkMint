@@ -72,7 +72,9 @@ export function InventoryCard({
               {card.set} • {card.rarity}
             </p>
             <p className="mt-1 text-sm text-zinc-500">{card.detected_game}</p>
-            <p className="text-green-400 mt-2">{card.suggested_price}</p>
+            <p className="mt-1 text-xs text-zinc-400">Seller condition: {card.condition_guess}</p>
+            {card.condition_assessment && <p className="mt-1 text-xs text-zinc-500">Felix originally suggested {card.condition_assessment.category} ({card.condition_assessment.confidence}). {card.condition_assessment.evidence} Front-only photographs cannot establish complete condition.</p>}
+            <p className="text-green-400 mt-2">{card.suggested_price === "Unknown" ? "Market price unavailable" : `Entered price: ${card.suggested_price}`}</p>
             <p className="mt-1 text-xs uppercase tracking-wide text-zinc-500">
               {card.status}
             </p>

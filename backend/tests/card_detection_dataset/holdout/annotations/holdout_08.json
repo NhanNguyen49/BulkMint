@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "image": "holdout_08.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 7,
+  "cards": [
+    {
+      "x": 127,
+      "y": 103,
+      "width": 558,
+      "height": 527,
+      "id": 1,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": false,
+      "needs_reposition": true,
+      "reposition_reason": "Physical card border is occluded by another card",
+      "corners": [
+        [
+          535,
+          103
+        ],
+        null,
+        null,
+        [
+          167,
+          345
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "occluded",
+        "occluded",
+        "visible"
+      ],
+      "corner_note": "Physical corner(s) hidden by another card; original clicked coordinates retained in historical_corners and source backup.",
+      "historical_corners": [
+        [
+          535,
+          103
+        ],
+        [
+          711,
+          358
+        ],
+        [
+          360,
+          612
+        ],
+        [
+          167,
+          345
+        ]
+      ],
+      "historical_box": {
+        "x": 127,
+        "y": 113,
+        "width": 557,
+        "height": 516
+      }
+    },
+    {
+      "x": 473,
+      "y": 241,
+      "width": 487,
+      "height": 413,
+      "id": 2,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": false,
+      "needs_reposition": true,
+      "reposition_reason": "Physical card border is occluded by another card",
+      "corners": [
+        [
+          878,
+          241
+        ],
+        [
+          959,
+          530
+        ],
+        [
+          562,
+          653
+        ],
+        [
+          473,
+          352
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "All four physical corners visible; a different card occludes part of an outer edge.",
+      "historical_box": {
+        "x": 484,
+        "y": 203,
+        "width": 456,
+        "height": 453
+      }
+    },
+    {
+      "x": 673,
+      "y": 500,
+      "width": 479,
+      "height": 430,
+      "id": 3,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": false,
+      "needs_reposition": true,
+      "reposition_reason": "Physical card border is occluded by another card",
+      "corners": [
+        [
+          1151,
+          649
+        ],
+        [
+          1053,
+          929
+        ],
+        [
+          673,
+          783
+        ],
+        [
+          778,
+          500
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "All four physical corners visible; a different card occludes part of an outer edge.",
+      "historical_box": {
+        "x": 632,
+        "y": 580,
+        "width": 513,
+        "height": 222
+      }
+    },
+    {
+      "x": 660,
+      "y": 772,
+      "width": 449,
+      "height": 508,
+      "id": 4,
+      "visibility": "fully_visible",
+      "overlapping": true,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          1108,
+          1133
+        ],
+        [
+          853,
+          1279
+        ],
+        [
+          660,
+          915
+        ],
+        [
+          921,
+          772
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 628,
+        "y": 805,
+        "width": 479,
+        "height": 492
+      }
+    },
+    {
+      "x": 397,
+      "y": 1045,
+      "width": 453,
+      "height": 359,
+      "id": 5,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": false,
+      "needs_reposition": true,
+      "reposition_reason": "Physical card border is occluded by another card",
+      "corners": [
+        null,
+        [
+          823,
+          1403
+        ],
+        [
+          397,
+          1393
+        ],
+        null
+      ],
+      "corner_status": [
+        "occluded",
+        "visible",
+        "visible",
+        "occluded"
+      ],
+      "corner_note": "Physical corner(s) hidden by another card; original clicked coordinates retained in historical_corners and source backup.",
+      "historical_corners": [
+        [
+          847,
+          1102
+        ],
+        [
+          823,
+          1403
+        ],
+        [
+          397,
+          1393
+        ],
+        [
+          424,
+          1081
+        ]
+      ],
+      "historical_box": {
+        "x": 398,
+        "y": 1045,
+        "width": 451,
+        "height": 356
+      }
+    },
+    {
+      "x": 74,
+      "y": 765,
+      "width": 525,
+      "height": 447,
+      "id": 6,
+      "visibility": "fully_visible",
+      "overlapping": true,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          501,
+          765
+        ],
+        [
+          598,
+          1058
+        ],
+        [
+          178,
+          1211
+        ],
+        [
+          74,
+          910
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 38,
+        "y": 764,
+        "width": 556,
+        "height": 448
+      }
+    },
+    {
+      "x": 0,
+      "y": 489,
+      "width": 494,
+      "height": 374,
+      "id": 7,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": false,
+      "needs_reposition": true,
+      "reposition_reason": "Physical card border is occluded by another card",
+      "corners": [
+        [
+          487,
+          550
+        ],
+        null,
+        [
+          0,
+          823
+        ],
+        [
+          32,
+          499
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "occluded",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "Physical corner(s) hidden by another card; original clicked coordinates retained in historical_corners and source backup.",
+      "historical_corners": [
+        [
+          487,
+          550
+        ],
+        [
+          463,
+          859
+        ],
+        [
+          0,
+          823
+        ],
+        [
+          32,
+          499
+        ]
+      ],
+      "historical_box": {
+        "x": 4,
+        "y": 489,
+        "width": 489,
+        "height": 373
+      }
+    }
+  ],
+  "tags": [
+    "dark_background",
+    "rotated",
+    "overlap"
+  ],
+  "review": {
+    "status": "verified",
+    "reviewer": "dataset owner approval with Codex native-resolution audit",
+    "verified_at": "2026-11-29T18:14:18.663385+00:00"
+  }
+}

@@ -540,6 +540,7 @@ def summarize_version(
         "false_positives_on_empty_images": negative_fp,
         "latency_ms": {
             "median": round(median(latency), 2) if latency else None,
+            "p95": round(float(np.percentile(latency, 95)), 2) if latency else None,
             "mean": round(mean(latency), 2) if latency else None,
             "note": (
                 "Detector call including crop encoding; excludes image I/O and review rendering."

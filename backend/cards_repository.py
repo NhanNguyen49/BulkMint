@@ -23,6 +23,7 @@ CARD_COLUMNS = ",".join(
         "card_number",
         "rarity",
         "condition_guess",
+        "condition_assessment",
         "price_amount",
         "currency",
         "status",

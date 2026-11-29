@@ -21,6 +21,7 @@ import {
   type AnalysisJobState,
 } from "@/lib/api/analysis-jobs";
 import { errorMessage, reportUnexpectedError } from "@/lib/api/client";
+import { acceptMarketPrice, fetchMarketPrice, type MarketLookup } from "@/lib/api/market-price";
 import type { DraftForm, ListingDraft } from "@/types/listings";
 
 type ListingDraftPanelProps = {
@@ -111,6 +112,8 @@ export function ListingDraftPanel({
   const [success, setSuccess] = useState<string | null>(null);
   const [copySuccess, setCopySuccess] = useState<string | null>(null);
   const [imagePreviewOpen, setImagePreviewOpen] = useState(false);
+  const [market, setMarket] = useState<MarketLookup | null>(null);
+  const [marketBusy, setMarketBusy] = useState(false);
   const generatedCardRef = useRef<string | null>(null);
   const generationController = useRef<AbortController | null>(null);
   const imageTriggerRef = useRef<HTMLButtonElement>(null);
@@ -208,9 +211,15 @@ export function ListingDraftPanel({
 
   useEffect(() => {
     if (generatedCardRef.current === cardId) return;
-    generatedCardRef.current = cardId;
-    // The inventory action explicitly requests generation when this panel opens.
-    void generateDraft();
+    // Let React's development effect replay finish before starting the job.
+    // Its cleanup aborts in-flight polling, so an immediate start can strand
+    // the panel in "Working" even after the worker completes successfully.
+    const timer = window.setTimeout(() => {
+      if (generatedCardRef.current === cardId) return;
+      generatedCardRef.current = cardId;
+      void generateDraft();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [cardId, generateDraft]);
 
   function updateForm<FieldName extends keyof DraftForm>(
@@ -228,6 +237,35 @@ export function ListingDraftPanel({
     } catch (caughtError) {
       reportUnexpectedError("Listing draft refresh error:", caughtError);
       setError(errorMessage(caughtError, "Unable to refresh listing drafts."));
+    }
+  }
+
+  async function checkMarketPrice() {
+    if (marketBusy) return;
+    setMarketBusy(true);
+    setError(null);
+    try {
+      setMarket(await fetchMarketPrice(cardId));
+    } catch (caughtError) {
+      setError(errorMessage(caughtError, "Unable to check market pricing."));
+    } finally {
+      setMarketBusy(false);
+    }
+  }
+
+  async function acceptVariant(variantId: string) {
+    if (!selectedDraft || marketBusy) return;
+    setMarketBusy(true);
+    setError(null);
+    try {
+      const updated = await acceptMarketPrice(selectedDraft.id, variantId);
+      setDrafts((current) => current.map((draft) => draft.id === updated.id ? updated : draft));
+      selectDraft(updated);
+      setSuccess("JustTCG market price accepted. Review your asking price before listing.");
+    } catch (caughtError) {
+      setError(errorMessage(caughtError, "Unable to accept market price."));
+    } finally {
+      setMarketBusy(false);
     }
   }
 
@@ -347,6 +385,20 @@ export function ListingDraftPanel({
                 : "idle"
         }
       />
+
+      <div className="mt-3 rounded-lg border border-zinc-700 p-3 text-sm">
+        <div className="flex items-center justify-between gap-3">
+          <div><strong>Rocket market pricing</strong><p className="text-xs text-zinc-400">Provider-reported market prices, not verified sold prices. You choose the asking price.</p></div>
+          <button type="button" onClick={() => void checkMarketPrice()} disabled={marketBusy} className="rounded border border-zinc-500 px-2 py-1 disabled:opacity-50">{marketBusy ? "Checking…" : "Check price"}</button>
+        </div>
+        {market && <p role="status" className="mt-2 text-zinc-300">{market.message}</p>}
+        {market?.variants.map((variant) => (
+          <div key={variant.id} className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 pt-2">
+            <span>{variant.condition} · {variant.printing} · {variant.language} · {variant.price_amount} {variant.currency}<br /><span className="text-xs text-zinc-400">{variant.source} · reported {new Date(variant.observed_at).toLocaleString()} · retrieved {new Date(variant.retrieved_at).toLocaleString()}</span></span>
+            <button type="button" disabled={!selectedDraft || marketBusy} onClick={() => void acceptVariant(variant.id)} className="rounded border border-green-500 px-2 py-1 text-green-300 disabled:opacity-50">Accept for draft</button>
+          </div>
+        ))}
+      </div>
 
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-400">

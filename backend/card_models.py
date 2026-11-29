@@ -23,15 +23,9 @@ CardRarity = Annotated[str, StringConstraints(strip_whitespace=True, min_length=
 ConditionGuess = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
 ]
-PriceDisplay = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)
-]
-EbayTitle = Annotated[
-    str, StringConstraints(strip_whitespace=True, max_length=120)
-]
-EbayDescription = Annotated[
-    str, StringConstraints(strip_whitespace=True, max_length=4000)
-]
+PriceDisplay = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
+EbayTitle = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
+EbayDescription = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)]
 CurrencyCode = Annotated[
     str,
     StringConstraints(
@@ -70,17 +64,31 @@ class CardIdentification(BaseModel):
     card_number: CardNumber
     rarity: CardRarity
     condition_guess: ConditionGuess
+    condition_confidence: Literal["high", "medium", "low", "unscored"] = "unscored"
+    condition_explanation: str = "Visual condition has not been assessed."
     ebay_title: EbayTitle
     ebay_description: EbayDescription
 
 
+class ConditionAssessment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    category: ConditionGuess
+    confidence: Literal["high", "medium", "low", "unscored"]
+    evidence: str
+    model_version: str
+    assessed_at: datetime
+
+
 class CardAnalysis(CardIdentification):
+    condition_assessment: ConditionAssessment | None = None
     suggested_price: Literal["Unknown"] = "Unknown"
     identification_status: Literal["unverified", "review_required"] = "unverified"
     validation_warnings: list[str] = Field(default_factory=list)
 
 
 class CardCreate(CardIdentification):
+    condition_assessment: ConditionAssessment | None = None
     detected_game: DetectedGame = "Unknown"
     suggested_price: PriceDisplay = "Unknown"
     identification_status: Literal["unverified", "review_required"] = "unverified"
@@ -95,6 +103,11 @@ class CardCreate(CardIdentification):
             "card_number": self.card_number,
             "rarity": self.rarity,
             "condition_guess": self.condition_guess,
+            "condition_assessment": (
+                self.condition_assessment.model_dump(mode="json")
+                if self.condition_assessment is not None
+                else None
+            ),
             "price_amount": None,
             "currency": "USD",
             "status": "draft",
@@ -126,6 +139,7 @@ class CardResponse(CardCreate):
                 "card_number": row.get("card_number"),
                 "rarity": row.get("rarity"),
                 "condition_guess": row.get("condition_guess"),
+                "condition_assessment": row.get("condition_assessment"),
                 "price_amount": row.get("price_amount"),
                 "currency": row.get("currency") or "USD",
                 "status": row.get("status") or "draft",

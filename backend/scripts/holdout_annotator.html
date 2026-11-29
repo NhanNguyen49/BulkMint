@@ -23,7 +23,7 @@ aside input,aside select,aside textarea{width:100%}.row{display:flex;gap:6px;mar
 <button id="selectMode" class="active">Select box</button><button id="placeMode">Place corners</button>
 <button id="fit">Fit</button><button id="zoomIn">+</button><button id="zoomOut">−</button>
 <button id="undo">Undo</button><button id="redo">Redo</button>
-<button id="save" class="primary">Save</button><span id="status"></span>
+<button id="save" class="primary">Save</button><a href="/boxes" target="_blank" style="color:#9be1c5">Draw boxes</a><span id="status"></span>
 </header>
 <main><canvas id="canvas"></canvas><aside>
 <h2>Physical card corners</h2><label>Saved card<select id="cards" aria-label="Saved card"></select></label><p id="selection">Select a saved box.</p>
@@ -40,7 +40,7 @@ aside input,aside select,aside textarea{width:100%}.row{display:flex;gap:6px;mar
 <label>Corner note<textarea id="note" rows="2" placeholder="Explain hidden or uncertain corners"></textarea></label>
 <p id="coordinates">Image coordinates: —</p>
 <p class="help">Wheel: zoom at pointer · Space or middle mouse drag: pan · Drag a corner: adjust · 1–4: select corner · O: occluded · C: clipped · U: uncertain · Delete: clear selected corner · Ctrl/Cmd+Z: undo · Ctrl/Cmd+Y or Shift+Z: redo · Ctrl/Cmd+S: save · F: fit.</p>
-<p class="help">Saved bounding boxes and IDs cannot be deleted here. Every changed annotation is backed up before save. A prior human verification becomes draft after edits.</p>
+<p class="help">For a new photograph, draw and save boxes in the linked box editor, then reload this page to add physical corners. Saved bounding boxes and IDs cannot be deleted here. Every changed annotation is backed up before save. A prior human verification becomes draft after edits.</p>
 </aside></main>
 <script>
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');

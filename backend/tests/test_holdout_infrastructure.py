@@ -13,7 +13,11 @@ import scripts.evaluate_card_detection as evaluation
 from detector_versions.common.image_validation import ImageObject, ValidatedImage
 from detector_versions.final_v2.card_detector import OpenCVCardDetector as FinalV2Detector
 from detector_versions.joint_candidate.card_detector import OpenCVCardDetector as JointDetector
-from scripts.annotate_card_dataset import build_handler, validate_holdout_update
+from scripts.annotate_card_dataset import (
+    build_handler,
+    validate_holdout_boxes,
+    validate_holdout_update,
+)
 from scripts.compare_holdout_detectors import (
     capture,
     corner_localization_error,
@@ -118,6 +122,61 @@ def test_corner_editor_preserves_saved_box_and_id(tmp_path: Path) -> None:
     card["width"] = 279
     with pytest.raises(ValueError, match="saved width"):
         validate_holdout_update({"cards": [card]}, updated, image_path)
+
+
+def test_box_editor_starts_a_new_holdout_without_inventing_corners(tmp_path: Path) -> None:
+    image_path = holdout_photo(tmp_path)
+    payload = {"cards": [{"x": 70, "y": 60, "width": 280, "height": 440}]}
+    draft = validate_holdout_boxes(payload, None, image_path)
+    assert draft["expected_count"] == 1
+    assert draft["cards"][0]["id"] == 1
+    assert draft["cards"][0]["corners"] == [None] * 4
+    assert draft["cards"][0]["visibility"] is None
+    assert draft["review"]["status"] == "draft"
+    assert validate_holdout_boxes({"cards": []}, None, image_path)["expected_count"] == 0
+    draft["cards"][0]["corners"][0] = [70, 60]
+    with pytest.raises(ValueError, match="corner or verified"):
+        validate_holdout_boxes(payload, draft, image_path)
+
+
+def test_new_holdout_box_route_creates_a_resumable_corner_draft(tmp_path: Path) -> None:
+    root = tmp_path / "holdout"
+    root.mkdir()
+    image_path = holdout_photo(root)
+    (root / "annotations" / "new-photo.json").unlink()
+    server = ThreadingHTTPServer(("127.0.0.1", 0), build_handler(root))
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{server.server_port}"
+        with urlopen(base + "/boxes") as response:
+            assert b"BulkMint card annotator" in response.read()
+        with urlopen(base) as response:
+            assert b"/boxes" in response.read()
+        payload = json.dumps(
+            {
+                "mode": "boxes",
+                "base_sha256": None,
+                "cards": [{"x": 70, "y": 60, "width": 280, "height": 440}],
+            }
+        ).encode()
+        request = Request(
+            base + "/api/annotations/" + image_path.name,
+            payload,
+            {"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request) as response:
+            saved = json.load(response)
+        assert saved["cards"][0]["corners"] == [None] * 4
+        assert saved["cards"][0]["id"] == 1
+        with pytest.raises(HTTPError) as error:
+            urlopen(request)
+        assert error.value.code == 400
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
 
 
 def test_corner_editor_rejects_crossed_or_duplicate_points(tmp_path: Path) -> None:

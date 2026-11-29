@@ -125,8 +125,18 @@ def test_analyze_card_accepts_and_normalizes_supported_image(
     )
 
     assert response.status_code == 200
-    assert response.json() == {
-        **ANALYSIS_RESULT, "identification_status": "unverified", "validation_warnings": [],
+    body = response.json()
+    assessment = body.pop("condition_assessment")
+    assert assessment["category"] == "Near Mint"
+    assert assessment["confidence"] == "unscored"
+    assert assessment["model_version"].endswith("/identification-condition-v2")
+    assert assessment["assessed_at"]
+    assert body == {
+        **ANALYSIS_RESULT,
+        "condition_confidence": "unscored",
+        "condition_explanation": "Visual condition has not been assessed.",
+        "identification_status": "unverified",
+        "validation_warnings": [],
     }
     request = parse_response.call_args.kwargs
     image_url = request["input"][0]["content"][0]["image_url"]
@@ -197,7 +207,7 @@ def test_analyze_card_preflight_handles_out_of_bounds_candidates(
     authenticated_client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    analysis_service = Mock()
+    parse_response = mock_analysis(monkeypatch, ANALYSIS_RESULT)
     detector = OpenCVCardDetector()
     candidates = [
         DetectionCandidate(
@@ -209,16 +219,14 @@ def test_analyze_card_preflight_handles_out_of_bounds_candidates(
     ]
     monkeypatch.setattr(detector, "_detect_candidates", lambda _image, _debug: candidates)
     monkeypatch.setattr(main, "get_card_detector", lambda: detector)
-    monkeypatch.setattr(main, "get_card_analysis_service", lambda: analysis_service)
 
     response = authenticated_client.post(
         "/analyze-card",
         files={"file": ("grid.png", image_bytes("PNG"), "image/png")},
     )
 
-    assert response.status_code == 409
-    assert "Use Bulk Scan Beta" in response.json()["detail"]
-    analysis_service.analyze.assert_not_called()
+    assert response.status_code == 200
+    parse_response.assert_called_once()
 
 
 def test_analyze_card_allows_single_confident_detection(

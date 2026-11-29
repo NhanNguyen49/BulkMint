@@ -1,0 +1,169 @@
+{
+  "status": "human_annotation_pending",
+  "source": "Desktop/BulkMint_Holdout",
+  "frozen": false,
+  "detectors_run": false,
+  "collection_date": "2026-11-29",
+  "expected_total_cards_user_provided": 57,
+  "photos": [
+    {
+      "order": 1,
+      "original_filename": "ChatGPT Image Nov 29, 2026 at 12_15_01 PM.jpg",
+      "working_filename": "holdout_01.jpg",
+      "expected_cards_user_provided": 4,
+      "sha256": "6defbf9586795e188f09f821bbb7ee388c33ccd3ee4ad4fc6f2915d84e886eff",
+      "dimensions": [
+        1152,
+        1536
+      ],
+      "exif_orientation": 1,
+      "nearest_development_phash_hamming_64bit": 22,
+      "nearest_development_filename": "09-eight-pokemon-cards.jpg",
+      "exact_development_match": false
+    },
+    {
+      "order": 2,
+      "original_filename": "ChatGPT Image Nov 29, 2026 at 12_15_06 PM.jpg",
+      "working_filename": "holdout_02.jpg",
+      "expected_cards_user_provided": 9,
+      "sha256": "0301001b8e45358d1a7253868edef0b4c8d4f032f9ef754eb1e2b892752f79ce",
+      "dimensions": [
+        1152,
+        1536
+      ],
+      "exif_orientation": 1,
+      "nearest_development_phash_hamming_64bit": 18,
+      "nearest_development_filename": "13-eight-one-piece-cards.jpg",
+      "exact_development_match": false
+    },
+    {
+      "order": 3,
+      "original_filename": "ChatGPT Image Nov 29, 2026 at 12_15_10 PM.jpg",
+      "working_filename": "holdout_03.jpg",
+      "expected_cards_user_provided": 10,
+      "sha256": "8314226d45e4f9675f67b37d6f18a19b880e576bbe9a6d6f4ef3350b47d91334",
+      "dimensions": [
+        1536,
+        1152
+      ],
+      "exif_orientation": 1,
+      "nearest_development_phash_hamming_64bit": 22,
+      "nearest_development_filename": "14-eight-mixed-one-piece-cards.jpg",
+      "exact_development_match": false
+    },
+    {
+      "order": 4,
+      "original_filename": "ChatGPT Image Nov 29, 2026 at 12_15_14 PM.jpg",
+      "working_filename": "holdout_04.jpg",
+      "expected_cards_user_provided": 5,
+      "sha256": "4fe615dfb1465ea48de9187936b1b57b721cc697fa9877a572c4956386d765bf",
+      "dimensions": [
+        1536,
+        1152
+      ],
+      "exif_orientation": 1,
+      "nearest_development_phash_hamming_64bit": 22,
+      "nearest_development_filename": "01-two-cards-dark.jpg",
+      "exact_development_match": false
+    },
+    {
+      "order": 5,
+      "original_filename": "ChatGPT Image Nov 29, 2026 at 12_15_19 PM.jpg",
+      "working_filename": "holdout_05.jpg",
+      "expected_cards_user_provided": 6,
+      "sha256": "f4fe8acb93a6a4f0a75b1d74660a8f7b19c2092a565d2c7191ec96cec7b468e2",
+      "dimensions": [
+        1152,
+        1536
+      ],
+      "exif_orientation": 1,
+      "nearest_development_phash_hamming_64bit": 24,
+      "nearest_development_filename": "14-eight-mixed-one-piece-cards.jpg",
+      "exact_development_match": false
+    },
+    {
+      "order": 6,
+      "original_filename": "ChatGPT Image Nov 29, 2026 at 12_15_24 PM.jpg",
+      "working_filename": "holdout_06.jpg",
+      "expected_cards_user_provided": 6,
+      "sha256": "25f45e8cff7e5a15a463cf8af633ff516b53826fb4cc1df9885e350814f7cfce",
+      "dimensions": [
+        1536,
+        1152
+      ],
+      "exif_orientation": 1,
+      "nearest_development_phash_hamming_64bit": 20,
+      "nearest_development_filename": "11-nine-one-piece-cards.jpg",
+      "exact_development_match": false
+    },
+    {
+      "order": 7,
+      "original_filename": "ChatGPT Image Nov 29, 2026 at 12_15_29 PM.jpg",
+      "working_filename": "holdout_07.jpg",
+      "expected_cards_user_provided": 6,
+      "sha256": "7682bb9f10c097935228b03345ab61e1bdac3c454e4e5c0b1749762fdaeb45f7",
+      "dimensions": [
+        1536,
+        1152
+      ],
+      "exif_orientation": 1,
+      "nearest_development_phash_hamming_64bit": 24,
+      "nearest_development_filename": "13-eight-one-piece-cards.jpg",
+      "exact_development_match": false
+    },
+    {
+      "order": 8,
+      "original_filename": "ChatGPT Image Nov 29, 2026 at 12_15_33 PM.jpg",
+      "working_filename": "holdout_08.jpg",
+      "expected_cards_user_provided": 7,
+      "sha256": "b4381a2b2daaf55db891f0bf4f887f63c58abe3b6693e3f839502f2ce76cef62",
+      "dimensions": [
+        1152,
+        1536
+      ],
+      "exif_orientation": 1,
+      "nearest_development_phash_hamming_64bit": 24,
+      "nearest_development_filename": "14-eight-mixed-one-piece-cards.jpg",
+      "exact_development_match": false
+    },
+    {
+      "order": 9,
+      "original_filename": "ChatGPT Image Nov 29, 2026 at 12_15_38 PM.jpg",
+      "working_filename": "holdout_09.jpg",
+      "expected_cards_user_provided": 4,
+      "sha256": "6e34f97558aed32a0d3613d6682c6decf24e22bf3e257d30b34cb2ebaea0f31b",
+      "dimensions": [
+        1152,
+        1536
+      ],
+      "exif_orientation": 1,
+      "nearest_development_phash_hamming_64bit": 26,
+      "nearest_development_filename": "09-eight-pokemon-cards.jpg",
+      "exact_development_match": false
+    },
+    {
+      "order": 10,
+      "original_filename": "ChatGPT Image Nov 29, 2026 at 12_15_42 PM.jpg",
+      "working_filename": "holdout_10.jpg",
+      "expected_cards_user_provided": 0,
+      "sha256": "f73a21c96e57854dc021cf97b748e5d8e9a766d71ad8c40f1704c0888f8d3ef1",
+      "dimensions": [
+        1152,
+        1536
+      ],
+      "exif_orientation": 1,
+      "nearest_development_phash_hamming_64bit": 22,
+      "nearest_development_filename": "02-four-sideways.jpg",
+      "exact_development_match": false
+    }
+  ],
+  "archived_duplicate_dataset": {
+    "filename": "BulkMint_Duplicate_Holdout_Archive_2026-11-29.tar",
+    "sha256": "2cf09a8d309fe47008993055d94700e1db122bdad2b7dfba5a75b74a98eeba01",
+    "archived_file_count": 43
+  },
+  "frozen_v1_manifest_sha256": "b997b6e01186ee848c6db6f37c0a16ceca7143f19e83acca3c015b7f02aeaece",
+  "frozen_v2_manifest_sha256": "fb7daa27bc76e9ddb4707c6d34b3692a20ec511bc53ff6a69755d676591b3103",
+  "independence_check": "No exact or close full-image perceptual match to the 14 shared frozen development photographs; human annotation and freeze remain pending.",
+  "visual_order_check": "Contact sheet reviewed in chronological source filename order; observed counts match the user-provided 4,9,10,5,6,6,6,7,4,0. This is an intake check, not ground-truth annotation."
+}

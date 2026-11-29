@@ -1,0 +1,48 @@
+{
+  "status": "pre_review_manual_coordinate_backup",
+  "created_at_utc": "2026-11-29T18:02:29.570764+00:00",
+  "annotation_files": {
+    "holdout_01.json": {
+      "sha256": "42a7338938fd2cbfeca9b54086bffe15ac46ba4fb537cfd18563e492bd9979ec",
+      "cards": 4
+    },
+    "holdout_02.json": {
+      "sha256": "63a271c4bedbd8274f05a2a634bcfc26a1e91ba7d82cf3a72508bfc7cd17eceb",
+      "cards": 9
+    },
+    "holdout_03.json": {
+      "sha256": "6461851c866ec3c7661ee9387215942a67e3ffd1e7d33246c44a52558099d57a",
+      "cards": 10
+    },
+    "holdout_04.json": {
+      "sha256": "9ed3c077414566b994a7dd6e16ff5cce07a301ce0eb8e91532c407fa9f952068",
+      "cards": 5
+    },
+    "holdout_05.json": {
+      "sha256": "a2200cf05a22e7b84a695d0aeab9bbc4b8413af389fb72044a520350485c9ad3",
+      "cards": 6
+    },
+    "holdout_06.json": {
+      "sha256": "1385fd2867ad02fc5cc04d059d9114b9706c6bea2b765175fbc993b5001a02a8",
+      "cards": 6
+    },
+    "holdout_07.json": {
+      "sha256": "284c340bbbe410e601f76e3009c0f6350efeff1a1eb9f5ceb0d8c893c24f085c",
+      "cards": 6
+    },
+    "holdout_08.json": {
+      "sha256": "1fb20557d580ab16a62087a8e0176eeee11b21bce01db536c5ae661a3ba8d482",
+      "cards": 7
+    },
+    "holdout_09.json": {
+      "sha256": "cca3f60f106a1e34b6d977aac55dc97dc0e2d92372aaf6f38ac9b0fa5d8244f0",
+      "cards": 4
+    },
+    "holdout_10.json": {
+      "sha256": "03fb717d35bf56b972807d2fc684dde428105c12c8e8accca899dea29f93c44d",
+      "cards": 1
+    }
+  },
+  "total_saved_annotations": 58,
+  "note": "Manual labels copied byte for byte. Review findings and overlays do not alter these files."
+}

@@ -6,6 +6,8 @@ from uuid import UUID
 
 import httpx
 
+from justtcg_pricing import MarketVariant
+
 MANUAL_LISTING_SOURCE = "BulkMint listing draft manual price"
 AI_LISTING_SOURCE = "BulkMint AI listing estimate"
 
@@ -73,6 +75,50 @@ class SupabasePricingRepository:
                 "observed_price": float(price_amount),
                 "currency": currency,
                 "observed_at": datetime.now(UTC).isoformat(),
+            },
+        )
+        return self._parse_single_id(response, "pricing observation")
+
+    def create_market_observation(
+        self,
+        *,
+        owner_id: UUID,
+        access_token: str,
+        card_id: UUID,
+        variant: MarketVariant,
+    ) -> UUID:
+        source_id = self._get_or_create_source(
+            owner_id=owner_id,
+            access_token=access_token,
+            source_type="other",
+            source_name="JustTCG market report",
+        )
+        response = self._request(
+            "POST",
+            "/rest/v1/pricing_observations",
+            access_token=access_token,
+            headers={"Prefer": "return=representation"},
+            params={"select": "id"},
+            json={
+                "owner_id": str(owner_id),
+                "card_id": str(card_id),
+                "pricing_source_id": str(source_id),
+                "price_kind": "estimate",
+                "observed_price": float(variant.price_amount),
+                "currency": variant.currency,
+                "condition": variant.condition,
+                "observed_at": variant.observed_at.isoformat(),
+                "metadata": {
+                    "provider": variant.source,
+                    "provider_variant_id": variant.id,
+                    "printing": variant.printing,
+                    "language": variant.language,
+                    "card_name": variant.card_name,
+                    "set_name": variant.set_name,
+                    "card_number": variant.card_number,
+                    "retrieved_at": variant.retrieved_at.isoformat(),
+                    "provider_price_kind": variant.price_kind,
+                },
             },
         )
         return self._parse_single_id(response, "pricing observation")
@@ -202,9 +248,7 @@ class SupabasePricingRepository:
     def _parse_single_id(cls, response: httpx.Response, entity: str) -> UUID:
         rows = cls._parse_rows(response)
         if len(rows) != 1:
-            raise PricingRepositoryError(
-                f"Supabase did not return exactly one {entity}"
-            )
+            raise PricingRepositoryError(f"Supabase did not return exactly one {entity}")
         return cls._row_id(rows[0], entity)
 
     @staticmethod
@@ -214,9 +258,7 @@ class SupabasePricingRepository:
         try:
             return UUID(str(row["id"]))
         except (KeyError, TypeError, ValueError) as error:
-            raise PricingRepositoryError(
-                f"Supabase returned an invalid {entity} ID"
-            ) from error
+            raise PricingRepositoryError(f"Supabase returned an invalid {entity} ID") from error
 
 
 @lru_cache

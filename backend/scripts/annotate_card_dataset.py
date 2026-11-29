@@ -38,7 +38,7 @@ canvas.onmousedown=e=>{const p=point(e);selected=boxes.findIndex(b=>p.x>=b.x&&p.
 canvas.onmouseup=e=>{if(!start)return;const p=point(e),x=Math.min(start.x,p.x),y=Math.min(start.y,p.y),width=Math.abs(p.x-start.x),height=Math.abs(p.y-start.y);start=null;if(width>10&&height>10)boxes.push({x:Math.round(x),y:Math.round(y),width:Math.round(width),height:Math.round(height)});draw()};
 document.onkeydown=e=>{if((e.key==='Delete'||e.key==='Backspace')&&selected>=0){boxes.splice(selected,1);selected=-1;draw()}};
 document.querySelector('#clear').onclick=()=>{if(confirm('Remove every box for this image?')){boxes=[];selected=-1;draw()}};
-document.querySelector('#save').onclick=async()=>{const payload={version:1,image:picker.value,image_width:image.naturalWidth,image_height:image.naturalHeight,expected_count:boxes.length,cards:boxes};const r=await fetch('/api/annotations/'+encodeURIComponent(picker.value),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});status.textContent=r.ok?`Saved ${boxes.length} cards`:`Save failed: ${await r.text()}`;if(r.ok){const item=items.find(x=>x.name===picker.value);item.annotation=payload}};
+document.querySelector('#save').onclick=async()=>{const item=items.find(x=>x.name===picker.value);const payload={mode:'boxes',base_sha256:item.sha256??null,version:1,image:picker.value,image_width:image.naturalWidth,image_height:image.naturalHeight,expected_count:boxes.length,cards:boxes};const r=await fetch('/api/annotations/'+encodeURIComponent(picker.value),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});status.textContent=r.ok?`Saved ${boxes.length} cards`:`Save failed: ${await r.text()}`;if(r.ok){item.annotation=await r.json();const updated=await(await fetch('/api/images')).json();item.sha256=updated.find(x=>x.name===picker.value).sha256;boxes=item.annotation.cards}};
 </script></body></html>"""
 
 
@@ -143,6 +143,45 @@ def validate_annotation(payload: object, image_path: Path) -> dict[str, object]:
     }
 
 
+def validate_holdout_boxes(
+    payload: object, existing: dict[str, Any] | None, image_path: Path
+) -> dict[str, Any]:
+    """Initialize human-drawn boxes while guarding any subsequent corner work."""
+    if existing is not None and (
+        (existing.get("review") or {}).get("status") == "verified"
+        or any(
+            card.get("visibility") is not None
+            or any(point is not None for point in card.get("corners", []))
+            for card in existing.get("cards", [])
+        )
+    ):
+        raise ValueError("Existing corner or verified annotation work cannot be replaced")
+    annotation = validate_annotation(payload, image_path)
+    old_cards = existing.get("cards", []) if existing is not None else []
+    max_id = max((card.get("id", 0) for card in old_cards if isinstance(card.get("id"), int)), default=0)
+    cards = annotation["cards"]
+    assert isinstance(cards, list)
+    for index, card in enumerate(cards):
+        prior_id = old_cards[index].get("id") if index < len(old_cards) else None
+        if prior_id is None:
+            max_id += 1
+            prior_id = max_id
+        card.update(
+            id=prior_id,
+            visibility=None,
+            overlapping=None,
+            frame_clipped=None,
+            needs_reposition=None,
+            reposition_reason=None,
+            corners=[None, None, None, None],
+            corner_status=["unmarked"] * 4,
+            corner_note="",
+        )
+    annotation["tags"] = existing.get("tags", []) if existing is not None else []
+    annotation["review"] = {"status": "draft", "reviewer": "", "verified_at": None}
+    return annotation
+
+
 def build_handler(split_root: Path) -> type[BaseHTTPRequestHandler]:
     image_root = split_root / "images"
 
@@ -152,6 +191,9 @@ def build_handler(split_root: Path) -> type[BaseHTTPRequestHandler]:
             if path == "/":
                 html = HOLDOUT_HTML.read_bytes() if split_root.name == "holdout" else ANNOTATOR_HTML.encode()
                 self._send(html, "text/html; charset=utf-8")
+                return
+            if path == "/boxes" and split_root.name == "holdout":
+                self._send(ANNOTATOR_HTML.encode(), "text/html; charset=utf-8")
                 return
             if path == "/api/images":
                 items = []
@@ -190,18 +232,24 @@ def build_handler(split_root: Path) -> type[BaseHTTPRequestHandler]:
                 payload = json.loads(self.rfile.read(length))
                 output = annotation_path(split_root, image_name)
                 if split_root.name == "holdout":
-                    if not output.is_file():
-                        raise ValueError("Draw and save boxes before editing holdout corners")
-                    original = output.read_bytes()
-                    digest = hashlib.sha256(original).hexdigest()
+                    original = output.read_bytes() if output.is_file() else None
+                    digest = hashlib.sha256(original).hexdigest() if original else None
                     if payload.get("base_sha256") != digest:
                         raise ValueError("Annotation changed elsewhere; reload before saving")
-                    annotation = validate_holdout_update(payload, json.loads(original), image_path)
-                    if json.loads(original) != annotation:
+                    if payload.get("mode") == "boxes":
+                        annotation = validate_holdout_boxes(
+                            payload, json.loads(original) if original else None, image_path
+                        )
+                    else:
+                        if original is None:
+                            raise ValueError("Draw and save boxes before editing holdout corners")
+                        annotation = validate_holdout_update(payload, json.loads(original), image_path)
+                    if original is None or json.loads(original) != annotation:
                         history = split_root / "annotation_history" / image_path.stem
-                        history.mkdir(parents=True, exist_ok=True)
-                        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
-                        (history / f"{stamp}.json").write_bytes(original)
+                        if original is not None:
+                            history.mkdir(parents=True, exist_ok=True)
+                            stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+                            (history / f"{stamp}.json").write_bytes(original)
                         temporary = output.with_suffix(".json.tmp")
                         temporary.write_text(json.dumps(annotation, indent=2) + "\n")
                         os.replace(temporary, output)

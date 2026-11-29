@@ -21,6 +21,7 @@ import subprocess
 import sys
 import uuid
 from collections import defaultdict
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -34,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import analysis_worker  # noqa: E402
 from analysis_worker import AnalysisWorker  # noqa: E402
 from card_analysis import CardAnalysisError  # noqa: E402
-from card_models import CardAnalysis  # noqa: E402
+from card_models import CardAnalysis, ConditionAssessment  # noqa: E402
 from image_storage import SupabaseImageStorage  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -115,6 +116,15 @@ class DeterministicAI:
             card_number="Unknown" if review_required else f"OP01-{index:03d}",
             rarity="Rare",
             condition_guess="Near Mint",
+            condition_confidence="low",
+            condition_explanation="Mock front-only corner and edge evidence; verify the back.",
+            condition_assessment=ConditionAssessment(
+                category="Near Mint",
+                confidence="low",
+                evidence="Mock front-only corner and edge evidence; verify the back.",
+                model_version="mock-local/identification-condition-v2",
+                assessed_at=datetime.now(UTC),
+            ),
             ebay_title="" if review_required else f"Mock Card {index:02d} OP01-{index:03d}",
             ebay_description="" if review_required else "Mocked review-only identification.",
             identification_status="review_required" if review_required else "unverified",

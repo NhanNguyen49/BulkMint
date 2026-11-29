@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "image": "holdout_01.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 4,
+  "cards": [
+    {
+      "x": 160,
+      "y": 733,
+      "width": 408,
+      "height": 631,
+      "id": 1,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          160,
+          729
+        ],
+        [
+          576,
+          732
+        ],
+        [
+          572,
+          1367
+        ],
+        [
+          125,
+          1354
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 589,
+      "y": 733,
+      "width": 447,
+      "height": 639,
+      "id": 2,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          590,
+          732
+        ],
+        [
+          1015,
+          735
+        ],
+        [
+          1039,
+          1371
+        ],
+        [
+          583,
+          1360
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 186,
+      "y": 184,
+      "width": 388,
+      "height": 539,
+      "id": 3,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          189,
+          180
+        ],
+        [
+          577,
+          178
+        ],
+        [
+          575,
+          725
+        ],
+        [
+          159,
+          723
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 594,
+      "y": 176,
+      "width": 420,
+      "height": 551,
+      "id": 4,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          595,
+          174
+        ],
+        [
+          992,
+          175
+        ],
+        [
+          1016,
+          725
+        ],
+        [
+          588,
+          720
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    }
+  ],
+  "tags": [],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "verified_at": null
+  }
+}

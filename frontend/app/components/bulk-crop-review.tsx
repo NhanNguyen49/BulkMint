@@ -78,6 +78,8 @@ export function BulkCropReview({
         <Field label="Condition Estimate" value={form.condition_guess} disabled={saving || saved}
           onChange={(value) => onUpdate("condition_guess", value)} />
       </div>
+      <p className="mt-2 text-sm text-zinc-400">Felix confidence: {result.condition_confidence ?? "unscored"}. {result.condition_explanation ?? "No visual condition evidence recorded."}</p>
+      <p className="mt-1 text-sm text-amber-300">Front-only photos cannot establish complete condition or a professional grade. Inspect the back and correct the estimate before listing.</p>
 
       {conflictNeedsEdit && (
         <p className="mt-3 text-sm text-amber-300">

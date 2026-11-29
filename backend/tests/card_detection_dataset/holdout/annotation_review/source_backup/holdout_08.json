@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "image": "holdout_08.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 7,
+  "cards": [
+    {
+      "x": 127,
+      "y": 113,
+      "width": 557,
+      "height": 516,
+      "id": 1,
+      "visibility": "overlapping",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": true,
+      "reposition_reason": "covered by other card",
+      "corners": [
+        [
+          535,
+          103
+        ],
+        [
+          711,
+          358
+        ],
+        [
+          360,
+          612
+        ],
+        [
+          167,
+          345
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 484,
+      "y": 203,
+      "width": 456,
+      "height": 453,
+      "id": 2,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": null,
+      "needs_reposition": true,
+      "reposition_reason": "covered other card and by other card",
+      "corners": [
+        [
+          878,
+          241
+        ],
+        [
+          959,
+          530
+        ],
+        [
+          562,
+          653
+        ],
+        [
+          473,
+          352
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 632,
+      "y": 580,
+      "width": 513,
+      "height": 222,
+      "id": 3,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": null,
+      "needs_reposition": true,
+      "reposition_reason": "covered other card and by other card",
+      "corners": [
+        [
+          1151,
+          649
+        ],
+        [
+          1053,
+          929
+        ],
+        [
+          673,
+          783
+        ],
+        [
+          778,
+          500
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 628,
+      "y": 805,
+      "width": 479,
+      "height": 492,
+      "id": 4,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": "cover other card and by other card",
+      "corners": [
+        [
+          1108,
+          1133
+        ],
+        [
+          853,
+          1279
+        ],
+        [
+          660,
+          915
+        ],
+        [
+          921,
+          772
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 398,
+      "y": 1045,
+      "width": 451,
+      "height": 356,
+      "id": 5,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": null,
+      "needs_reposition": true,
+      "reposition_reason": "covered other card and by other card",
+      "corners": [
+        [
+          847,
+          1102
+        ],
+        [
+          823,
+          1403
+        ],
+        [
+          397,
+          1393
+        ],
+        [
+          424,
+          1081
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 38,
+      "y": 764,
+      "width": 556,
+      "height": 448,
+      "id": 6,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": null,
+      "needs_reposition": true,
+      "reposition_reason": "cover other card and by other card",
+      "corners": [
+        [
+          501,
+          765
+        ],
+        [
+          598,
+          1058
+        ],
+        [
+          178,
+          1211
+        ],
+        [
+          74,
+          910
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 4,
+      "y": 489,
+      "width": 489,
+      "height": 373,
+      "id": 7,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "frame_clipped": null,
+      "needs_reposition": true,
+      "reposition_reason": "covered by other cards",
+      "corners": [
+        [
+          487,
+          550
+        ],
+        [
+          463,
+          859
+        ],
+        [
+          0,
+          823
+        ],
+        [
+          32,
+          499
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    }
+  ],
+  "tags": [],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "verified_at": null
+  }
+}

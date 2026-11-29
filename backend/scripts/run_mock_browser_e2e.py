@@ -19,12 +19,37 @@ import sys
 import threading
 import time
 from pathlib import Path
+from typing import Any
 
 from run_mock_batch_e2e import DeterministicAI, Runner, real_worker_pid
 
 import analysis_worker
 from analysis_worker import AnalysisWorker
 from card_models import CardAnalysis
+from listing_generation import GeneratedItemSpecific, GeneratedListingDraft
+from listing_models import ListingDraftCreate
+
+
+class DeterministicListingAI:
+    """Exercise the real listing worker and persistence path without a paid API call."""
+
+    def generate(self, *, card: Any, image: object) -> ListingDraftCreate:
+        del image
+        title = f"{card.card_name} {card.card_number} One Piece card"
+        draft = GeneratedListingDraft(
+            title=title[:80],
+            description=f"Review-only draft for {card.card_name}, {card.set_name}.",
+            condition_summary=f"Seller must verify condition: {card.condition_guess}.",
+            category_suggestion="Collectible trading card",
+            item_specifics=[
+                GeneratedItemSpecific(name="Game", value=card.detected_game),
+                GeneratedItemSpecific(name="Card Number", value=card.card_number),
+            ],
+            keywords=[card.card_name, card.card_number],
+            price_suggestion=None,
+            currency=None,
+        )
+        return draft.to_listing_draft(model="mock-local", fallback_currency=card.currency)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,6 +66,7 @@ def run_locked() -> None:
         raise RuntimeError("Set BULKMINT_PLAYWRIGHT_MODULE to a local Playwright module")
     runner = Runner()
     baseline = runner.counts()
+    baseline_drafts = len(runner.service_get("listing_drafts", {"select": "id"}))
     if runner.service_get("analysis_jobs", {"select": "id", "status": "in.(pending,running)"}):
         raise RuntimeError("The job queue is not empty; refusing to pause the real worker")
     pid = real_worker_pid()
@@ -61,6 +87,11 @@ def run_locked() -> None:
         os.environ["OPENAI_API_KEY"] = "mock-browser-e2e-never-used"
         runner.mock_ai = SlowDeterministicAI()
         setattr(analysis_worker, "get_card_analysis_service", lambda: runner.mock_ai)
+        setattr(
+            analysis_worker,
+            "get_listing_generation_service",
+            lambda: DeterministicListingAI(),
+        )
         runner.worker = AnalysisWorker(worker_id=f"mock-browser-e2e-{runner.run_id.hex}")
 
         def work() -> None:
@@ -71,6 +102,7 @@ def run_locked() -> None:
                         stopped.wait(0.3)
             except BaseException as error:
                 failures.append(error)
+                print(f"mock worker stopped: {error!r}", file=sys.stderr, flush=True)
                 stopped.set()
 
         thread = threading.Thread(target=work, daemon=True)
@@ -95,14 +127,19 @@ def run_locked() -> None:
         if failures:
             raise RuntimeError("Mock worker failed") from failures[0]
         owner_cards = runner.service_get(
-            "cards", {"select": "id", "owner_id": f"eq.{runner.user_ids[0]}"}
+            "cards",
+            {"select": "id,card_name,condition_guess", "owner_id": f"eq.{runner.user_ids[0]}"},
         )
         other_cards = runner.service_get(
             "cards", {"select": "id", "owner_id": f"eq.{runner.user_ids[1]}"}
         )
-        assert len(owner_cards) == 19, f"Expected 19 browser-saved cards, got {len(owner_cards)}"
+        assert len(owner_cards) == 17, f"Expected 17 browser-saved cards, got {len(owner_cards)}"
+        assert any(
+            card["card_name"] == "Mock Card 01" and card["condition_guess"] == "Lightly Played"
+            for card in owner_cards
+        ), "Felix manual correction was not persisted"
         assert not other_cards, "Other test user saw saved cards"
-        print("browser inventory: 19 owner cards, 0 other cards", flush=True)
+        print("browser inventory: 17 owner cards, 0 other cards", flush=True)
     finally:
         stopped.set()
         if thread is not None:
@@ -120,9 +157,14 @@ def run_locked() -> None:
             signal.signal(signal.SIGTERM, previous_term_handler)
             print("real worker resumed", flush=True)
         after = runner.counts()
+        after_drafts = len(runner.service_get("listing_drafts", {"select": "id"}))
         runner.client.close()
-        if after != baseline:
-            print(f"cleanup mismatch: before={baseline}, after={after}", file=sys.stderr)
+        if after != baseline or after_drafts != baseline_drafts:
+            print(
+                f"cleanup mismatch: counts {baseline}->{after}, "
+                f"listing drafts {baseline_drafts}->{after_drafts}",
+                file=sys.stderr,
+            )
             raise AssertionError("Browser E2E data was not fully cleaned")
         print("database baseline restored", flush=True)
 

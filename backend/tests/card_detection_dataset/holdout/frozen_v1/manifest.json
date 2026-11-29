@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "split": "holdout",
+  "frozen_at_utc": "2026-11-29T18:15:09.404590+00:00",
+  "freeze_reviewer": "dataset owner approval and Codex native-resolution audit",
+  "images": {
+    "holdout_01.jpg": {
+      "image_sha256": "6defbf9586795e188f09f821bbb7ee388c33ccd3ee4ad4fc6f2915d84e886eff",
+      "annotation_sha256": "56f8f43ee4cf99124fab65b28485a868e15842ab72ac565d4d965a4e1af15e4a",
+      "labeled_cards": 4
+    },
+    "holdout_02.jpg": {
+      "image_sha256": "0301001b8e45358d1a7253868edef0b4c8d4f032f9ef754eb1e2b892752f79ce",
+      "annotation_sha256": "33300fb3151c2b118bd129a66c84c13d57ee6d24112151179ed660dac6da856a",
+      "labeled_cards": 9
+    },
+    "holdout_03.jpg": {
+      "image_sha256": "8314226d45e4f9675f67b37d6f18a19b880e576bbe9a6d6f4ef3350b47d91334",
+      "annotation_sha256": "426a578b38780a475765e71cb74a0219f477f075a7d25b516f0bc2796d40704d",
+      "labeled_cards": 10
+    },
+    "holdout_04.jpg": {
+      "image_sha256": "4fe615dfb1465ea48de9187936b1b57b721cc697fa9877a572c4956386d765bf",
+      "annotation_sha256": "a0525bc9cf29deb3fcc032d756a642ee6367be94add0fa65cb84094e95619f2d",
+      "labeled_cards": 5
+    },
+    "holdout_05.jpg": {
+      "image_sha256": "f4fe8acb93a6a4f0a75b1d74660a8f7b19c2092a565d2c7191ec96cec7b468e2",
+      "annotation_sha256": "25d585aede3244e41f1f68cc60de5c974159dad6b3f871a7b71b3bd662ed2099",
+      "labeled_cards": 6
+    },
+    "holdout_06.jpg": {
+      "image_sha256": "25f45e8cff7e5a15a463cf8af633ff516b53826fb4cc1df9885e350814f7cfce",
+      "annotation_sha256": "af1b3fa3277f098402e4d1070f9d2870e6936c6d709b8312345aeb7c6a4a3025",
+      "labeled_cards": 6
+    },
+    "holdout_07.jpg": {
+      "image_sha256": "7682bb9f10c097935228b03345ab61e1bdac3c454e4e5c0b1749762fdaeb45f7",
+      "annotation_sha256": "7cf2966ddb57b3719f862a2a83b0f191ff60239ca0aeb9cd954ffcd6327dda7d",
+      "labeled_cards": 6
+    },
+    "holdout_08.jpg": {
+      "image_sha256": "b4381a2b2daaf55db891f0bf4f887f63c58abe3b6693e3f839502f2ce76cef62",
+      "annotation_sha256": "a2b33e9cff9b3a2ef1fb43006a7672e0c5f3b55112bc9cf31c1d5d1af454bce9",
+      "labeled_cards": 7
+    },
+    "holdout_09.jpg": {
+      "image_sha256": "6e34f97558aed32a0d3613d6682c6decf24e22bf3e257d30b34cb2ebaea0f31b",
+      "annotation_sha256": "78267dc6ec906678e94844bf30657e08fb7c2d73bdc500bcda1f29660bc904bd",
+      "labeled_cards": 4
+    },
+    "holdout_10.jpg": {
+      "image_sha256": "f73a21c96e57854dc021cf97b748e5d8e9a766d71ad8c40f1704c0888f8d3ef1",
+      "annotation_sha256": "ea0ce95c9a055403b3447faa7451fabdf41470feb120796e7bf6d8be57153aad",
+      "labeled_cards": 0
+    }
+  }
+}

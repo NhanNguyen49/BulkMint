@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, HTTPException, status
+from pydantic import BaseModel
 
 from audit_repository import (
     AuditRepositoryConfigurationError,
@@ -18,6 +19,7 @@ from image_storage import (
     ImageStorageError,
     get_image_storage,
 )
+from justtcg_pricing import MarketLookup, get_justtcg_pricing
 from listing_generation import (
     ListingGenerationConfigurationError,
     ListingGenerationError,
@@ -42,6 +44,10 @@ from pricing_repository import (
 )
 
 router = APIRouter(tags=["listing-drafts"])
+
+
+class MarketPriceAcceptance(BaseModel):
+    variant_id: str
 
 
 def listing_error(error: Exception) -> HTTPException:
@@ -78,6 +84,95 @@ def audit_data(draft: ListingDraftResponse) -> dict[str, object]:
     return draft.model_dump(mode="json")
 
 
+@router.get("/cards/{card_id}/market-price", response_model=MarketLookup)
+def get_market_price(
+    card_id: UUID,
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+) -> MarketLookup:
+    try:
+        card = get_listing_repository().get_card_context(
+            owner_id=user.user_id,
+            access_token=user.access_token,
+            card_id=card_id,
+        )
+        return get_justtcg_pricing().lookup(card)
+    except (
+        ListingCardNotFoundError,
+        ListingRepositoryConfigurationError,
+        ListingRepositoryError,
+    ) as error:
+        raise listing_error(error) from error
+
+
+@router.post("/listing-drafts/{draft_id}/accept-market-price", response_model=ListingDraftResponse)
+def accept_market_price(
+    draft_id: UUID,
+    request: MarketPriceAcceptance,
+    user: Annotated[AuthenticatedUser, Depends(get_current_user)],
+) -> ListingDraftResponse:
+    try:
+        repository = get_listing_repository()
+        existing = repository.get_draft(
+            owner_id=user.user_id,
+            access_token=user.access_token,
+            draft_id=draft_id,
+        )
+        card = repository.get_card_context(
+            owner_id=user.user_id,
+            access_token=user.access_token,
+            card_id=existing.card_id,
+        )
+        quote = get_justtcg_pricing().lookup(card)
+        variant = next((v for v in quote.variants if v.id == request.variant_id), None)
+        if variant is None or quote.status not in ("available", "ambiguous"):
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "Selected market variant is no longer available. "
+                    "Refresh pricing or enter a manual price."
+                ),
+            )
+        observation_id = get_pricing_repository().create_market_observation(
+            owner_id=user.user_id,
+            access_token=user.access_token,
+            card_id=card.card_id,
+            variant=variant,
+        )
+        update = ListingDraftUpdate(
+            price_amount=variant.price_amount,
+            currency=variant.currency,
+        )
+        updated = repository.update_draft(
+            owner_id=user.user_id,
+            access_token=user.access_token,
+            draft_id=draft_id,
+            draft_update=update,
+            selected_pricing_observation_id=observation_id,
+        )
+        get_audit_repository().create_listing_event(
+            owner_id=user.user_id,
+            actor_id=user.user_id,
+            action="listing_draft.market_price_accepted",
+            draft_id=draft_id,
+            old_data=audit_data(existing),
+            new_data=audit_data(updated),
+        )
+        return updated
+    except HTTPException:
+        raise
+    except (
+        ListingCardNotFoundError,
+        ListingDraftNotFoundError,
+        ListingRepositoryConfigurationError,
+        ListingRepositoryError,
+        PricingRepositoryConfigurationError,
+        PricingRepositoryError,
+        AuditRepositoryConfigurationError,
+        AuditRepositoryError,
+    ) as error:
+        raise listing_error(error) from error
+
+
 @router.post(
     "/cards/{card_id}/listing-drafts",
     response_model=ListingDraftResponse,
@@ -112,9 +207,7 @@ def create_listing_draft(
         # Listing generation has no verified market observations yet. Enforce the
         # no-price contract at the API boundary even if a generation implementation
         # returns an unverified estimate.
-        draft = draft.model_copy(
-            update={"price_amount": None, "currency": card.currency}
-        )
+        draft = draft.model_copy(update={"price_amount": None, "currency": card.currency})
 
         created_draft = repository.create_draft(
             owner_id=user.user_id,
@@ -223,14 +316,12 @@ def update_listing_draft(
         if draft_update.changes_price:
             if draft_update.price_amount is None or draft_update.currency is None:
                 raise ValueError("Validated price update is incomplete")
-            selected_observation_id = (
-                get_pricing_repository().create_manual_observation(
-                    owner_id=user.user_id,
-                    access_token=user.access_token,
-                    card_id=existing_draft.card_id,
-                    price_amount=draft_update.price_amount,
-                    currency=draft_update.currency,
-                )
+            selected_observation_id = get_pricing_repository().create_manual_observation(
+                owner_id=user.user_id,
+                access_token=user.access_token,
+                card_id=existing_draft.card_id,
+                price_amount=draft_update.price_amount,
+                currency=draft_update.currency,
             )
 
         updated_draft = repository.update_draft(

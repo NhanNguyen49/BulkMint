@@ -1,0 +1,449 @@
+{
+  "version": 1,
+  "image": "holdout_03.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 10,
+  "cards": [
+    {
+      "x": 31,
+      "y": 200,
+      "width": 292,
+      "height": 407,
+      "id": 1,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          36,
+          209
+        ],
+        [
+          322,
+          200
+        ],
+        [
+          320,
+          600
+        ],
+        [
+          31,
+          606
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 36,
+        "y": 206,
+        "width": 284,
+        "height": 394
+      }
+    },
+    {
+      "x": 323,
+      "y": 193,
+      "width": 300,
+      "height": 412,
+      "id": 2,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          325,
+          198
+        ],
+        [
+          613,
+          193
+        ],
+        [
+          622,
+          598
+        ],
+        [
+          323,
+          604
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 324,
+        "y": 197,
+        "width": 295,
+        "height": 398
+      }
+    },
+    {
+      "x": 616,
+      "y": 187,
+      "width": 301,
+      "height": 412,
+      "id": 3,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          616,
+          191
+        ],
+        [
+          906,
+          187
+        ],
+        [
+          916,
+          591
+        ],
+        [
+          623,
+          598
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 615,
+        "y": 190,
+        "width": 300,
+        "height": 404
+      }
+    },
+    {
+      "x": 909,
+      "y": 181,
+      "width": 309,
+      "height": 412,
+      "id": 4,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          909,
+          186
+        ],
+        [
+          1197,
+          181
+        ],
+        [
+          1217,
+          585
+        ],
+        [
+          918,
+          592
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 908,
+        "y": 183,
+        "width": 308,
+        "height": 402
+      }
+    },
+    {
+      "x": 1201,
+      "y": 178,
+      "width": 312,
+      "height": 407,
+      "id": 5,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          1201,
+          181
+        ],
+        [
+          1488,
+          178
+        ],
+        [
+          1512,
+          580
+        ],
+        [
+          1220,
+          584
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 1200,
+        "y": 180,
+        "width": 313,
+        "height": 398
+      }
+    },
+    {
+      "x": 29,
+      "y": 606,
+      "width": 297,
+      "height": 423,
+      "id": 6,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          29,
+          613
+        ],
+        [
+          320,
+          606
+        ],
+        [
+          325,
+          1023
+        ],
+        [
+          32,
+          1028
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 27,
+        "y": 615,
+        "width": 297,
+        "height": 408
+      }
+    },
+    {
+      "x": 320,
+      "y": 602,
+      "width": 307,
+      "height": 425,
+      "id": 7,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          320,
+          607
+        ],
+        [
+          618,
+          602
+        ],
+        [
+          626,
+          1019
+        ],
+        [
+          329,
+          1026
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 321,
+        "y": 607,
+        "width": 302,
+        "height": 411
+      }
+    },
+    {
+      "x": 619,
+      "y": 595,
+      "width": 312,
+      "height": 428,
+      "id": 8,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          619,
+          601
+        ],
+        [
+          915,
+          595
+        ],
+        [
+          930,
+          1016
+        ],
+        [
+          629,
+          1022
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 622,
+        "y": 601,
+        "width": 307,
+        "height": 415
+      }
+    },
+    {
+      "x": 916,
+      "y": 588,
+      "width": 319,
+      "height": 429,
+      "id": 9,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          916,
+          595
+        ],
+        [
+          1217,
+          588
+        ],
+        [
+          1234,
+          1006
+        ],
+        [
+          932,
+          1016
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 913,
+        "y": 596,
+        "width": 318,
+        "height": 408
+      }
+    },
+    {
+      "x": 1215,
+      "y": 583,
+      "width": 321,
+      "height": 431,
+      "id": 10,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          1215,
+          593
+        ],
+        [
+          1510,
+          583
+        ],
+        [
+          1535,
+          999
+        ],
+        [
+          1237,
+          1013
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 1220,
+        "y": 594,
+        "width": 307,
+        "height": 405
+      }
+    }
+  ],
+  "tags": [
+    "dark_background",
+    "grid",
+    "close_spacing"
+  ],
+  "review": {
+    "status": "verified",
+    "reviewer": "dataset owner approval with Codex native-resolution audit",
+    "verified_at": "2026-11-29T18:14:18.663385+00:00"
+  }
+}

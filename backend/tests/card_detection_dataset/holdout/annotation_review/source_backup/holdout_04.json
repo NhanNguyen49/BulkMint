@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "image": "holdout_04.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 5,
+  "cards": [
+    {
+      "x": 183,
+      "y": 162,
+      "width": 539,
+      "height": 464,
+      "id": 1,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          247,
+          269
+        ],
+        [
+          524,
+          139
+        ],
+        [
+          706,
+          519
+        ],
+        [
+          418,
+          653
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 605,
+      "y": 63,
+      "width": 617,
+      "height": 507,
+      "id": 2,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          1005,
+          74
+        ],
+        [
+          1176,
+          320
+        ],
+        [
+          819,
+          556
+        ],
+        [
+          644,
+          302
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 1072,
+      "y": 389,
+      "width": 377,
+      "height": 453,
+      "id": 3,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          1106,
+          395
+        ],
+        [
+          1412,
+          397
+        ],
+        [
+          1435,
+          833
+        ],
+        [
+          1117,
+          838
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 543,
+      "y": 540,
+      "width": 562,
+      "height": 580,
+      "id": 4,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          828,
+          556
+        ],
+        [
+          1089,
+          745
+        ],
+        [
+          822,
+          1120
+        ],
+        [
+          558,
+          919
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 13,
+      "y": 605,
+      "width": 614,
+      "height": 524,
+      "id": 5,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          53,
+          895
+        ],
+        [
+          216,
+          616
+        ],
+        [
+          606,
+          829
+        ],
+        [
+          444,
+          1123
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    }
+  ],
+  "tags": [],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "verified_at": null
+  }
+}

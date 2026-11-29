@@ -421,6 +421,7 @@ export default function Home() {
         <AiCrewPanel
           identificationState={analysisJobState}
           batchIdentificationActive={bulkAnalysisActive}
+          conditionAssessed={Boolean(result && result.condition_confidence && result.condition_confidence !== "unscored")}
         />
 
         <p className="mb-4 text-sm text-zinc-400">
@@ -437,6 +438,7 @@ export default function Home() {
           onImageUpload={handleImageUpload}
           onImageDrop={handleImageDrop}
           onAnalyze={analyzeCard}
+          onCapture={selectImageFile}
         />
 
         {analysisError && (
@@ -468,6 +470,13 @@ export default function Home() {
             saved={saved}
             saveError={saveError}
             onSave={saveCard}
+            onConditionChange={(value) => {
+              const snapshot = analysisSession.current.forSave();
+              if (!snapshot || !value.trim()) return;
+              const updated = { ...snapshot.result, condition_guess: value };
+              analysisSession.current.complete(snapshot, updated);
+              setResult(updated);
+            }}
           />
         )}
 

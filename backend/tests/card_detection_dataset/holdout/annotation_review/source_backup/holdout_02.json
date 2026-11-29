@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "image": "holdout_02.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 9,
+  "cards": [
+    {
+      "x": 85,
+      "y": 57,
+      "width": 287,
+      "height": 397,
+      "id": 1,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          83,
+          56
+        ],
+        [
+          383,
+          57
+        ],
+        [
+          372,
+          456
+        ],
+        [
+          58,
+          454
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 397,
+      "y": 49,
+      "width": 304,
+      "height": 403,
+      "id": 2,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          395,
+          50
+        ],
+        [
+          701,
+          52
+        ],
+        [
+          706,
+          453
+        ],
+        [
+          391,
+          455
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 708,
+      "y": 43,
+      "width": 321,
+      "height": 400,
+      "id": 3,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          710,
+          42
+        ],
+        [
+          1007,
+          46
+        ],
+        [
+          1028,
+          446
+        ],
+        [
+          715,
+          445
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 52,
+      "y": 469,
+      "width": 313,
+      "height": 435,
+      "id": 4,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          52,
+          468
+        ],
+        [
+          366,
+          465
+        ],
+        [
+          363,
+          905
+        ],
+        [
+          36,
+          911
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 388,
+      "y": 465,
+      "width": 322,
+      "height": 439,
+      "id": 5,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          385,
+          465
+        ],
+        [
+          706,
+          466
+        ],
+        [
+          710,
+          904
+        ],
+        [
+          385,
+          907
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 715,
+      "y": 456,
+      "width": 336,
+      "height": 439,
+      "id": 6,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          716,
+          459
+        ],
+        [
+          1036,
+          455
+        ],
+        [
+          1050,
+          897
+        ],
+        [
+          726,
+          897
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 37,
+      "y": 927,
+      "width": 325,
+      "height": 466,
+      "id": 7,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          37,
+          926
+        ],
+        [
+          368,
+          920
+        ],
+        [
+          363,
+          1397
+        ],
+        [
+          30,
+          1393
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 385,
+      "y": 921,
+      "width": 330,
+      "height": 475,
+      "id": 8,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          385,
+          919
+        ],
+        [
+          717,
+          921
+        ],
+        [
+          716,
+          1399
+        ],
+        [
+          379,
+          1394
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 727,
+      "y": 909,
+      "width": 340,
+      "height": 475,
+      "id": 9,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          728,
+          909
+        ],
+        [
+          1055,
+          910
+        ],
+        [
+          1066,
+          1380
+        ],
+        [
+          731,
+          1381
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    }
+  ],
+  "tags": [],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "verified_at": null
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "image": "holdout_07.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 6,
+  "cards": [
+    {
+      "x": 147,
+      "y": 88,
+      "width": 368,
+      "height": 497,
+      "id": 1,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          151,
+          92
+        ],
+        [
+          507,
+          88
+        ],
+        [
+          514,
+          573
+        ],
+        [
+          147,
+          584
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 147,
+        "y": 92,
+        "width": 360,
+        "height": 482
+      }
+    },
+    {
+      "x": 541,
+      "y": 67,
+      "width": 372,
+      "height": 489,
+      "id": 2,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          541,
+          71
+        ],
+        [
+          893,
+          67
+        ],
+        [
+          912,
+          547
+        ],
+        [
+          553,
+          555
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 541,
+        "y": 65,
+        "width": 371,
+        "height": 479
+      }
+    },
+    {
+      "x": 915,
+      "y": 63,
+      "width": 378,
+      "height": 481,
+      "id": 3,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          915,
+          64
+        ],
+        [
+          1260,
+          63
+        ],
+        [
+          1292,
+          541
+        ],
+        [
+          932,
+          543
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 911,
+        "y": 60,
+        "width": 393,
+        "height": 488
+      }
+    },
+    {
+      "x": 130,
+      "y": 601,
+      "width": 391,
+      "height": 537,
+      "id": 4,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          151,
+          601
+        ],
+        [
+          520,
+          601
+        ],
+        [
+          517,
+          1137
+        ],
+        [
+          130,
+          1134
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 142,
+        "y": 601,
+        "width": 374,
+        "height": 531
+      }
+    },
+    {
+      "x": 551,
+      "y": 579,
+      "width": 386,
+      "height": 531,
+      "id": 5,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          551,
+          579
+        ],
+        [
+          916,
+          580
+        ],
+        [
+          936,
+          1109
+        ],
+        [
+          553,
+          1109
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 549,
+        "y": 579,
+        "width": 387,
+        "height": 544
+      }
+    },
+    {
+      "x": 949,
+      "y": 572,
+      "width": 388,
+      "height": 533,
+      "id": 6,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corners": [
+        [
+          949,
+          572
+        ],
+        [
+          1313,
+          576
+        ],
+        [
+          1336,
+          1104
+        ],
+        [
+          956,
+          1097
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": "",
+      "historical_box": {
+        "x": 940,
+        "y": 565,
+        "width": 400,
+        "height": 542
+      }
+    }
+  ],
+  "tags": [
+    "dark_background",
+    "grid"
+  ],
+  "review": {
+    "status": "verified",
+    "reviewer": "dataset owner approval with Codex native-resolution audit",
+    "verified_at": "2026-11-29T18:14:18.663385+00:00"
+  }
+}

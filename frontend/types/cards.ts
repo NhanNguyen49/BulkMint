@@ -28,6 +28,15 @@ export type CardAnalysisResult = {
   card_number: string;
   rarity: string;
   condition_guess: string;
+  condition_confidence?: "high" | "medium" | "low" | "unscored";
+  condition_explanation?: string;
+  condition_assessment?: {
+    category: string;
+    confidence: "high" | "medium" | "low" | "unscored";
+    evidence: string;
+    model_version: string;
+    assessed_at: string;
+  } | null;
   suggested_price: string;
   ebay_title: string;
   ebay_description: string;

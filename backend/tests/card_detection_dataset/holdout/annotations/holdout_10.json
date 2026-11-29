@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "image": "holdout_10.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 0,
+  "cards": [],
+  "tags": [
+    "negative",
+    "dark_background",
+    "keyboard_visible",
+    "non_card_object"
+  ],
+  "review": {
+    "status": "verified",
+    "reviewer": "dataset owner approval with Codex native-resolution audit",
+    "verified_at": "2026-11-29T18:14:18.663385+00:00"
+  }
+}

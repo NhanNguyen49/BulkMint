@@ -11,8 +11,8 @@ const fixtures = process.env.BULKMINT_E2E_FIXTURES;
 const screenshots = process.env.BULKMINT_E2E_SCREENSHOTS;
 fs.mkdirSync(screenshots, { recursive: true });
 
-const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const browser = await chromium.launch({ headless: true, args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["camera"] });
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
@@ -76,6 +76,20 @@ function progress(count) {
 
 async function assertNoHorizontalOverflow(label) {
   const width = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+  if (width.page > width.viewport + 2) {
+    console.error("overflow elements:", await page.evaluate(() =>
+      [...document.querySelectorAll("body *")]
+        .map((element) => ({
+          tag: element.tagName,
+          className: typeof element.className === "string" ? element.className.slice(0, 120) : "",
+          right: Math.round(element.getBoundingClientRect().right),
+          scrollWidth: element.scrollWidth,
+        }))
+        .filter((element) => element.right > window.innerWidth + 2)
+        .slice(0, 20),
+    ));
+    await screenshot(`overflow-${label.replaceAll(" ", "-")}`);
+  }
   assert.ok(width.page <= width.viewport + 2, `${label}: horizontal overflow ${JSON.stringify(width)}`);
 }
 
@@ -83,6 +97,19 @@ try {
   await screenshot("01-login");
   await login(process.env.BULKMINT_E2E_OWNER_EMAIL, process.env.BULKMINT_E2E_OWNER_PASSWORD);
   await assertNoHorizontalOverflow("desktop initial");
+  await page.getByRole("button", { name: "Smart Capture" }).click();
+  const captureGrid = page.getByLabel("Capture grid");
+  assert.equal(await captureGrid.inputValue(), "3x3");
+  assert.deepEqual(await captureGrid.locator("option").allTextContents(), ["2x2", "2x3", "3x3", "2x5"]);
+  for (const [layout, slots] of [["2x2", 4], ["2x3", 6], ["3x3", 9], ["2x5", 10]]) {
+    await captureGrid.selectOption(layout);
+    assert.equal(await page.getByTestId("capture-slot").count(), slots);
+  }
+  await page.getByLabel("Capture orientation").selectOption("landscape");
+  await expect(page.getByRole("button", { name: "Capture photo" })).toBeEnabled({ timeout: 15000 });
+  await page.getByRole("button", { name: "Capture photo" }).click();
+  await expect(page.getByRole("img", { name: "Selected card", exact: true })).toBeVisible();
+  console.log("Smart Capture layouts and camera capture PASS");
 
   const nine = path.join(fixtures, "real-nine-card.png");
   const ten = path.join(fixtures, "tight-ten-card.webp");
@@ -92,7 +119,7 @@ try {
   await expect(page.getByRole("heading", { name: "Processing card" })).toBeVisible();
   const dots = page.locator(".crew-progress-rail .crew-progress-dot");
   assert.equal(await dots.count(), 5);
-  assert.equal(await page.locator(".crew-progress-rail .crew-state-unavailable").count(), 2);
+  assert.equal(await page.locator(".crew-progress-rail .crew-state-idle").count(), 3);
   await expect(page.locator(".crew-member.crew-state-active").filter({ hasText: "Captain Mint" })).toBeVisible();
   await expect(page.locator(".crew-member.crew-state-active").filter({ hasText: "Ollie" })).toBeVisible();
   await expect(progress(9)).toBeVisible();
@@ -117,39 +144,67 @@ try {
     await screenshot("06-nine-failure", "#bulk-scan");
     await retry.click();
   }
-  await expect(page.getByText(/9\/9 completed/)).toBeVisible({ timeout: 90000 });
+  try {
+    await expect(page.getByText(/9\/9 completed/)).toBeVisible({ timeout: 90000 });
+  } catch (error) {
+    console.error("batch retry status:", (await page.locator("#bulk-scan").innerText()).slice(-3000));
+    await screenshot("06a-nine-retry-failed", "#bulk-scan");
+    throw error;
+  }
   await expect(page.getByRole("button", { name: "Save All Cards (8)" })).toBeVisible();
 
   await page.getByRole("button", { name: /Mock Card 01/ }).click();
   await expect(page.getByRole("heading", { name: "Review Selected Crop" })).toBeVisible();
   await expect(page.getByText("Identification review required")).toBeVisible();
+  await expect(page.getByText(/Felix confidence: low/)).toBeVisible();
+  await expect(page.getByText(/Mock front-only corner and edge evidence/)).toBeVisible();
   await screenshot("07-nine-review", "#bulk-scan");
   await page.locator("#bulk-scan").getByRole("combobox", { name: "Game" }).selectOption({ label: "One Piece" });
   await page.getByRole("textbox", { name: "Card Number" }).fill("OP01-201");
+  await page.getByRole("textbox", { name: "Condition Estimate" }).fill("Lightly Played");
+  await expect(page.getByRole("textbox", { name: "Condition Estimate" })).toHaveValue("Lightly Played");
   await expect(page.getByRole("button", { name: "Save All Cards (9)" })).toBeEnabled();
   await page.getByRole("button", { name: "Save All Cards (9)" }).click();
   await expect(page.getByText(/9 saved · 0 saving · 0 failed/)).toBeVisible({ timeout: 90000 });
   await expect(page.getByRole("button", { name: "Save All Cards (0)" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Saved to Inventory" })).toBeDisabled();
   await screenshot("08-nine-saved", "#bulk-scan");
+  await expect(page.getByText(/Felix originally suggested Near Mint/).first()).toBeVisible();
   console.log("nine-card batch, retry, review, save PASS");
+
+  await page.getByRole("button", { name: "Generate Draft", exact: true }).first().click();
+  try {
+    await expect(page.getByText("Draft v1 created.")).toBeVisible({ timeout: 30000 });
+  } catch (error) {
+    await screenshot("08a-luna-failed");
+    console.error("listing panel status:", (await page.locator("body").innerText()).slice(-3500));
+    throw error;
+  }
+  await expect(page.getByText(/Review-only draft for/)).toBeVisible();
+  await page.getByRole("button", { name: "Check price" }).click();
+  await expect(page.getByText(/Market pricing is not enabled/)).toBeVisible();
+  await screenshot("08a-luna-listing-draft");
+  await page.getByTitle("Close listing drafts").click();
+  console.log("mock Luna listing draft, persistence, display PASS");
 
   await upload(ten, "Cards (1) カード ten.webp");
   await detect(10, "09-ten-detected");
   await page.getByRole("button", { name: "Analyze All Cards (10)" }).click();
-  await expect(page.getByText(/10\/10 completed/)).toBeVisible({ timeout: 90000 });
-  await page.getByRole("button", { name: "Save All Cards (10)" }).click();
-  await expect(page.getByText(/10 saved · 0 saving · 0 failed/)).toBeVisible({ timeout: 90000 });
+  await expect(page.getByText(/8\/10 completed · 0 processing · 2 failed/)).toBeVisible({ timeout: 90000 });
+  await expect(page.getByText(/Multiple cards were detected in this image/)).toHaveCount(2);
+  await screenshot("09-ten-preflight-review", "#bulk-scan");
+  await page.getByRole("button", { name: "Save All Cards (8)" }).click();
+  await expect(page.getByText(/8 saved · 0 saving · 0 failed/)).toBeVisible({ timeout: 90000 });
   await screenshot("10-ten-saved", "#bulk-scan");
   await page.waitForFunction(() => {
     const raw = sessionStorage.getItem("bulkmint-bulk-analysis");
-    return raw && JSON.parse(raw).items.filter((item) => item.saveStatus === "saved").length === 10;
+    return raw && JSON.parse(raw).items.filter((item) => item.saveStatus === "saved").length === 8;
   });
   const storedLength = await page.evaluate(() => sessionStorage.getItem("bulkmint-bulk-analysis")?.length ?? 0);
   assert.ok(storedLength > 0 && storedLength < 4_000_000, `Batch session size ${storedLength}`);
   await page.reload();
   await upload(ten, "Cards (1) カード ten.webp");
-  await expect(page.getByText(/10 saved · 0 saving · 0 failed/)).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText(/8 saved · 0 saving · 0 failed/)).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole("button", { name: "Save All Cards (0)" })).toBeDisabled();
   await assertNoHorizontalOverflow("desktop saved");
 

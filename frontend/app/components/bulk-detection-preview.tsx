@@ -986,7 +986,7 @@ export function BulkDetectionPreview({
                             {progress.needsReview ? ` · ${progress.needsReview} needs review` : ""}
                           </p>
                         </div>
-                        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="mt-3 grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                           {batchItems.map((item) => {
                             const selected = batchSelectedIndex === item.index;
                             const label = item.analysis?.card_name || `Crop ${item.index}`;
@@ -998,8 +998,10 @@ export function BulkDetectionPreview({
                                   setBatchSelectedIndex(item.index);
                                   selectDetection(item.index, item.cropImage);
                                 }}
-                                className={`flex items-center gap-3 rounded-lg border p-2 text-left ${selected ? "border-emerald-400 bg-emerald-950/30" : "border-zinc-800 bg-zinc-900"}`}
+                                className={`flex min-w-0 items-center gap-3 rounded-lg border p-2 text-left ${selected ? "border-emerald-400 bg-emerald-950/30" : "border-zinc-800 bg-zinc-900"}`}
                               >
+                                {/* Local data URI previews do not use Next image optimization. */}
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={item.cropImage} alt={`Crop ${item.index}`} className="h-16 w-12 rounded object-cover" />
                                 <span className="min-w-0 flex-1">
                                   <span className="block truncate text-sm font-medium text-zinc-100">{label}</span>

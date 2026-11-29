@@ -1,8 +1,9 @@
 # Bulk card end-to-end testing
 
 These checks exercise local detection, analysis jobs, retries, inventory saving,
-refresh restoration, and user isolation. The scripts replace the AI service with
-a deterministic in-process mock. They do not make paid AI requests.
+listing drafts, refresh restoration, and user isolation. The browser script
+replaces identification and listing generation with deterministic in-process
+services. It does not make paid AI requests.
 
 ## Local prerequisites
 
@@ -64,8 +65,15 @@ PLAYWRIGHT_BROWSERS_PATH=/tmp/bulkmint-browser-tools/browsers \
 uv run python scripts/run_mock_browser_e2e.py
 ```
 
-The browser check covers both fixture batches, refresh restoration, retry,
-review, saving, desktop/mobile layout, and cross-user isolation. Screenshots
+The browser check saves all nine cards from the first fixture. The second fixture
+detects ten candidates, but single-card preflight rejects two crops as
+"Multiple cards were detected in this image"; the test verifies that only eight eligible cards are
+saved. It also exercises a persisted, editable Luna listing draft using the
+local deterministic service, refresh restoration, retry, review, desktop/mobile
+layout, and cross-user isolation. It checks all four Smart Capture guides, a fake-camera
+capture routed through normal file selection, Felix's condition evidence and manual
+correction, and persistence of the corrected condition. Temporary listing drafts are included in the
+cleanup baseline check. Screenshots
 are written to ignored `frontend/test-artifacts/browser-batch-e2e/`. The script
 prints `BROWSER E2E PASS` and `database baseline restored` on success.
 

@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "image": "holdout_06.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 6,
+  "cards": [
+    {
+      "x": 204,
+      "y": 142,
+      "width": 361,
+      "height": 368,
+      "id": 1,
+      "visibility": null,
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          222,
+          159
+        ],
+        [
+          501,
+          113
+        ],
+        [
+          554,
+          490
+        ],
+        [
+          257,
+          541
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 646,
+      "y": 113,
+      "width": 283,
+      "height": 410,
+      "id": 2,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          921,
+          523
+        ],
+        [
+          626,
+          508
+        ],
+        [
+          647,
+          119
+        ],
+        [
+          936,
+          136
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 933,
+      "y": 214,
+      "width": 459,
+      "height": 278,
+      "id": 3,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          950,
+          502
+        ],
+        [
+          930,
+          226
+        ],
+        [
+          1331,
+          202
+        ],
+        [
+          1372,
+          483
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 967,
+      "y": 529,
+      "width": 554,
+      "height": 481,
+      "id": 4,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          1010,
+          663
+        ],
+        [
+          1250,
+          493
+        ],
+        [
+          1519,
+          839
+        ],
+        [
+          1282,
+          1026
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 495,
+      "y": 552,
+      "width": 595,
+      "height": 553,
+      "id": 5,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          524,
+          773
+        ],
+        [
+          741,
+          563
+        ],
+        [
+          1050,
+          864
+        ],
+        [
+          828,
+          1100
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    },
+    {
+      "x": 12,
+      "y": 591,
+      "width": 538,
+      "height": 505,
+      "id": 6,
+      "visibility": "fully_visible",
+      "overlapping": null,
+      "frame_clipped": null,
+      "needs_reposition": null,
+      "reposition_reason": null,
+      "corners": [
+        [
+          440,
+          606
+        ],
+        [
+          530,
+          898
+        ],
+        [
+          120,
+          1047
+        ],
+        [
+          42,
+          750
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "corner_note": ""
+    }
+  ],
+  "tags": [],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "verified_at": null
+  }
+}

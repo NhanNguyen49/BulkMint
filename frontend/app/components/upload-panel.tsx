@@ -1,4 +1,5 @@
 import { IMAGE_ACCEPT } from "@/lib/validation/images";
+import { SmartCapture } from "./smart-capture";
 
 type UploadPanelProps = {
   selectedFile: File | null;
@@ -9,6 +10,7 @@ type UploadPanelProps = {
   onImageUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onImageDrop: (event: React.DragEvent<HTMLLabelElement>) => void;
   onAnalyze: () => void;
+  onCapture: (file: File) => void;
 };
 
 export function UploadPanel({
@@ -20,6 +22,7 @@ export function UploadPanel({
   onImageUpload,
   onImageDrop,
   onAnalyze,
+  onCapture,
 }: UploadPanelProps) {
   return (
     <>
@@ -61,6 +64,8 @@ export function UploadPanel({
           </>
         )}
       </label>
+
+      <SmartCapture onCapture={onCapture} />
 
       {uploadError && (
         <p role="alert" className="mt-3 text-sm text-red-400">

@@ -28,6 +28,8 @@ IDENTIFICATION = {
     "card_number": "Unknown",
     "rarity": "Unknown",
     "condition_guess": "Unknown",
+    "condition_confidence": "unscored",
+    "condition_explanation": "Image does not show enough detail to assess condition.",
     "ebay_title": "Test Card",
     "ebay_description": "Review the image for condition.",
 }
@@ -42,19 +44,35 @@ def upload() -> UploadFile:
 
 
 def provider_response(
-    *, text: str | None = None, status: str = "completed", refusal: bool = False,
+    *,
+    text: str | None = None,
+    status: str = "completed",
+    refusal: bool = False,
 ) -> dict[str, Any]:
     content = (
         {"type": "refusal", "refusal": "Private provider refusal detail"}
-        if refusal else
-        {"type": "output_text", "text": text if text is not None else json.dumps(IDENTIFICATION),
-         "annotations": []}
+        if refusal
+        else {
+            "type": "output_text",
+            "text": text if text is not None else json.dumps(IDENTIFICATION),
+            "annotations": [],
+        }
     )
     return {
-        "id": "resp_test", "object": "response", "created_at": 0,
-        "model": "gpt-4.1-mini", "status": status,
-        "output": [{"id": "msg_test", "type": "message", "role": "assistant",
-                    "status": "completed", "content": [content]}],
+        "id": "resp_test",
+        "object": "response",
+        "created_at": 0,
+        "model": "gpt-4.1-mini",
+        "status": status,
+        "output": [
+            {
+                "id": "msg_test",
+                "type": "message",
+                "role": "assistant",
+                "status": "completed",
+                "content": [content],
+            }
+        ],
     }
 
 
@@ -73,16 +91,21 @@ def test_real_sdk_sends_strict_schema_without_price() -> None:
         assert body["input"][0]["content"][0]["detail"] == "high"
         return httpx.Response(200, json=provider_response())
 
-    with OpenAI(api_key="test", http_client=httpx.Client(
-        transport=httpx.MockTransport(handler)
-    )) as client:
+    with OpenAI(
+        api_key="test", http_client=httpx.Client(transport=httpx.MockTransport(handler))
+    ) as client:
         result = CardAnalysisService(client=cast(AnalysisClient, client)).analyze(
             asyncio.run(read_validated_image(upload()))
         )
-    assert result.model_dump() == {
-        **IDENTIFICATION, "suggested_price": "Unknown",
-        "identification_status": "unverified", "validation_warnings": [],
+    assert result.model_dump(exclude={"condition_assessment"}) == {
+        **IDENTIFICATION,
+        "suggested_price": "Unknown",
+        "identification_status": "unverified",
+        "validation_warnings": [],
     }
+    assert result.condition_assessment is not None
+    assert result.condition_assessment.category == IDENTIFICATION["condition_guess"]
+    assert result.condition_assessment.model_version == "gpt-4.1-mini/identification-condition-v2"
 
 
 @pytest.mark.parametrize(
@@ -90,8 +113,11 @@ def test_real_sdk_sends_strict_schema_without_price() -> None:
     [
         (provider_response(text="not json"), 200, 502),
         (provider_response(text='{"card_name": "missing fields"}'), 200, 502),
-        (provider_response(text=json.dumps({**IDENTIFICATION, "suggested_price": "$50"})),
-         200, 502),
+        (
+            provider_response(text=json.dumps({**IDENTIFICATION, "suggested_price": "$50"})),
+            200,
+            502,
+        ),
         (provider_response(refusal=True), 200, 422),
         (provider_response(status="incomplete"), 200, 502),
         (provider_response(status="failed"), 200, 502),
@@ -101,20 +127,26 @@ def test_real_sdk_sends_strict_schema_without_price() -> None:
     ],
 )
 def test_provider_failures_are_controlled_api_errors(
-    monkeypatch: pytest.MonkeyPatch, body: dict[str, Any],
-    http_status: int, expected_status: int,
+    monkeypatch: pytest.MonkeyPatch,
+    body: dict[str, Any],
+    http_status: int,
+    expected_status: int,
 ) -> None:
-    with OpenAI(api_key="test", max_retries=0, http_client=httpx.Client(
-        transport=httpx.MockTransport(lambda request: httpx.Response(http_status, json=body))
-    )) as client:
+    with OpenAI(
+        api_key="test",
+        max_retries=0,
+        http_client=httpx.Client(
+            transport=httpx.MockTransport(lambda request: httpx.Response(http_status, json=body))
+        ),
+    ) as client:
         service = CardAnalysisService(client=cast(AnalysisClient, client))
         monkeypatch.setattr(main, "get_card_analysis_service", lambda: service)
         main.app.dependency_overrides[get_current_user] = lambda: USER
         try:
             with TestClient(main.app) as api:
-                response = api.post("/analyze-card", files={
-                    "file": ("card.png", upload().file.read(), "image/png")
-                })
+                response = api.post(
+                    "/analyze-card", files={"file": ("card.png", upload().file.read(), "image/png")}
+                )
             assert response.status_code == expected_status
             assert "private" not in response.text.lower()
             assert isinstance(response.json()["detail"], str)
@@ -127,9 +159,11 @@ def test_transport_failures_are_controlled(failure: type[httpx.RequestError]) ->
     def handler(request: httpx.Request) -> httpx.Response:
         raise failure("private transport detail", request=request)
 
-    with OpenAI(api_key="test", max_retries=0, http_client=httpx.Client(
-        transport=httpx.MockTransport(handler)
-    )) as client:
+    with OpenAI(
+        api_key="test",
+        max_retries=0,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    ) as client:
         with pytest.raises(CardAnalysisError) as caught:
             CardAnalysisService(client=cast(AnalysisClient, client)).analyze(
                 asyncio.run(read_validated_image(upload()))
@@ -186,25 +220,38 @@ def test_analysis_call_runs_off_event_loop(monkeypatch: pytest.MonkeyPatch) -> N
     ],
 )
 def test_boa_hancock_identification_regression(
-    monkeypatch: pytest.MonkeyPatch, game: str, number: str, title: str, expected_status: str,
+    monkeypatch: pytest.MonkeyPatch,
+    game: str,
+    number: str,
+    title: str,
+    expected_status: str,
 ) -> None:
     payload = {
-        **IDENTIFICATION, "card_name": "Boa Hancock", "card_number": number,
-        "detected_game": game, "ebay_title": title, "ebay_description": title,
+        **IDENTIFICATION,
+        "card_name": "Boa Hancock",
+        "card_number": number,
+        "detected_game": game,
+        "ebay_title": title,
+        "ebay_description": title,
     }
-    with OpenAI(api_key="test", http_client=httpx.Client(
-        transport=httpx.MockTransport(lambda request: httpx.Response(
-            200, json=provider_response(text=json.dumps(payload))
-        ))
-    )) as client:
+    with OpenAI(
+        api_key="test",
+        http_client=httpx.Client(
+            transport=httpx.MockTransport(
+                lambda request: httpx.Response(
+                    200, json=provider_response(text=json.dumps(payload))
+                )
+            )
+        ),
+    ) as client:
         service = CardAnalysisService(client=cast(AnalysisClient, client))
         monkeypatch.setattr(main, "get_card_analysis_service", lambda: service)
         main.app.dependency_overrides[get_current_user] = lambda: USER
         try:
             with TestClient(main.app) as api:
-                response = api.post("/analyze-card", files={
-                    "file": ("card.png", upload().file.read(), "image/png")
-                })
+                response = api.post(
+                    "/analyze-card", files={"file": ("card.png", upload().file.read(), "image/png")}
+                )
             assert response.status_code == 200
             result = response.json()
             assert result["identification_status"] == expected_status

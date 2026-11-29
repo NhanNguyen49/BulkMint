@@ -1,5 +1,18 @@
 # Independent card-detection holdout
 
+## Current intake (2026-11-29)
+
+Ten working photographs are named `holdout_01.jpg` through `holdout_10.jpg` in
+`images/`. `intake_manifest.json` records the chronological original filename,
+working filename, dimensions, user-provided expected count, SHA-256 hash, and
+development-image independence checks for each photograph. The original
+`ChatGPT Image…jpg` files are preserved byte for byte in
+`~/Desktop/BulkMint_Holdout/`. The expected counts total 57; they are an intake
+check, **not** completed ground-truth annotations. The old duplicate holdout
+photos, draft annotations, and edit history were moved to the dated Desktop
+archive recorded in the intake manifest. No holdout labels have been frozen or
+scored.
+
 Place **new original photographs** in [images](images/). Use JPEG, PNG, or WebP with the actual pixels exported upright (EXIF orientation 1). Aim for about 20 photos and 100–150 visible card instances; this is a collection goal, not a detector threshold. Include several empty or non-card photos. Use different card arrangements and scenes from development and regression; do not use crops, augmentations, or another frame of an existing arrangement.
 
 Vary card counts, spacing, near-touching and overlapping cards, frame clipping, in-plane rotation, sideways orientation, perspective, white and dark backgrounds, low contrast, glare, shadow, and mixed trading-card designs. Keep original resolution. Check for personal information before sharing the photographs.
@@ -11,6 +24,14 @@ From `backend/`, open the local editor:
 ```bash
 .venv/bin/python scripts/annotate_card_dataset.py --split holdout
 ```
+
+For these new photographs, first click **Draw boxes** in the corner editor (or
+open `http://127.0.0.1:8765/boxes`). Draw and save every visible card box by
+hand; save the empty negative image with zero boxes. Then reload the main
+`http://127.0.0.1:8765/` page to place physical corners and enter visibility
+and repositioning metadata. Box saves start a draft with unanswered corner
+fields and do not use detector output. Once any corner or visibility annotation
+is saved, the box setup route refuses to overwrite that work.
 
 The holdout editor loads all previously saved same-stem JSON in [annotations](annotations/). Select an existing box, choose **Place corners**, then click the physical outer corners clockwise, beginning at the card's own top-left: top-left, top-right, bottom-right, bottom-left. Four visible points form a closed polygon. Drag any point to refine it. Use the corner buttons to mark an occluded, frame-clipped, or uncertain corner without inventing a location. The saved rectangle, card ID, and other annotation fields stay intact. Each changed save keeps a pre-edit copy under `annotation_history/`; a previously verified review becomes a draft after an edit.
 

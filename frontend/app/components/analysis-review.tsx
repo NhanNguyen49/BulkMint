@@ -6,6 +6,7 @@ type AnalysisReviewProps = {
   saved: boolean;
   saveError: string | null;
   onSave: () => void;
+  onConditionChange?: (value: string) => void;
   showSaveAction?: boolean;
 };
 
@@ -15,6 +16,7 @@ export function AnalysisReview({
   saved,
   saveError,
   onSave,
+  onConditionChange,
   showSaveAction = true,
 }: AnalysisReviewProps) {
   const warnings = result.validation_warnings ?? [];
@@ -58,10 +60,11 @@ export function AnalysisReview({
         <span className="text-zinc-400">Card Number:</span>{" "}
         {result.card_number}
       </p>
-      <p>
-        <span className="text-zinc-400">Condition Guess:</span>{" "}
-        {result.condition_guess}
-      </p>
+      <label className="block"><span className="text-zinc-400">Felix · condition suggestion:</span>{" "}
+        {onConditionChange ? <input aria-label="Condition suggestion" value={result.condition_guess} onChange={(event) => onConditionChange(event.target.value)} disabled={saving || saved} className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1" /> : result.condition_guess}
+      </label>
+      <p className="text-sm text-zinc-400">Confidence: {result.condition_confidence ?? "unscored"}. {result.condition_explanation ?? "No visual condition evidence recorded."}</p>
+      <p className="text-sm text-amber-300">Front-only photos cannot establish complete condition. This is not a professional grade; check the back and correct the suggestion before listing.</p>
 
       {!reviewRequired && <div className="mt-5 border-t border-zinc-800 pt-4">
         <h3 className="font-semibold mb-2">eBay Draft</h3>

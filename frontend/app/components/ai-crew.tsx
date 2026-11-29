@@ -74,12 +74,14 @@ type AiCrewPanelProps = {
   identificationState?: CrewJobState;
   listingState?: CrewJobState;
   batchIdentificationActive?: boolean;
+  conditionAssessed?: boolean;
 };
 
 export function AiCrewPanel({
   identificationState = null,
   listingState = null,
   batchIdentificationActive = false,
+  conditionAssessed = false,
 }: AiCrewPanelProps) {
   const ollieState = mapJobStateToCrewState(identificationState);
   const effectiveOllieState = batchIdentificationActive ? "active" : ollieState;
@@ -121,7 +123,7 @@ export function AiCrewPanel({
             {activeAgent?.message ?? "Ready for a card image or saved-card workflow."}
           </p>
           <div className="crew-progress-rail" aria-label="Workflow status">
-            {[captainState, effectiveOllieState, "unavailable", "unavailable", lunaState].map((state, index) => (
+            {[captainState, effectiveOllieState, conditionAssessed ? "completed" : "idle", "idle", lunaState].map((state, index) => (
               <span
                 key={`crew-step-${index}`}
                 className={`crew-progress-dot crew-state-${state}`}
@@ -148,15 +150,15 @@ export function AiCrewPanel({
         <CrewMember
           name="Felix"
           role="Condition"
-          description="Condition workflow is not connected yet."
-          state="unavailable"
+          description="Visual estimate from Ollie's card crop; confirm the back and edit before listing."
+          state={conditionAssessed ? "completed" : "idle"}
           mascot={<FelixMascot size="large" />}
         />
         <CrewMember
           name="Rocket"
           role="Pricing"
-          description="Pricing research is intentionally not enabled."
-          state="unavailable"
+          description="Manual pricing is available. Market research requires a verified source."
+          state="idle"
           mascot={<RocketMascot size="large" />}
         />
         <CrewMember
