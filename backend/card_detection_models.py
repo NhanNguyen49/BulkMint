@@ -13,6 +13,10 @@ class CardDetection(BaseModel):
     height: int = Field(gt=0)
     confidence: float = Field(ge=0, le=1)
     crop_image: str
+    needs_reposition: bool = False
+    reposition_reason: str | None = None
+    requires_review: bool = False
+    listing_ready: bool = False
 
 
 class CardDetectionResponse(BaseModel):
@@ -23,6 +27,7 @@ class CardDetectionResponse(BaseModel):
     count: int = Field(ge=0)
     detections: list[CardDetection]
     debug_image: str
+    batch_warnings: list[str] = Field(default_factory=list)
     debug: CardDetectionDebug | None = None
 
 

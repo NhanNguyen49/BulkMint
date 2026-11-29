@@ -1,0 +1,324 @@
+{
+  "version": 2,
+  "image": "10-six-pokemon-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 6,
+  "cards": [
+    {
+      "x": 164,
+      "y": 118,
+      "width": 348,
+      "height": 458,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          180,
+          119
+        ],
+        [
+          507,
+          118
+        ],
+        [
+          512,
+          576
+        ],
+        [
+          164,
+          574
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 173,
+        "y": 110,
+        "width": 339,
+        "height": 466
+      },
+      "polygon_bbox_proposal": {
+        "x": 164,
+        "y": 118,
+        "width": 348,
+        "height": 458
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed"
+    },
+    {
+      "x": 528,
+      "y": 117,
+      "width": 344,
+      "height": 459,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          528,
+          117
+        ],
+        [
+          857,
+          121
+        ],
+        [
+          872,
+          575
+        ],
+        [
+          529,
+          576
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 526,
+        "y": 114,
+        "width": 342,
+        "height": 455
+      },
+      "polygon_bbox_proposal": {
+        "x": 528,
+        "y": 117,
+        "width": 344,
+        "height": 459
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed"
+    },
+    {
+      "x": 876,
+      "y": 128,
+      "width": 347,
+      "height": 455,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          878,
+          128
+        ],
+        [
+          1198,
+          137
+        ],
+        [
+          1223,
+          580
+        ],
+        [
+          876,
+          583
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 879,
+        "y": 118,
+        "width": 349,
+        "height": 466
+      },
+      "polygon_bbox_proposal": {
+        "x": 876,
+        "y": 128,
+        "width": 347,
+        "height": 455
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed"
+    },
+    {
+      "x": 146,
+      "y": 588,
+      "width": 368,
+      "height": 533,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          146,
+          611
+        ],
+        [
+          492,
+          588
+        ],
+        [
+          514,
+          1096
+        ],
+        [
+          150,
+          1121
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 127,
+        "y": 607,
+        "width": 383,
+        "height": 483
+      },
+      "polygon_bbox_proposal": {
+        "x": 146,
+        "y": 588,
+        "width": 368,
+        "height": 533
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed"
+    },
+    {
+      "x": 524,
+      "y": 596,
+      "width": 368,
+      "height": 507,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          528,
+          599
+        ],
+        [
+          873,
+          596
+        ],
+        [
+          892,
+          1101
+        ],
+        [
+          524,
+          1103
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 515,
+        "y": 597,
+        "width": 369,
+        "height": 502
+      },
+      "polygon_bbox_proposal": {
+        "x": 524,
+        "y": 596,
+        "width": 368,
+        "height": 507
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed"
+    },
+    {
+      "x": 895,
+      "y": 597,
+      "width": 381,
+      "height": 499,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          895,
+          600
+        ],
+        [
+          1234,
+          597
+        ],
+        [
+          1276,
+          1092
+        ],
+        [
+          909,
+          1096
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 893,
+        "y": 601,
+        "width": 385,
+        "height": 501
+      },
+      "polygon_bbox_proposal": {
+        "x": 895,
+        "y": 597,
+        "width": 381,
+        "height": 499
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed"
+    }
+  ],
+  "tags": [
+    "pokemon"
+  ],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "verified_at": null
+  },
+  "annotation_basis": "human_drawn_corners_with_frozen_v1_metadata_proposals"
+}

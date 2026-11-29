@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "image": "02-four-sideways.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 4,
+  "cards": [
+    {
+      "x": 316,
+      "y": 0,
+      "width": 499,
+      "height": 351,
+      "visibility": "frame_clipped",
+      "orientation": "sideways"
+    },
+    {
+      "x": 323,
+      "y": 372,
+      "width": 509,
+      "height": 368,
+      "visibility": "fully_visible",
+      "orientation": "sideways"
+    },
+    {
+      "x": 326,
+      "y": 784,
+      "width": 511,
+      "height": 361,
+      "visibility": "fully_visible",
+      "orientation": "sideways"
+    },
+    {
+      "x": 329,
+      "y": 1167,
+      "width": 502,
+      "height": 369,
+      "visibility": "frame_clipped",
+      "orientation": "sideways"
+    }
+  ]
+}

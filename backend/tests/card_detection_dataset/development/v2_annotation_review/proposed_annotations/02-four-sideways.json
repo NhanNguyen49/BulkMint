@@ -1,0 +1,222 @@
+{
+  "version": 2,
+  "image": "02-four-sideways.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 4,
+  "cards": [
+    {
+      "x": 314,
+      "y": 0,
+      "width": 511,
+      "height": 369,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          316,
+          4
+        ],
+        [
+          816,
+          14
+        ],
+        [
+          816,
+          365
+        ],
+        [
+          312,
+          349
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 314,
+        "y": 0,
+        "width": 511,
+        "height": 369
+      },
+      "polygon_bbox_proposal": {
+        "x": 312,
+        "y": 4,
+        "width": 504,
+        "height": 361
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "historical_manual_box_pending_review"
+    },
+    {
+      "x": 317,
+      "y": 376,
+      "width": 508,
+      "height": 366,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          324,
+          376
+        ],
+        [
+          825,
+          389
+        ],
+        [
+          824,
+          742
+        ],
+        [
+          317,
+          741
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 319,
+        "y": 375,
+        "width": 506,
+        "height": 363
+      },
+      "polygon_bbox_proposal": {
+        "x": 317,
+        "y": 376,
+        "width": 508,
+        "height": 366
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed"
+    },
+    {
+      "x": 322,
+      "y": 782,
+      "width": 510,
+      "height": 372,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          330,
+          782
+        ],
+        [
+          832,
+          786
+        ],
+        [
+          828,
+          1145
+        ],
+        [
+          322,
+          1154
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 328,
+        "y": 785,
+        "width": 503,
+        "height": 356
+      },
+      "polygon_bbox_proposal": {
+        "x": 322,
+        "y": 782,
+        "width": 510,
+        "height": 372
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed"
+    },
+    {
+      "x": 317,
+      "y": 1168,
+      "width": 510,
+      "height": 356,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          326,
+          1169
+        ],
+        [
+          833,
+          1162
+        ],
+        [
+          828,
+          1526
+        ],
+        [
+          315,
+          1533
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 317,
+        "y": 1168,
+        "width": 510,
+        "height": 356
+      },
+      "polygon_bbox_proposal": {
+        "x": 315,
+        "y": 1162,
+        "width": 518,
+        "height": 371
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "historical_manual_box_pending_review"
+    }
+  ],
+  "tags": [
+    "sideways"
+  ],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "verified_at": null
+  },
+  "annotation_basis": "human_drawn_corners_with_frozen_v1_metadata_proposals"
+}

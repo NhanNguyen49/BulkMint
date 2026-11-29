@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "image": "03-empty-fabric.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 0,
+  "cards": [],
+  "tags": [
+    "negative"
+  ],
+  "review": {
+    "status": "verified",
+    "reviewer": "Dataset owner approval in conversation, 2026-11-29",
+    "verified_at": "2026-11-29T16:43:45.429805+00:00",
+    "basis": "15-page visual review and explicit photo 01, 02, 04, 06 decisions"
+  },
+  "annotation_basis": "manual_physical_corners_and_owner_approved_metadata"
+}

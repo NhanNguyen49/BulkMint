@@ -1,0 +1,2290 @@
+{
+  "status": "draft_requires_human_review",
+  "source_backup_manifest_sha256": "486d52b719c499757c27d8ad1c8ec8eee7719bd0f3cb2494e06eed43096c3e3a",
+  "frozen_v1_manifest_sha256": "b997b6e01186ee848c6db6f37c0a16ceca7143f19e83acca3c015b7f02aeaece",
+  "images": {
+    "01-two-cards-dark.jpg": {
+      "image_sha256": "3c406b34192195ce87e8a81ade71add0e3f9b79bbd24200a3ee30a52a98f79f9",
+      "source_annotation_sha256": "76dba76663b1cccdca1bfc579779292a0e9fd70bbbe93966625874c8a5e1a03e",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.9812,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 251,
+            "y": 214,
+            "width": 643,
+            "height": 882
+          },
+          "polygon_bbox_proposal": {
+            "x": 250,
+            "y": 215,
+            "width": 646,
+            "height": 897
+          },
+          "proposed_box": {
+            "x": 250,
+            "y": 215,
+            "width": 646,
+            "height": 897
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.9561,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "frame_clipped",
+          "proposed_visibility": "frame_clipped",
+          "historical_box": {
+            "x": 929,
+            "y": 211,
+            "width": 603,
+            "height": 832
+          },
+          "polygon_bbox_proposal": null,
+          "proposed_box": {
+            "x": 929,
+            "y": 211,
+            "width": 603,
+            "height": 832
+          },
+          "conflicts": [
+            "Missing physical corner explanation needs human verification"
+          ]
+        }
+      ],
+      "issues_for_review": [
+        {
+          "card": 2,
+          "issues": [
+            "Missing physical corner explanation needs human verification"
+          ]
+        }
+      ]
+    },
+    "02-four-sideways.jpg": {
+      "image_sha256": "e2f73c3936a7d74ed55b71f10fc30d3627a9ffd45ce692ad62af21b3886ba5e5",
+      "source_annotation_sha256": "805c6d8312ccf44e2bd71c637017ed50c19ba7545a3550f168f11ade06d65fdf",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.9289,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "frame_clipped",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 314,
+            "y": 0,
+            "width": 511,
+            "height": 369
+          },
+          "polygon_bbox_proposal": {
+            "x": 312,
+            "y": 4,
+            "width": 504,
+            "height": 361
+          },
+          "proposed_box": {
+            "x": 314,
+            "y": 0,
+            "width": 511,
+            "height": 369
+          },
+          "conflicts": [
+            "Current visibility 'fully_visible' conflicts with frozen_v1 'frame_clipped'"
+          ]
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.9654,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 319,
+            "y": 375,
+            "width": 506,
+            "height": 363
+          },
+          "polygon_bbox_proposal": {
+            "x": 317,
+            "y": 376,
+            "width": 508,
+            "height": 366
+          },
+          "proposed_box": {
+            "x": 317,
+            "y": 376,
+            "width": 508,
+            "height": 366
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.9707,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 328,
+            "y": 785,
+            "width": 503,
+            "height": 356
+          },
+          "polygon_bbox_proposal": {
+            "x": 322,
+            "y": 782,
+            "width": 510,
+            "height": 372
+          },
+          "proposed_box": {
+            "x": 322,
+            "y": 782,
+            "width": 510,
+            "height": 372
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.9355,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "frame_clipped",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 317,
+            "y": 1168,
+            "width": 510,
+            "height": 356
+          },
+          "polygon_bbox_proposal": {
+            "x": 315,
+            "y": 1162,
+            "width": 518,
+            "height": 371
+          },
+          "proposed_box": {
+            "x": 317,
+            "y": 1168,
+            "width": 510,
+            "height": 356
+          },
+          "conflicts": [
+            "Current visibility 'fully_visible' conflicts with frozen_v1 'frame_clipped'"
+          ]
+        }
+      ],
+      "issues_for_review": [
+        {
+          "card": 1,
+          "issues": [
+            "Current visibility 'fully_visible' conflicts with frozen_v1 'frame_clipped'"
+          ]
+        },
+        {
+          "card": 4,
+          "issues": [
+            "Current visibility 'fully_visible' conflicts with frozen_v1 'frame_clipped'"
+          ]
+        }
+      ]
+    },
+    "03-empty-fabric.jpg": {
+      "image_sha256": "5f16ae3cffe6c5fca07b5fde7338ac8b1c3c4a0603b917f3752062758163b103",
+      "source_annotation_sha256": "38f8c2738558f629997ad3e22d113862544ae86b5a7b3d0ec5bdb6c24bb95147",
+      "cards": [],
+      "issues_for_review": []
+    },
+    "04-four-cards-with-mouse.jpg": {
+      "image_sha256": "d4344179b703d0af0d640918723d7a8b5282edd602f1e4b2a6c654ba82bc6839",
+      "source_annotation_sha256": "b33027e3520feb975ebe7e0e662c89d0ec6d9b431fd1292e8d8e2ff5119f0a2f",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.9416,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 271,
+            "y": 350,
+            "width": 351,
+            "height": 430
+          },
+          "polygon_bbox_proposal": {
+            "x": 283,
+            "y": 343,
+            "width": 332,
+            "height": 446
+          },
+          "proposed_box": {
+            "x": 283,
+            "y": 343,
+            "width": 332,
+            "height": 446
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.9693,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 648,
+            "y": 315,
+            "width": 337,
+            "height": 440
+          },
+          "polygon_bbox_proposal": {
+            "x": 643,
+            "y": 314,
+            "width": 342,
+            "height": 438
+          },
+          "proposed_box": {
+            "x": 643,
+            "y": 314,
+            "width": 342,
+            "height": 438
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.9341,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 644,
+            "y": 787,
+            "width": 377,
+            "height": 514
+          },
+          "polygon_bbox_proposal": {
+            "x": 649,
+            "y": 789,
+            "width": 371,
+            "height": 503
+          },
+          "proposed_box": {
+            "x": 649,
+            "y": 789,
+            "width": 371,
+            "height": 503
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.9582,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "overlapping",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "overlapping",
+          "historical_box": {
+            "x": 276,
+            "y": 812,
+            "width": 354,
+            "height": 500
+          },
+          "polygon_bbox_proposal": {
+            "x": 277,
+            "y": 821,
+            "width": 355,
+            "height": 495
+          },
+          "proposed_box": {
+            "x": 276,
+            "y": 812,
+            "width": 354,
+            "height": 500
+          },
+          "conflicts": [
+            "Current visibility 'overlapping' conflicts with frozen_v1 'fully_visible'"
+          ]
+        }
+      ],
+      "issues_for_review": [
+        {
+          "card": 4,
+          "issues": [
+            "Current visibility 'overlapping' conflicts with frozen_v1 'fully_visible'"
+          ]
+        }
+      ]
+    },
+    "05-single-card-dark.jpg": {
+      "image_sha256": "004a4763abbd2281697b64e9a044add4b24e302952429458990190f0bc099a53",
+      "source_annotation_sha256": "27efce0fb104651bfb83f061299535d2cefbc05490e3150d39e76a723ebdf03f",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.9658,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 234,
+            "y": 391,
+            "width": 596,
+            "height": 828
+          },
+          "polygon_bbox_proposal": {
+            "x": 229,
+            "y": 381,
+            "width": 598,
+            "height": 831
+          },
+          "proposed_box": {
+            "x": 229,
+            "y": 381,
+            "width": 598,
+            "height": 831
+          },
+          "conflicts": []
+        }
+      ],
+      "issues_for_review": []
+    },
+    "06-five-overlapping-cards.jpg": {
+      "image_sha256": "9da4f7d681edc45076a7fc020d2605cd8d7e104dd062df5e4542e61c9674aad2",
+      "source_annotation_sha256": "f28800a2b2d5098dfae4aaa50586edfcbc70574e272dac47559abb98f3d275c9",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 5,
+          "correspondence_box_iou": 0.8493,
+          "next_best_box_iou": 0.2199,
+          "source_visibility": "overlapping",
+          "frozen_v1_visibility": "overlapping",
+          "proposed_visibility": "overlapping",
+          "historical_box": {
+            "x": 799,
+            "y": 439,
+            "width": 524,
+            "height": 629
+          },
+          "polygon_bbox_proposal": {
+            "x": 824,
+            "y": 453,
+            "width": 496,
+            "height": 588
+          },
+          "proposed_box": {
+            "x": 799,
+            "y": 439,
+            "width": 524,
+            "height": 629
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.8211,
+          "next_best_box_iou": 0.0627,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 402,
+            "y": 103,
+            "width": 495,
+            "height": 522
+          },
+          "polygon_bbox_proposal": {
+            "x": 448,
+            "y": 109,
+            "width": 473,
+            "height": 536
+          },
+          "proposed_box": {
+            "x": 448,
+            "y": 109,
+            "width": 473,
+            "height": 536
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.8724,
+          "next_best_box_iou": 0.0891,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 907,
+            "y": 54,
+            "width": 526,
+            "height": 513
+          },
+          "polygon_bbox_proposal": {
+            "x": 929,
+            "y": 50,
+            "width": 469,
+            "height": 516
+          },
+          "proposed_box": {
+            "x": 929,
+            "y": 50,
+            "width": 469,
+            "height": 516
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.7611,
+          "next_best_box_iou": 0.1456,
+          "source_visibility": "overlapping",
+          "frozen_v1_visibility": "overlapping",
+          "proposed_visibility": "overlapping",
+          "historical_box": {
+            "x": 539,
+            "y": 492,
+            "width": 421,
+            "height": 613
+          },
+          "polygon_bbox_proposal": {
+            "x": 555,
+            "y": 560,
+            "width": 444,
+            "height": 558
+          },
+          "proposed_box": {
+            "x": 539,
+            "y": 492,
+            "width": 421,
+            "height": 613
+          },
+          "conflicts": []
+        },
+        {
+          "card": 5,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.8421,
+          "next_best_box_iou": 0.0888,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 13,
+            "y": 436,
+            "width": 654,
+            "height": 603
+          },
+          "polygon_bbox_proposal": {
+            "x": 18,
+            "y": 457,
+            "width": 597,
+            "height": 569
+          },
+          "proposed_box": {
+            "x": 18,
+            "y": 457,
+            "width": 597,
+            "height": 569
+          },
+          "conflicts": []
+        }
+      ],
+      "issues_for_review": []
+    },
+    "07-six-cards-white-background.jpg": {
+      "image_sha256": "138c590ca3d63f111938ad0d3c7803fa1260414ebbdbe4b74238a69644977652",
+      "source_annotation_sha256": "4eddfa6712452629ae015e5d914cc0c41aa3259c85e4d85025fcd2290d364127",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.8932,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 70,
+            "y": 48,
+            "width": 358,
+            "height": 499
+          },
+          "polygon_bbox_proposal": {
+            "x": 46,
+            "y": 50,
+            "width": 395,
+            "height": 498
+          },
+          "proposed_box": {
+            "x": 46,
+            "y": 50,
+            "width": 395,
+            "height": 498
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.9291,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 526,
+            "y": 59,
+            "width": 414,
+            "height": 483
+          },
+          "polygon_bbox_proposal": {
+            "x": 523,
+            "y": 48,
+            "width": 413,
+            "height": 512
+          },
+          "proposed_box": {
+            "x": 523,
+            "y": 48,
+            "width": 413,
+            "height": 512
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.8251,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1027,
+            "y": 39,
+            "width": 402,
+            "height": 508
+          },
+          "polygon_bbox_proposal": {
+            "x": 1045,
+            "y": 48,
+            "width": 372,
+            "height": 485
+          },
+          "proposed_box": {
+            "x": 1045,
+            "y": 48,
+            "width": 372,
+            "height": 485
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.9494,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 58,
+            "y": 562,
+            "width": 396,
+            "height": 572
+          },
+          "polygon_bbox_proposal": {
+            "x": 46,
+            "y": 571,
+            "width": 412,
+            "height": 548
+          },
+          "proposed_box": {
+            "x": 46,
+            "y": 571,
+            "width": 412,
+            "height": 548
+          },
+          "conflicts": []
+        },
+        {
+          "card": 5,
+          "frozen_v1_card": 5,
+          "correspondence_box_iou": 0.9148,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 533,
+            "y": 576,
+            "width": 409,
+            "height": 567
+          },
+          "polygon_bbox_proposal": {
+            "x": 540,
+            "y": 600,
+            "width": 389,
+            "height": 538
+          },
+          "proposed_box": {
+            "x": 540,
+            "y": 600,
+            "width": 389,
+            "height": 538
+          },
+          "conflicts": []
+        },
+        {
+          "card": 6,
+          "frozen_v1_card": 6,
+          "correspondence_box_iou": 0.8854,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 990,
+            "y": 591,
+            "width": 428,
+            "height": 557
+          },
+          "polygon_bbox_proposal": {
+            "x": 1000,
+            "y": 605,
+            "width": 400,
+            "height": 543
+          },
+          "proposed_box": {
+            "x": 1000,
+            "y": 605,
+            "width": 400,
+            "height": 543
+          },
+          "conflicts": []
+        }
+      ],
+      "issues_for_review": []
+    },
+    "08-six-rotated-cards.jpg": {
+      "image_sha256": "50a5cbed39241152d9a57de139e9d3e4d361b908a49484789909e3ba9e46d76a",
+      "source_annotation_sha256": "ff4feb26cee925fd49d17b6ff53b1263d81d1d733fef85834ead1d11132283b2",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.7337,
+          "next_best_box_iou": 0.0426,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 78,
+            "y": 250,
+            "width": 427,
+            "height": 386
+          },
+          "polygon_bbox_proposal": {
+            "x": 119,
+            "y": 230,
+            "width": 348,
+            "height": 435
+          },
+          "proposed_box": {
+            "x": 119,
+            "y": 230,
+            "width": 348,
+            "height": 435
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.8733,
+          "next_best_box_iou": 0.0412,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 437,
+            "y": 53,
+            "width": 400,
+            "height": 456
+          },
+          "polygon_bbox_proposal": {
+            "x": 451,
+            "y": 73,
+            "width": 402,
+            "height": 427
+          },
+          "proposed_box": {
+            "x": 451,
+            "y": 73,
+            "width": 402,
+            "height": 427
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.7616,
+          "next_best_box_iou": 0.1438,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 721,
+            "y": 99,
+            "width": 556,
+            "height": 454
+          },
+          "polygon_bbox_proposal": {
+            "x": 792,
+            "y": 116,
+            "width": 456,
+            "height": 440
+          },
+          "proposed_box": {
+            "x": 792,
+            "y": 116,
+            "width": 456,
+            "height": 440
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.7609,
+          "next_best_box_iou": 0.0722,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1028,
+            "y": 410,
+            "width": 448,
+            "height": 583
+          },
+          "polygon_bbox_proposal": {
+            "x": 1026,
+            "y": 494,
+            "width": 450,
+            "height": 497
+          },
+          "proposed_box": {
+            "x": 1026,
+            "y": 494,
+            "width": 450,
+            "height": 497
+          },
+          "conflicts": []
+        },
+        {
+          "card": 5,
+          "frozen_v1_card": 5,
+          "correspondence_box_iou": 0.8078,
+          "next_best_box_iou": 0.0488,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 589,
+            "y": 544,
+            "width": 519,
+            "height": 578
+          },
+          "polygon_bbox_proposal": {
+            "x": 606,
+            "y": 569,
+            "width": 482,
+            "height": 528
+          },
+          "proposed_box": {
+            "x": 606,
+            "y": 569,
+            "width": 482,
+            "height": 528
+          },
+          "conflicts": []
+        },
+        {
+          "card": 6,
+          "frozen_v1_card": 6,
+          "correspondence_box_iou": 0.8262,
+          "next_best_box_iou": 0.0382,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 41,
+            "y": 614,
+            "width": 601,
+            "height": 530
+          },
+          "polygon_bbox_proposal": {
+            "x": 115,
+            "y": 613,
+            "width": 519,
+            "height": 538
+          },
+          "proposed_box": {
+            "x": 115,
+            "y": 613,
+            "width": 519,
+            "height": 538
+          },
+          "conflicts": []
+        }
+      ],
+      "issues_for_review": []
+    },
+    "09-eight-pokemon-cards.jpg": {
+      "image_sha256": "b4a19ad879c845fd2914b9ab395b454d844067b59b3cb2faf0b568870860c980",
+      "source_annotation_sha256": "74c6671109cf2f713ddbf418cad4057515a746e9e0b8796fad7e62483ec37733",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.9438,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 39,
+            "y": 150,
+            "width": 308,
+            "height": 425
+          },
+          "polygon_bbox_proposal": {
+            "x": 42,
+            "y": 155,
+            "width": 307,
+            "height": 429
+          },
+          "proposed_box": {
+            "x": 42,
+            "y": 155,
+            "width": 307,
+            "height": 429
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.963,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 363,
+            "y": 149,
+            "width": 318,
+            "height": 418
+          },
+          "polygon_bbox_proposal": {
+            "x": 367,
+            "y": 142,
+            "width": 316,
+            "height": 437
+          },
+          "proposed_box": {
+            "x": 367,
+            "y": 142,
+            "width": 316,
+            "height": 437
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.9461,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 687,
+            "y": 136,
+            "width": 327,
+            "height": 418
+          },
+          "polygon_bbox_proposal": {
+            "x": 689,
+            "y": 129,
+            "width": 329,
+            "height": 438
+          },
+          "proposed_box": {
+            "x": 689,
+            "y": 129,
+            "width": 329,
+            "height": 438
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.9471,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1018,
+            "y": 121,
+            "width": 335,
+            "height": 418
+          },
+          "polygon_bbox_proposal": {
+            "x": 1020,
+            "y": 117,
+            "width": 332,
+            "height": 431
+          },
+          "proposed_box": {
+            "x": 1020,
+            "y": 117,
+            "width": 332,
+            "height": 431
+          },
+          "conflicts": []
+        },
+        {
+          "card": 5,
+          "frozen_v1_card": 5,
+          "correspondence_box_iou": 0.9379,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 23,
+            "y": 605,
+            "width": 310,
+            "height": 452
+          },
+          "polygon_bbox_proposal": {
+            "x": 21,
+            "y": 601,
+            "width": 321,
+            "height": 449
+          },
+          "proposed_box": {
+            "x": 21,
+            "y": 601,
+            "width": 321,
+            "height": 449
+          },
+          "conflicts": []
+        },
+        {
+          "card": 6,
+          "frozen_v1_card": 6,
+          "correspondence_box_iou": 0.9688,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 362,
+            "y": 597,
+            "width": 331,
+            "height": 450
+          },
+          "polygon_bbox_proposal": {
+            "x": 368,
+            "y": 599,
+            "width": 327,
+            "height": 448
+          },
+          "proposed_box": {
+            "x": 368,
+            "y": 599,
+            "width": 327,
+            "height": 448
+          },
+          "conflicts": []
+        },
+        {
+          "card": 7,
+          "frozen_v1_card": 7,
+          "correspondence_box_iou": 0.9008,
+          "next_best_box_iou": 0.0116,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 703,
+            "y": 586,
+            "width": 345,
+            "height": 444
+          },
+          "polygon_bbox_proposal": {
+            "x": 709,
+            "y": 580,
+            "width": 343,
+            "height": 462
+          },
+          "proposed_box": {
+            "x": 709,
+            "y": 580,
+            "width": 343,
+            "height": 462
+          },
+          "conflicts": []
+        },
+        {
+          "card": 8,
+          "frozen_v1_card": 8,
+          "correspondence_box_iou": 0.8593,
+          "next_best_box_iou": 0.0251,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1040,
+            "y": 573,
+            "width": 375,
+            "height": 451
+          },
+          "polygon_bbox_proposal": {
+            "x": 1049,
+            "y": 558,
+            "width": 347,
+            "height": 468
+          },
+          "proposed_box": {
+            "x": 1049,
+            "y": 558,
+            "width": 347,
+            "height": 468
+          },
+          "conflicts": []
+        }
+      ],
+      "issues_for_review": []
+    },
+    "10-six-pokemon-cards.jpg": {
+      "image_sha256": "f6c58290518f1f9a24fc6c62841b99c66da2d8e3644a25da5be2522cf8eaf5fc",
+      "source_annotation_sha256": "9b4cd6a15c6fb7966cb965627553661852b6c2e166d7c753b00e916bb1805e2e",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.9195,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 173,
+            "y": 110,
+            "width": 339,
+            "height": 466
+          },
+          "polygon_bbox_proposal": {
+            "x": 164,
+            "y": 118,
+            "width": 348,
+            "height": 458
+          },
+          "proposed_box": {
+            "x": 164,
+            "y": 118,
+            "width": 348,
+            "height": 458
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.9323,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 526,
+            "y": 114,
+            "width": 342,
+            "height": 455
+          },
+          "polygon_bbox_proposal": {
+            "x": 528,
+            "y": 117,
+            "width": 344,
+            "height": 459
+          },
+          "proposed_box": {
+            "x": 528,
+            "y": 117,
+            "width": 344,
+            "height": 459
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.9329,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 879,
+            "y": 118,
+            "width": 349,
+            "height": 466
+          },
+          "polygon_bbox_proposal": {
+            "x": 876,
+            "y": 128,
+            "width": 347,
+            "height": 455
+          },
+          "proposed_box": {
+            "x": 876,
+            "y": 128,
+            "width": 347,
+            "height": 455
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.8996,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 127,
+            "y": 607,
+            "width": 383,
+            "height": 483
+          },
+          "polygon_bbox_proposal": {
+            "x": 146,
+            "y": 588,
+            "width": 368,
+            "height": 533
+          },
+          "proposed_box": {
+            "x": 146,
+            "y": 588,
+            "width": 368,
+            "height": 533
+          },
+          "conflicts": []
+        },
+        {
+          "card": 5,
+          "frozen_v1_card": 5,
+          "correspondence_box_iou": 0.9422,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 515,
+            "y": 597,
+            "width": 369,
+            "height": 502
+          },
+          "polygon_bbox_proposal": {
+            "x": 524,
+            "y": 596,
+            "width": 368,
+            "height": 507
+          },
+          "proposed_box": {
+            "x": 524,
+            "y": 596,
+            "width": 368,
+            "height": 507
+          },
+          "conflicts": []
+        },
+        {
+          "card": 6,
+          "frozen_v1_card": 6,
+          "correspondence_box_iou": 0.9147,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 893,
+            "y": 601,
+            "width": 385,
+            "height": 501
+          },
+          "polygon_bbox_proposal": {
+            "x": 895,
+            "y": 597,
+            "width": 381,
+            "height": 499
+          },
+          "proposed_box": {
+            "x": 895,
+            "y": 597,
+            "width": 381,
+            "height": 499
+          },
+          "conflicts": []
+        }
+      ],
+      "issues_for_review": []
+    },
+    "11-nine-one-piece-cards.jpg": {
+      "image_sha256": "819b45d53c5366a2d6cd1f84b5f39fdf4a9795701f1f4856ec4bfe239b57212b",
+      "source_annotation_sha256": "65c745683ca3f1782744173e545012ed82b85f5f31f96930188f3e05c26135a9",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.9362,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 126,
+            "y": 150,
+            "width": 284,
+            "height": 378
+          },
+          "polygon_bbox_proposal": {
+            "x": 114,
+            "y": 156,
+            "width": 301,
+            "height": 369
+          },
+          "proposed_box": {
+            "x": 114,
+            "y": 156,
+            "width": 301,
+            "height": 369
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.9182,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 435,
+            "y": 144,
+            "width": 296,
+            "height": 366
+          },
+          "polygon_bbox_proposal": {
+            "x": 436,
+            "y": 150,
+            "width": 298,
+            "height": 370
+          },
+          "proposed_box": {
+            "x": 436,
+            "y": 150,
+            "width": 298,
+            "height": 370
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.879,
+          "next_best_box_iou": 0.0,
+          "source_visibility": "fully_visible",
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 736,
+            "y": 138,
+            "width": 331,
+            "height": 372
+          },
+          "polygon_bbox_proposal": {
+            "x": 737,
+            "y": 140,
+            "width": 319,
+            "height": 372
+          },
+          "proposed_box": {
+            "x": 737,
+            "y": 140,
+            "width": 319,
+            "height": 372
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.9581,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 75,
+            "y": 540,
+            "width": 323,
+            "height": 425
+          },
+          "polygon_bbox_proposal": {
+            "x": 77,
+            "y": 538,
+            "width": 318,
+            "height": 425
+          },
+          "proposed_box": {
+            "x": 77,
+            "y": 538,
+            "width": 318,
+            "height": 425
+          },
+          "conflicts": []
+        },
+        {
+          "card": 5,
+          "frozen_v1_card": 5,
+          "correspondence_box_iou": 0.936,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 417,
+            "y": 533,
+            "width": 321,
+            "height": 425
+          },
+          "polygon_bbox_proposal": {
+            "x": 420,
+            "y": 540,
+            "width": 318,
+            "height": 417
+          },
+          "proposed_box": {
+            "x": 420,
+            "y": 540,
+            "width": 318,
+            "height": 417
+          },
+          "conflicts": []
+        },
+        {
+          "card": 6,
+          "frozen_v1_card": 6,
+          "correspondence_box_iou": 0.8979,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 765,
+            "y": 537,
+            "width": 331,
+            "height": 422
+          },
+          "polygon_bbox_proposal": {
+            "x": 767,
+            "y": 535,
+            "width": 331,
+            "height": 422
+          },
+          "proposed_box": {
+            "x": 767,
+            "y": 535,
+            "width": 331,
+            "height": 422
+          },
+          "conflicts": []
+        },
+        {
+          "card": 7,
+          "frozen_v1_card": 7,
+          "correspondence_box_iou": 0.938,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 54,
+            "y": 982,
+            "width": 329,
+            "height": 480
+          },
+          "polygon_bbox_proposal": {
+            "x": 53,
+            "y": 984,
+            "width": 330,
+            "height": 470
+          },
+          "proposed_box": {
+            "x": 53,
+            "y": 984,
+            "width": 330,
+            "height": 470
+          },
+          "conflicts": []
+        },
+        {
+          "card": 8,
+          "frozen_v1_card": 8,
+          "correspondence_box_iou": 0.9094,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 414,
+            "y": 977,
+            "width": 332,
+            "height": 478
+          },
+          "polygon_bbox_proposal": {
+            "x": 413,
+            "y": 977,
+            "width": 337,
+            "height": 475
+          },
+          "proposed_box": {
+            "x": 413,
+            "y": 977,
+            "width": 337,
+            "height": 475
+          },
+          "conflicts": []
+        },
+        {
+          "card": 9,
+          "frozen_v1_card": 9,
+          "correspondence_box_iou": 0.8944,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 773,
+            "y": 985,
+            "width": 348,
+            "height": 481
+          },
+          "polygon_bbox_proposal": {
+            "x": 780,
+            "y": 986,
+            "width": 341,
+            "height": 479
+          },
+          "proposed_box": {
+            "x": 780,
+            "y": 986,
+            "width": 341,
+            "height": 479
+          },
+          "conflicts": []
+        }
+      ],
+      "issues_for_review": []
+    },
+    "12-ten-one-piece-cards.jpg": {
+      "image_sha256": "c8a3111c33f40f9a7c6651608f05c1d5b4805eeb07103e50a66ae6de8a78140b",
+      "source_annotation_sha256": "67d3dbf223f3423fe6f101b8d69e8c07d303f5ce38c259528e76b32648d84226",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.9108,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 22,
+            "y": 199,
+            "width": 269,
+            "height": 376
+          },
+          "polygon_bbox_proposal": {
+            "x": 13,
+            "y": 201,
+            "width": 283,
+            "height": 376
+          },
+          "proposed_box": {
+            "x": 13,
+            "y": 201,
+            "width": 283,
+            "height": 376
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.9052,
+          "next_best_box_iou": 0.0017,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 305,
+            "y": 197,
+            "width": 285,
+            "height": 370
+          },
+          "polygon_bbox_proposal": {
+            "x": 307,
+            "y": 190,
+            "width": 285,
+            "height": 387
+          },
+          "proposed_box": {
+            "x": 307,
+            "y": 190,
+            "width": 285,
+            "height": 387
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.898,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 595,
+            "y": 184,
+            "width": 290,
+            "height": 370
+          },
+          "polygon_bbox_proposal": {
+            "x": 601,
+            "y": 180,
+            "width": 284,
+            "height": 382
+          },
+          "proposed_box": {
+            "x": 601,
+            "y": 180,
+            "width": 284,
+            "height": 382
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.9301,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 891,
+            "y": 172,
+            "width": 283,
+            "height": 380
+          },
+          "polygon_bbox_proposal": {
+            "x": 895,
+            "y": 175,
+            "width": 281,
+            "height": 378
+          },
+          "proposed_box": {
+            "x": 895,
+            "y": 175,
+            "width": 281,
+            "height": 378
+          },
+          "conflicts": []
+        },
+        {
+          "card": 5,
+          "frozen_v1_card": 5,
+          "correspondence_box_iou": 0.9013,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1183,
+            "y": 180,
+            "width": 287,
+            "height": 380
+          },
+          "polygon_bbox_proposal": {
+            "x": 1183,
+            "y": 184,
+            "width": 282,
+            "height": 374
+          },
+          "proposed_box": {
+            "x": 1183,
+            "y": 184,
+            "width": 282,
+            "height": 374
+          },
+          "conflicts": []
+        },
+        {
+          "card": 6,
+          "frozen_v1_card": 6,
+          "correspondence_box_iou": 0.9059,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1,
+            "y": 603,
+            "width": 282,
+            "height": 400
+          },
+          "polygon_bbox_proposal": {
+            "x": 0,
+            "y": 602,
+            "width": 288,
+            "height": 406
+          },
+          "proposed_box": {
+            "x": 0,
+            "y": 602,
+            "width": 288,
+            "height": 406
+          },
+          "conflicts": []
+        },
+        {
+          "card": 7,
+          "frozen_v1_card": 7,
+          "correspondence_box_iou": 0.9206,
+          "next_best_box_iou": 0.0033,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 300,
+            "y": 595,
+            "width": 294,
+            "height": 399
+          },
+          "polygon_bbox_proposal": {
+            "x": 302,
+            "y": 595,
+            "width": 291,
+            "height": 402
+          },
+          "proposed_box": {
+            "x": 302,
+            "y": 595,
+            "width": 291,
+            "height": 402
+          },
+          "conflicts": []
+        },
+        {
+          "card": 8,
+          "frozen_v1_card": 8,
+          "correspondence_box_iou": 0.8561,
+          "next_best_box_iou": 0.0165,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 606,
+            "y": 591,
+            "width": 306,
+            "height": 393
+          },
+          "polygon_bbox_proposal": {
+            "x": 607,
+            "y": 580,
+            "width": 302,
+            "height": 415
+          },
+          "proposed_box": {
+            "x": 607,
+            "y": 580,
+            "width": 302,
+            "height": 415
+          },
+          "conflicts": []
+        },
+        {
+          "card": 9,
+          "frozen_v1_card": 9,
+          "correspondence_box_iou": 0.9157,
+          "next_best_box_iou": 0.0155,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 906,
+            "y": 575,
+            "width": 313,
+            "height": 406
+          },
+          "polygon_bbox_proposal": {
+            "x": 914,
+            "y": 573,
+            "width": 298,
+            "height": 401
+          },
+          "proposed_box": {
+            "x": 914,
+            "y": 573,
+            "width": 298,
+            "height": 401
+          },
+          "conflicts": []
+        },
+        {
+          "card": 10,
+          "frozen_v1_card": 10,
+          "correspondence_box_iou": 0.8572,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1199,
+            "y": 575,
+            "width": 319,
+            "height": 404
+          },
+          "polygon_bbox_proposal": {
+            "x": 1208,
+            "y": 576,
+            "width": 302,
+            "height": 401
+          },
+          "proposed_box": {
+            "x": 1208,
+            "y": 576,
+            "width": 302,
+            "height": 401
+          },
+          "conflicts": []
+        }
+      ],
+      "issues_for_review": []
+    },
+    "13-eight-one-piece-cards.jpg": {
+      "image_sha256": "97e85c6592d676d215e11f67b05de27ef1decbc9f94974084aa598b0ff6fefff",
+      "source_annotation_sha256": "11163610d1231ffe54e00bc059b670e07ef1986730828585b5e24a9358ea7cea",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.9176,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 97,
+            "y": 167,
+            "width": 310,
+            "height": 416
+          },
+          "polygon_bbox_proposal": {
+            "x": 87,
+            "y": 175,
+            "width": 324,
+            "height": 404
+          },
+          "proposed_box": {
+            "x": 87,
+            "y": 175,
+            "width": 324,
+            "height": 404
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.9432,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 426,
+            "y": 151,
+            "width": 316,
+            "height": 414
+          },
+          "polygon_bbox_proposal": {
+            "x": 432,
+            "y": 158,
+            "width": 307,
+            "height": 411
+          },
+          "proposed_box": {
+            "x": 432,
+            "y": 158,
+            "width": 307,
+            "height": 411
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.9023,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 746,
+            "y": 155,
+            "width": 331,
+            "height": 407
+          },
+          "polygon_bbox_proposal": {
+            "x": 755,
+            "y": 157,
+            "width": 316,
+            "height": 408
+          },
+          "proposed_box": {
+            "x": 755,
+            "y": 157,
+            "width": 316,
+            "height": 408
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.7973,
+          "next_best_box_iou": 0.0077,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1054,
+            "y": 148,
+            "width": 353,
+            "height": 414
+          },
+          "polygon_bbox_proposal": {
+            "x": 1073,
+            "y": 151,
+            "width": 323,
+            "height": 400
+          },
+          "proposed_box": {
+            "x": 1073,
+            "y": 151,
+            "width": 323,
+            "height": 400
+          },
+          "conflicts": []
+        },
+        {
+          "card": 5,
+          "frozen_v1_card": 5,
+          "correspondence_box_iou": 0.878,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 58,
+            "y": 624,
+            "width": 314,
+            "height": 447
+          },
+          "polygon_bbox_proposal": {
+            "x": 54,
+            "y": 619,
+            "width": 322,
+            "height": 458
+          },
+          "proposed_box": {
+            "x": 54,
+            "y": 619,
+            "width": 322,
+            "height": 458
+          },
+          "conflicts": []
+        },
+        {
+          "card": 6,
+          "frozen_v1_card": 6,
+          "correspondence_box_iou": 0.8783,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 417,
+            "y": 615,
+            "width": 329,
+            "height": 451
+          },
+          "polygon_bbox_proposal": {
+            "x": 423,
+            "y": 612,
+            "width": 324,
+            "height": 459
+          },
+          "proposed_box": {
+            "x": 423,
+            "y": 612,
+            "width": 324,
+            "height": 459
+          },
+          "conflicts": []
+        },
+        {
+          "card": 7,
+          "frozen_v1_card": 7,
+          "correspondence_box_iou": 0.9084,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 757,
+            "y": 605,
+            "width": 349,
+            "height": 449
+          },
+          "polygon_bbox_proposal": {
+            "x": 771,
+            "y": 598,
+            "width": 335,
+            "height": 459
+          },
+          "proposed_box": {
+            "x": 771,
+            "y": 598,
+            "width": 335,
+            "height": 459
+          },
+          "conflicts": []
+        },
+        {
+          "card": 8,
+          "frozen_v1_card": 8,
+          "correspondence_box_iou": 0.8286,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1105,
+            "y": 585,
+            "width": 364,
+            "height": 450
+          },
+          "polygon_bbox_proposal": {
+            "x": 1115,
+            "y": 585,
+            "width": 345,
+            "height": 451
+          },
+          "proposed_box": {
+            "x": 1115,
+            "y": 585,
+            "width": 345,
+            "height": 451
+          },
+          "conflicts": []
+        }
+      ],
+      "issues_for_review": []
+    },
+    "14-eight-mixed-one-piece-cards.jpg": {
+      "image_sha256": "689e9585993cd0e03899bbb4e48db01c484d6473d2a60fc003d5f46fdf978c2f",
+      "source_annotation_sha256": "1b65ce8bbe32902ad8a93b4940698833571b1543acfdff02987fe2d9e8b84d7c",
+      "cards": [
+        {
+          "card": 1,
+          "frozen_v1_card": 1,
+          "correspondence_box_iou": 0.939,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 32,
+            "y": 218,
+            "width": 329,
+            "height": 425
+          },
+          "polygon_bbox_proposal": {
+            "x": 47,
+            "y": 213,
+            "width": 310,
+            "height": 439
+          },
+          "proposed_box": {
+            "x": 47,
+            "y": 213,
+            "width": 310,
+            "height": 439
+          },
+          "conflicts": []
+        },
+        {
+          "card": 2,
+          "frozen_v1_card": 2,
+          "correspondence_box_iou": 0.9532,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 380,
+            "y": 206,
+            "width": 330,
+            "height": 428
+          },
+          "polygon_bbox_proposal": {
+            "x": 389,
+            "y": 209,
+            "width": 320,
+            "height": 434
+          },
+          "proposed_box": {
+            "x": 389,
+            "y": 209,
+            "width": 320,
+            "height": 434
+          },
+          "conflicts": []
+        },
+        {
+          "card": 3,
+          "frozen_v1_card": 3,
+          "correspondence_box_iou": 0.9141,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 721,
+            "y": 199,
+            "width": 334,
+            "height": 420
+          },
+          "polygon_bbox_proposal": {
+            "x": 726,
+            "y": 199,
+            "width": 322,
+            "height": 432
+          },
+          "proposed_box": {
+            "x": 726,
+            "y": 199,
+            "width": 322,
+            "height": 432
+          },
+          "conflicts": []
+        },
+        {
+          "card": 4,
+          "frozen_v1_card": 4,
+          "correspondence_box_iou": 0.8807,
+          "next_best_box_iou": 0.0043,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1054,
+            "y": 184,
+            "width": 342,
+            "height": 420
+          },
+          "polygon_bbox_proposal": {
+            "x": 1060,
+            "y": 186,
+            "width": 325,
+            "height": 425
+          },
+          "proposed_box": {
+            "x": 1060,
+            "y": 186,
+            "width": 325,
+            "height": 425
+          },
+          "conflicts": []
+        },
+        {
+          "card": 5,
+          "frozen_v1_card": 5,
+          "correspondence_box_iou": 0.8829,
+          "next_best_box_iou": 0.0,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 25,
+            "y": 677,
+            "width": 352,
+            "height": 437
+          },
+          "polygon_bbox_proposal": {
+            "x": 44,
+            "y": 666,
+            "width": 332,
+            "height": 463
+          },
+          "proposed_box": {
+            "x": 44,
+            "y": 666,
+            "width": 332,
+            "height": 463
+          },
+          "conflicts": []
+        },
+        {
+          "card": 6,
+          "frozen_v1_card": 6,
+          "correspondence_box_iou": 0.9108,
+          "next_best_box_iou": 0.0129,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 382,
+            "y": 657,
+            "width": 353,
+            "height": 449
+          },
+          "polygon_bbox_proposal": {
+            "x": 397,
+            "y": 651,
+            "width": 333,
+            "height": 459
+          },
+          "proposed_box": {
+            "x": 397,
+            "y": 651,
+            "width": 333,
+            "height": 459
+          },
+          "conflicts": []
+        },
+        {
+          "card": 7,
+          "frozen_v1_card": 7,
+          "correspondence_box_iou": 0.8613,
+          "next_best_box_iou": 0.0135,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 737,
+            "y": 635,
+            "width": 350,
+            "height": 448
+          },
+          "polygon_bbox_proposal": {
+            "x": 750,
+            "y": 632,
+            "width": 335,
+            "height": 458
+          },
+          "proposed_box": {
+            "x": 750,
+            "y": 632,
+            "width": 335,
+            "height": 458
+          },
+          "conflicts": []
+        },
+        {
+          "card": 8,
+          "frozen_v1_card": 8,
+          "correspondence_box_iou": 0.8475,
+          "next_best_box_iou": 0.0042,
+          "source_visibility": null,
+          "frozen_v1_visibility": "fully_visible",
+          "proposed_visibility": "fully_visible",
+          "historical_box": {
+            "x": 1070,
+            "y": 628,
+            "width": 371,
+            "height": 443
+          },
+          "polygon_bbox_proposal": {
+            "x": 1086,
+            "y": 622,
+            "width": 336,
+            "height": 455
+          },
+          "proposed_box": {
+            "x": 1086,
+            "y": 622,
+            "width": 336,
+            "height": 455
+          },
+          "conflicts": []
+        }
+      ],
+      "issues_for_review": []
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "image": "13-eight-one-piece-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 8,
+  "cards": [
+    {
+      "x": 86,
+      "y": 178,
+      "width": 323,
+      "height": 397,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 428,
+      "y": 154,
+      "width": 303,
+      "height": 415,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 757,
+      "y": 151,
+      "width": 302,
+      "height": 412,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1087,
+      "y": 150,
+      "width": 287,
+      "height": 406,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 67,
+      "y": 623,
+      "width": 326,
+      "height": 464,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 433,
+      "y": 608,
+      "width": 305,
+      "height": 478,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 776,
+      "y": 593,
+      "width": 329,
+      "height": 467,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1118,
+      "y": 584,
+      "width": 309,
+      "height": 463,
+      "visibility": "fully_visible"
+    }
+  ]
+}

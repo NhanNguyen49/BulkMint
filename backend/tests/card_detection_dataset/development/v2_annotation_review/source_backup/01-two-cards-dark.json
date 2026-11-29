@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "image": "01-two-cards-dark.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 2,
+  "cards": [
+    {
+      "x": 251,
+      "y": 214,
+      "width": 643,
+      "height": 882,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          871,
+          228
+        ],
+        [
+          896,
+          1091
+        ],
+        [
+          250,
+          1112
+        ],
+        [
+          255,
+          215
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 929,
+      "y": 211,
+      "width": 603,
+      "height": 832,
+      "corners": [
+        [
+          936,
+          221
+        ],
+        [
+          1489,
+          225
+        ],
+        null,
+        [
+          957,
+          1071
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "frame_clipped",
+        "visible"
+      ],
+      "frame_clipped": true
+    }
+  ]
+}

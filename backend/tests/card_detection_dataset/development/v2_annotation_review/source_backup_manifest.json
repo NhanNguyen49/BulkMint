@@ -1,0 +1,66 @@
+{
+  "purpose": "Byte-identical backup of user-drawn holdout annotations before v2 metadata proposals",
+  "created_at_utc": "2026-11-29T05:53:29.066999+00:00",
+  "source": "holdout/annotations",
+  "card_count": 77,
+  "annotation_count": 14,
+  "files": {
+    "01-two-cards-dark.json": {
+      "sha256": "76dba76663b1cccdca1bfc579779292a0e9fd70bbbe93966625874c8a5e1a03e",
+      "cards": 2
+    },
+    "02-four-sideways.json": {
+      "sha256": "805c6d8312ccf44e2bd71c637017ed50c19ba7545a3550f168f11ade06d65fdf",
+      "cards": 4
+    },
+    "03-empty-fabric.json": {
+      "sha256": "38f8c2738558f629997ad3e22d113862544ae86b5a7b3d0ec5bdb6c24bb95147",
+      "cards": 0
+    },
+    "04-four-cards-with-mouse.json": {
+      "sha256": "b33027e3520feb975ebe7e0e662c89d0ec6d9b431fd1292e8d8e2ff5119f0a2f",
+      "cards": 4
+    },
+    "05-single-card-dark.json": {
+      "sha256": "27efce0fb104651bfb83f061299535d2cefbc05490e3150d39e76a723ebdf03f",
+      "cards": 1
+    },
+    "06-five-overlapping-cards.json": {
+      "sha256": "f28800a2b2d5098dfae4aaa50586edfcbc70574e272dac47559abb98f3d275c9",
+      "cards": 5
+    },
+    "07-six-cards-white-background.json": {
+      "sha256": "4eddfa6712452629ae015e5d914cc0c41aa3259c85e4d85025fcd2290d364127",
+      "cards": 6
+    },
+    "08-six-rotated-cards.json": {
+      "sha256": "ff4feb26cee925fd49d17b6ff53b1263d81d1d733fef85834ead1d11132283b2",
+      "cards": 6
+    },
+    "09-eight-pokemon-cards.json": {
+      "sha256": "74c6671109cf2f713ddbf418cad4057515a746e9e0b8796fad7e62483ec37733",
+      "cards": 8
+    },
+    "10-six-pokemon-cards.json": {
+      "sha256": "9b4cd6a15c6fb7966cb965627553661852b6c2e166d7c753b00e916bb1805e2e",
+      "cards": 6
+    },
+    "11-nine-one-piece-cards.json": {
+      "sha256": "65c745683ca3f1782744173e545012ed82b85f5f31f96930188f3e05c26135a9",
+      "cards": 9
+    },
+    "12-ten-one-piece-cards.json": {
+      "sha256": "67d3dbf223f3423fe6f101b8d69e8c07d303f5ce38c259528e76b32648d84226",
+      "cards": 10
+    },
+    "13-eight-one-piece-cards.json": {
+      "sha256": "11163610d1231ffe54e00bc059b670e07ef1986730828585b5e24a9358ea7cea",
+      "cards": 8
+    },
+    "14-eight-mixed-one-piece-cards.json": {
+      "sha256": "1b65ce8bbe32902ad8a93b4940698833571b1543acfdff02987fe2d9e8b84d7c",
+      "cards": 8
+    }
+  },
+  "frozen_v1_manifest_sha256": "b997b6e01186ee848c6db6f37c0a16ceca7143f19e83acca3c015b7f02aeaece"
+}

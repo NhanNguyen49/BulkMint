@@ -1,0 +1,227 @@
+{
+  "version": 2,
+  "image": "04-four-cards-with-mouse.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 4,
+  "cards": [
+    {
+      "x": 283,
+      "y": 343,
+      "width": 332,
+      "height": 446,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          283,
+          358
+        ],
+        [
+          597,
+          343
+        ],
+        [
+          615,
+          778
+        ],
+        [
+          286,
+          789
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 271,
+        "y": 350,
+        "width": 351,
+        "height": 430
+      },
+      "polygon_bbox_proposal": {
+        "x": 283,
+        "y": 343,
+        "width": 332,
+        "height": 446
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    },
+    {
+      "x": 643,
+      "y": 314,
+      "width": 342,
+      "height": 438,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          653,
+          314
+        ],
+        [
+          973,
+          316
+        ],
+        [
+          985,
+          752
+        ],
+        [
+          643,
+          747
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 648,
+        "y": 315,
+        "width": 337,
+        "height": 440
+      },
+      "polygon_bbox_proposal": {
+        "x": 643,
+        "y": 314,
+        "width": 342,
+        "height": 438
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    },
+    {
+      "x": 649,
+      "y": 789,
+      "width": 371,
+      "height": 503,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          649,
+          789
+        ],
+        [
+          995,
+          790
+        ],
+        [
+          1020,
+          1292
+        ],
+        [
+          655,
+          1290
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 644,
+        "y": 787,
+        "width": 377,
+        "height": 514
+      },
+      "polygon_bbox_proposal": {
+        "x": 649,
+        "y": 789,
+        "width": 371,
+        "height": 503
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    },
+    {
+      "x": 277,
+      "y": 821,
+      "width": 355,
+      "height": 495,
+      "visibility": "fully_visible",
+      "overlapping": false,
+      "corner_note": "a little bit of the left side was overlapping by a Magic Mouse",
+      "corners": [
+        [
+          286,
+          822
+        ],
+        [
+          621,
+          821
+        ],
+        [
+          632,
+          1316
+        ],
+        [
+          277,
+          1315
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 276,
+        "y": 812,
+        "width": 354,
+        "height": 500
+      },
+      "polygon_bbox_proposal": {
+        "x": 277,
+        "y": 821,
+        "width": 355,
+        "height": 495
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "bbox_source": "verified_polygon_minmax",
+      "polygon_scored": true
+    }
+  ],
+  "tags": [
+    "non_card_object"
+  ],
+  "review": {
+    "status": "verified",
+    "reviewer": "Dataset owner approval in conversation, 2026-11-29",
+    "verified_at": "2026-11-29T16:43:45.430146+00:00",
+    "basis": "15-page visual review and explicit photo 01, 02, 04, 06 decisions"
+  },
+  "annotation_basis": "manual_physical_corners_and_owner_approved_metadata"
+}

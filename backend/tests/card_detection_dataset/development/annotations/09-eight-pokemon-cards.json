@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "image": "09-eight-pokemon-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 8,
+  "cards": [
+    {
+      "x": 46,
+      "y": 148,
+      "width": 309,
+      "height": 429,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 367,
+      "y": 142,
+      "width": 316,
+      "height": 426,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 695,
+      "y": 129,
+      "width": 320,
+      "height": 430,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1020,
+      "y": 116,
+      "width": 330,
+      "height": 435,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 26,
+      "y": 602,
+      "width": 313,
+      "height": 442,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 368,
+      "y": 599,
+      "width": 328,
+      "height": 448,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 720,
+      "y": 585,
+      "width": 338,
+      "height": 456,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1040,
+      "y": 565,
+      "width": 335,
+      "height": 471,
+      "visibility": "fully_visible"
+    }
+  ]
+}

@@ -1,0 +1,1068 @@
+{
+  "split": "development",
+  "match_iou_threshold": 0.5,
+  "images_evaluated": 14,
+  "labeled_cards": 77,
+  "tp": 76,
+  "fp": 0,
+  "fn": 1,
+  "precision": 1.0,
+  "recall": 0.987,
+  "f1": 0.9935,
+  "mean_matched_iou": 0.9123,
+  "latency_ms": {
+    "median": 135.31,
+    "mean": 127.72,
+    "note": "Detector call including crop encoding; excludes image file I/O and debug stages."
+  },
+  "polygon_iou": null,
+  "polygon_iou_note": "Unavailable: labels have no verified corners and detector results expose no polygons.",
+  "manual_crop_quality": {
+    "reviewed_images": 0,
+    "metrics": {
+      "boundary_complete": {
+        "passed": 0,
+        "reviewed": 0,
+        "rate": null
+      },
+      "single_card": {
+        "passed": 0,
+        "reviewed": 0,
+        "rate": null
+      },
+      "upright": {
+        "passed": 0,
+        "reviewed": 0,
+        "rate": null
+      },
+      "usable": {
+        "passed": 0,
+        "reviewed": 0,
+        "rate": null
+      }
+    },
+    "note": "Visual judgments are required; box IoU does not establish crop usability."
+  },
+  "visibility": {
+    "fully_visible": {
+      "labeled": 72,
+      "matched": 72,
+      "missed": 0
+    },
+    "overlapping": {
+      "labeled": 2,
+      "matched": 1,
+      "missed": 1
+    },
+    "frame_clipped": {
+      "labeled": 3,
+      "matched": 3,
+      "missed": 0
+    }
+  },
+  "incomplete_card_flagging": {
+    "correct": 4,
+    "total": 5,
+    "rate": 0.8,
+    "note": "Only matched incomplete labels can be flagged by a per-detection response."
+  },
+  "images": [
+    {
+      "image": "01-two-cards-dark.jpg",
+      "tags": [],
+      "labeled": 2,
+      "latency_ms": 78.63,
+      "detected": 2,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.919,
+      "matches": [
+        {
+          "prediction": 0,
+          "label": 0,
+          "iou": 0.9609
+        },
+        {
+          "prediction": 1,
+          "label": 1,
+          "iou": 0.8771
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 1,
+        "frame_clipped": 1
+      },
+      "matched_by_visibility": {
+        "fully_visible": 1,
+        "frame_clipped": 1
+      },
+      "fully_visible_labels": [
+        0
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [
+        1
+      ],
+      "batch_warnings": [
+        "A card may extend beyond the image frame. Reposition it to show all borders."
+      ],
+      "incomplete_flagged": 1,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "02-four-sideways.jpg",
+      "tags": [],
+      "labeled": 4,
+      "latency_ms": 261.7,
+      "detected": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.9034,
+      "matches": [
+        {
+          "prediction": 2,
+          "label": 2,
+          "iou": 0.9485
+        },
+        {
+          "prediction": 3,
+          "label": 3,
+          "iou": 0.9307
+        },
+        {
+          "prediction": 1,
+          "label": 1,
+          "iou": 0.9268
+        },
+        {
+          "prediction": 0,
+          "label": 0,
+          "iou": 0.8076
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "frame_clipped": 2,
+        "fully_visible": 2
+      },
+      "matched_by_visibility": {
+        "frame_clipped": 2,
+        "fully_visible": 2
+      },
+      "fully_visible_labels": [
+        1,
+        2
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [
+        0,
+        3
+      ],
+      "batch_warnings": [
+        "A card may extend beyond the image frame. Reposition it to show all borders."
+      ],
+      "incomplete_flagged": 2,
+      "crop_flags": [
+        {
+          "prediction": 2,
+          "label": 2,
+          "size": [
+            377,
+            513
+          ],
+          "reasons": [
+            "crop aspect differs from label by over 25%"
+          ]
+        },
+        {
+          "prediction": 3,
+          "label": 3,
+          "size": [
+            363,
+            501
+          ],
+          "reasons": [
+            "crop aspect differs from label by over 25%"
+          ]
+        },
+        {
+          "prediction": 1,
+          "label": 1,
+          "size": [
+            368,
+            506
+          ],
+          "reasons": [
+            "crop aspect differs from label by over 25%"
+          ]
+        },
+        {
+          "prediction": 0,
+          "label": 0,
+          "size": [
+            338,
+            428
+          ],
+          "reasons": [
+            "crop aspect differs from label by over 25%"
+          ]
+        }
+      ],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "03-empty-fabric.jpg",
+      "tags": [],
+      "labeled": 0,
+      "latency_ms": 37.77,
+      "detected": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": null,
+      "matches": [],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {},
+      "matched_by_visibility": {},
+      "fully_visible_labels": [],
+      "merged_predictions": [],
+      "reposition_flags": [],
+      "batch_warnings": [],
+      "incomplete_flagged": 0,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "04-four-cards-with-mouse.jpg",
+      "tags": [],
+      "labeled": 4,
+      "latency_ms": 80.86,
+      "detected": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.9393,
+      "matches": [
+        {
+          "prediction": 2,
+          "label": 3,
+          "iou": 0.9674
+        },
+        {
+          "prediction": 3,
+          "label": 2,
+          "iou": 0.9634
+        },
+        {
+          "prediction": 0,
+          "label": 1,
+          "iou": 0.9357
+        },
+        {
+          "prediction": 1,
+          "label": 0,
+          "iou": 0.8909
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 4
+      },
+      "matched_by_visibility": {
+        "fully_visible": 4
+      },
+      "fully_visible_labels": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [],
+      "batch_warnings": [],
+      "incomplete_flagged": 0,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "05-single-card-dark.jpg",
+      "tags": [],
+      "labeled": 1,
+      "latency_ms": 40.1,
+      "detected": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.9838,
+      "matches": [
+        {
+          "prediction": 0,
+          "label": 0,
+          "iou": 0.9838
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 1
+      },
+      "matched_by_visibility": {
+        "fully_visible": 1
+      },
+      "fully_visible_labels": [
+        0
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [],
+      "batch_warnings": [],
+      "incomplete_flagged": 0,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "06-five-overlapping-cards.jpg",
+      "tags": [],
+      "labeled": 5,
+      "latency_ms": 101.47,
+      "detected": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "mean_matched_iou": 0.8456,
+      "matches": [
+        {
+          "prediction": 0,
+          "label": 2,
+          "iou": 0.9169
+        },
+        {
+          "prediction": 1,
+          "label": 1,
+          "iou": 0.8758
+        },
+        {
+          "prediction": 3,
+          "label": 0,
+          "iou": 0.8609
+        },
+        {
+          "prediction": 2,
+          "label": 4,
+          "iou": 0.7287
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [
+        3
+      ],
+      "visibility_counts": {
+        "fully_visible": 3,
+        "overlapping": 2
+      },
+      "matched_by_visibility": {
+        "fully_visible": 3,
+        "overlapping": 1
+      },
+      "fully_visible_labels": [
+        0,
+        1,
+        2
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [
+        2
+      ],
+      "batch_warnings": [
+        "Overlapping card outlines detected; hidden cards may be missed. Separate the cards and retake the photo."
+      ],
+      "incomplete_flagged": 1,
+      "crop_flags": [
+        {
+          "prediction": 3,
+          "label": 0,
+          "size": [
+            361,
+            484
+          ],
+          "reasons": [
+            "crop aspect differs from label by over 25%"
+          ]
+        },
+        {
+          "prediction": 2,
+          "label": 4,
+          "size": [
+            339,
+            406
+          ],
+          "reasons": [
+            "box IoU below 0.75; inspect crop edges"
+          ]
+        }
+      ],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "07-six-cards-white-background.jpg",
+      "tags": [],
+      "labeled": 6,
+      "latency_ms": 90.46,
+      "detected": 6,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.9411,
+      "matches": [
+        {
+          "prediction": 0,
+          "label": 0,
+          "iou": 0.9888
+        },
+        {
+          "prediction": 1,
+          "label": 2,
+          "iou": 0.9742
+        },
+        {
+          "prediction": 3,
+          "label": 3,
+          "iou": 0.9593
+        },
+        {
+          "prediction": 4,
+          "label": 4,
+          "iou": 0.9352
+        },
+        {
+          "prediction": 2,
+          "label": 1,
+          "iou": 0.9052
+        },
+        {
+          "prediction": 5,
+          "label": 5,
+          "iou": 0.8839
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 6
+      },
+      "matched_by_visibility": {
+        "fully_visible": 6
+      },
+      "fully_visible_labels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [
+        4,
+        5
+      ],
+      "batch_warnings": [
+        "A card may extend beyond the image frame. Reposition it to show all borders."
+      ],
+      "incomplete_flagged": 0,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "08-six-rotated-cards.jpg",
+      "tags": [],
+      "labeled": 6,
+      "latency_ms": 178.56,
+      "detected": 6,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.934,
+      "matches": [
+        {
+          "prediction": 1,
+          "label": 2,
+          "iou": 0.9865
+        },
+        {
+          "prediction": 2,
+          "label": 0,
+          "iou": 0.9851
+        },
+        {
+          "prediction": 5,
+          "label": 5,
+          "iou": 0.9846
+        },
+        {
+          "prediction": 4,
+          "label": 4,
+          "iou": 0.9534
+        },
+        {
+          "prediction": 0,
+          "label": 1,
+          "iou": 0.8676
+        },
+        {
+          "prediction": 3,
+          "label": 3,
+          "iou": 0.827
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 6
+      },
+      "matched_by_visibility": {
+        "fully_visible": 6
+      },
+      "fully_visible_labels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [
+        5
+      ],
+      "batch_warnings": [
+        "A card may extend beyond the image frame. Reposition it to show all borders."
+      ],
+      "incomplete_flagged": 0,
+      "crop_flags": [
+        {
+          "prediction": 1,
+          "label": 2,
+          "size": [
+            281,
+            375
+          ],
+          "reasons": [
+            "crop aspect differs from label by over 25%"
+          ]
+        },
+        {
+          "prediction": 5,
+          "label": 5,
+          "size": [
+            309,
+            462
+          ],
+          "reasons": [
+            "crop aspect differs from label by over 25%"
+          ]
+        }
+      ],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "09-eight-pokemon-cards.jpg",
+      "tags": [],
+      "labeled": 8,
+      "latency_ms": 144.65,
+      "detected": 8,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.9381,
+      "matches": [
+        {
+          "prediction": 0,
+          "label": 2,
+          "iou": 0.9748
+        },
+        {
+          "prediction": 7,
+          "label": 4,
+          "iou": 0.9691
+        },
+        {
+          "prediction": 6,
+          "label": 5,
+          "iou": 0.9632
+        },
+        {
+          "prediction": 2,
+          "label": 1,
+          "iou": 0.9627
+        },
+        {
+          "prediction": 3,
+          "label": 0,
+          "iou": 0.9546
+        },
+        {
+          "prediction": 5,
+          "label": 6,
+          "iou": 0.9333
+        },
+        {
+          "prediction": 4,
+          "label": 7,
+          "iou": 0.8803
+        },
+        {
+          "prediction": 1,
+          "label": 3,
+          "iou": 0.8669
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 8
+      },
+      "matched_by_visibility": {
+        "fully_visible": 8
+      },
+      "fully_visible_labels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [],
+      "batch_warnings": [],
+      "incomplete_flagged": 0,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "10-six-pokemon-cards.jpg",
+      "tags": [],
+      "labeled": 6,
+      "latency_ms": 125.97,
+      "detected": 6,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.94,
+      "matches": [
+        {
+          "prediction": 2,
+          "label": 2,
+          "iou": 0.9678
+        },
+        {
+          "prediction": 1,
+          "label": 1,
+          "iou": 0.949
+        },
+        {
+          "prediction": 4,
+          "label": 4,
+          "iou": 0.9422
+        },
+        {
+          "prediction": 3,
+          "label": 3,
+          "iou": 0.9307
+        },
+        {
+          "prediction": 0,
+          "label": 0,
+          "iou": 0.9275
+        },
+        {
+          "prediction": 5,
+          "label": 5,
+          "iou": 0.9229
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 6
+      },
+      "matched_by_visibility": {
+        "fully_visible": 6
+      },
+      "fully_visible_labels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [],
+      "batch_warnings": [],
+      "incomplete_flagged": 0,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "11-nine-one-piece-cards.jpg",
+      "tags": [],
+      "labeled": 9,
+      "latency_ms": 145.7,
+      "detected": 9,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.8977,
+      "matches": [
+        {
+          "prediction": 1,
+          "label": 1,
+          "iou": 0.955
+        },
+        {
+          "prediction": 6,
+          "label": 6,
+          "iou": 0.9382
+        },
+        {
+          "prediction": 0,
+          "label": 2,
+          "iou": 0.9377
+        },
+        {
+          "prediction": 8,
+          "label": 7,
+          "iou": 0.8939
+        },
+        {
+          "prediction": 7,
+          "label": 8,
+          "iou": 0.8936
+        },
+        {
+          "prediction": 3,
+          "label": 5,
+          "iou": 0.885
+        },
+        {
+          "prediction": 5,
+          "label": 3,
+          "iou": 0.88
+        },
+        {
+          "prediction": 4,
+          "label": 4,
+          "iou": 0.8737
+        },
+        {
+          "prediction": 2,
+          "label": 0,
+          "iou": 0.8221
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 9
+      },
+      "matched_by_visibility": {
+        "fully_visible": 9
+      },
+      "fully_visible_labels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [],
+      "batch_warnings": [],
+      "incomplete_flagged": 0,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "12-ten-one-piece-cards.jpg",
+      "tags": [],
+      "labeled": 10,
+      "latency_ms": 190.65,
+      "detected": 10,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.8941,
+      "matches": [
+        {
+          "prediction": 8,
+          "label": 6,
+          "iou": 0.9303
+        },
+        {
+          "prediction": 9,
+          "label": 5,
+          "iou": 0.912
+        },
+        {
+          "prediction": 0,
+          "label": 3,
+          "iou": 0.9117
+        },
+        {
+          "prediction": 6,
+          "label": 9,
+          "iou": 0.9037
+        },
+        {
+          "prediction": 7,
+          "label": 7,
+          "iou": 0.8996
+        },
+        {
+          "prediction": 5,
+          "label": 8,
+          "iou": 0.8891
+        },
+        {
+          "prediction": 1,
+          "label": 2,
+          "iou": 0.8863
+        },
+        {
+          "prediction": 3,
+          "label": 1,
+          "iou": 0.8749
+        },
+        {
+          "prediction": 2,
+          "label": 4,
+          "iou": 0.8743
+        },
+        {
+          "prediction": 4,
+          "label": 0,
+          "iou": 0.8588
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 10
+      },
+      "matched_by_visibility": {
+        "fully_visible": 10
+      },
+      "fully_visible_labels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [
+        9
+      ],
+      "batch_warnings": [
+        "A card may extend beyond the image frame. Reposition it to show all borders."
+      ],
+      "incomplete_flagged": 0,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "13-eight-one-piece-cards.jpg",
+      "tags": [],
+      "labeled": 8,
+      "latency_ms": 146.13,
+      "detected": 8,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.8995,
+      "matches": [
+        {
+          "prediction": 0,
+          "label": 1,
+          "iou": 0.9327
+        },
+        {
+          "prediction": 2,
+          "label": 2,
+          "iou": 0.9162
+        },
+        {
+          "prediction": 6,
+          "label": 5,
+          "iou": 0.915
+        },
+        {
+          "prediction": 5,
+          "label": 6,
+          "iou": 0.9106
+        },
+        {
+          "prediction": 1,
+          "label": 3,
+          "iou": 0.897
+        },
+        {
+          "prediction": 7,
+          "label": 4,
+          "iou": 0.8944
+        },
+        {
+          "prediction": 3,
+          "label": 0,
+          "iou": 0.8887
+        },
+        {
+          "prediction": 4,
+          "label": 7,
+          "iou": 0.8416
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 8
+      },
+      "matched_by_visibility": {
+        "fully_visible": 8
+      },
+      "fully_visible_labels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [],
+      "batch_warnings": [],
+      "incomplete_flagged": 0,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    },
+    {
+      "image": "14-eight-mixed-one-piece-cards.jpg",
+      "tags": [],
+      "labeled": 8,
+      "latency_ms": 165.49,
+      "detected": 8,
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "mean_matched_iou": 0.893,
+      "matches": [
+        {
+          "prediction": 1,
+          "label": 1,
+          "iou": 0.9575
+        },
+        {
+          "prediction": 3,
+          "label": 0,
+          "iou": 0.9466
+        },
+        {
+          "prediction": 7,
+          "label": 4,
+          "iou": 0.9014
+        },
+        {
+          "prediction": 6,
+          "label": 5,
+          "iou": 0.8908
+        },
+        {
+          "prediction": 4,
+          "label": 7,
+          "iou": 0.8845
+        },
+        {
+          "prediction": 2,
+          "label": 2,
+          "iou": 0.8667
+        },
+        {
+          "prediction": 0,
+          "label": 3,
+          "iou": 0.8572
+        },
+        {
+          "prediction": 5,
+          "label": 6,
+          "iou": 0.8397
+        }
+      ],
+      "false_positives": [],
+      "missed_labels": [],
+      "visibility_counts": {
+        "fully_visible": 8
+      },
+      "matched_by_visibility": {
+        "fully_visible": 8
+      },
+      "fully_visible_labels": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "merged_predictions": [],
+      "reposition_flags": [],
+      "batch_warnings": [],
+      "incomplete_flagged": 0,
+      "crop_flags": [],
+      "crop_quality_note": "Box overlap, size and aspect are proxies; review perspective, edges and occlusion visually."
+    }
+  ],
+  "diagnostic_capture_latency_ms": {
+    "median": 183.0,
+    "per_image": [
+      141.43,
+      298.6,
+      79.3,
+      114.54,
+      77.47,
+      148.78,
+      143.89,
+      230.26,
+      198.26,
+      170.92,
+      195.09,
+      243.44,
+      202.8,
+      216.78
+    ],
+    "note": "Includes debug stages and crop encoding; not production inference latency."
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "image": "08-six-rotated-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 6,
+  "cards": [
+    {
+      "x": 78,
+      "y": 250,
+      "width": 427,
+      "height": 386,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          119,
+          297
+        ],
+        [
+          385,
+          230
+        ],
+        [
+          467,
+          585
+        ],
+        [
+          181,
+          665
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 437,
+      "y": 53,
+      "width": 400,
+      "height": 456,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          611,
+          73
+        ],
+        [
+          853,
+          170
+        ],
+        [
+          705,
+          500
+        ],
+        [
+          451,
+          398
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 721,
+      "y": 99,
+      "width": 556,
+      "height": 454,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          1038,
+          116
+        ],
+        [
+          1248,
+          282
+        ],
+        [
+          1008,
+          556
+        ],
+        [
+          792,
+          378
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 1028,
+      "y": 410,
+      "width": 448,
+      "height": 583,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          1026,
+          599
+        ],
+        [
+          1281,
+          494
+        ],
+        [
+          1476,
+          865
+        ],
+        [
+          1213,
+          991
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 589,
+      "y": 544,
+      "width": 519,
+      "height": 578,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          847,
+          569
+        ],
+        [
+          1088,
+          733
+        ],
+        [
+          860,
+          1097
+        ],
+        [
+          606,
+          912
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 41,
+      "y": 614,
+      "width": 601,
+      "height": 530,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          419,
+          613
+        ],
+        [
+          634,
+          812
+        ],
+        [
+          331,
+          1151
+        ],
+        [
+          115,
+          931
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    }
+  ]
+}

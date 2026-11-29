@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "image": "12-ten-one-piece-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 10,
+  "cards": [
+    {
+      "x": 22,
+      "y": 199,
+      "width": 269,
+      "height": 376,
+      "corners": [
+        [
+          29,
+          206
+        ],
+        [
+          296,
+          201
+        ],
+        [
+          286,
+          572
+        ],
+        [
+          13,
+          577
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 305,
+      "y": 197,
+      "width": 285,
+      "height": 370,
+      "corners": [
+        [
+          312,
+          200
+        ],
+        [
+          576,
+          190
+        ],
+        [
+          592,
+          570
+        ],
+        [
+          307,
+          577
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 595,
+      "y": 184,
+      "width": 290,
+      "height": 370,
+      "corners": [
+        [
+          601,
+          188
+        ],
+        [
+          864,
+          180
+        ],
+        [
+          885,
+          554
+        ],
+        [
+          609,
+          562
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 891,
+      "y": 172,
+      "width": 283,
+      "height": 380,
+      "corners": [
+        [
+          899,
+          175
+        ],
+        [
+          1168,
+          182
+        ],
+        [
+          1176,
+          553
+        ],
+        [
+          895,
+          545
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 1183,
+      "y": 180,
+      "width": 287,
+      "height": 380,
+      "corners": [
+        [
+          1183,
+          184
+        ],
+        [
+          1446,
+          192
+        ],
+        [
+          1465,
+          558
+        ],
+        [
+          1195,
+          555
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 1,
+      "y": 603,
+      "width": 282,
+      "height": 400,
+      "corners": [
+        [
+          3,
+          604
+        ],
+        [
+          288,
+          602
+        ],
+        [
+          280,
+          1006
+        ],
+        [
+          0,
+          1008
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 300,
+      "y": 595,
+      "width": 294,
+      "height": 399,
+      "corners": [
+        [
+          307,
+          598
+        ],
+        [
+          593,
+          595
+        ],
+        [
+          593,
+          993
+        ],
+        [
+          302,
+          997
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 606,
+      "y": 591,
+      "width": 306,
+      "height": 393,
+      "corners": [
+        [
+          607,
+          597
+        ],
+        [
+          885,
+          580
+        ],
+        [
+          909,
+          980
+        ],
+        [
+          621,
+          995
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 906,
+      "y": 575,
+      "width": 313,
+      "height": 406,
+      "corners": [
+        [
+          914,
+          578
+        ],
+        [
+          1192,
+          573
+        ],
+        [
+          1212,
+          963
+        ],
+        [
+          927,
+          974
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 1199,
+      "y": 575,
+      "width": 319,
+      "height": 404,
+      "corners": [
+        [
+          1208,
+          586
+        ],
+        [
+          1479,
+          576
+        ],
+        [
+          1510,
+          963
+        ],
+        [
+          1231,
+          977
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    }
+  ]
+}

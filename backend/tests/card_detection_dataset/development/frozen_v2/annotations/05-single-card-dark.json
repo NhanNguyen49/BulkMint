@@ -1,0 +1,71 @@
+{
+  "version": 2,
+  "image": "05-single-card-dark.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 1,
+  "cards": [
+    {
+      "x": 229,
+      "y": 381,
+      "width": 598,
+      "height": 831,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          254,
+          395
+        ],
+        [
+          806,
+          381
+        ],
+        [
+          827,
+          1212
+        ],
+        [
+          229,
+          1194
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 234,
+        "y": 391,
+        "width": 596,
+        "height": 828
+      },
+      "polygon_bbox_proposal": {
+        "x": 229,
+        "y": 381,
+        "width": 598,
+        "height": 831
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    }
+  ],
+  "tags": [
+    "dark_background"
+  ],
+  "review": {
+    "status": "verified",
+    "reviewer": "Dataset owner approval in conversation, 2026-11-29",
+    "verified_at": "2026-11-29T16:43:45.430294+00:00",
+    "basis": "15-page visual review and explicit photo 01, 02, 04, 06 decisions"
+  },
+  "annotation_basis": "manual_physical_corners_and_owner_approved_metadata"
+}

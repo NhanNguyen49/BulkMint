@@ -1,0 +1,47 @@
+{
+  "status": "draft_pending_human_review",
+  "source_backups_verified": true,
+  "all_manual_corners_unchanged": true,
+  "all_historical_boxes_preserved": true,
+  "annotation_files": 14,
+  "cards": 77,
+  "proposal_sha256": {
+    "01-two-cards-dark.json": "0778fc110cb482e470a54aa608d6c6a727686703c069c98e19ee4c29b9c47bf2",
+    "02-four-sideways.json": "be67f039179e64b9fb989cf93817c8d4f975c7422643a7f4a1ed26330381c9e0",
+    "03-empty-fabric.json": "7b1daf1f10d7db60b01b3ba727889bae661b48751c621fd6455b1a597b69a8aa",
+    "04-four-cards-with-mouse.json": "02a735baef2f02e7a75baa6d7a6286f13cfe4d803334edfe51ae394e96d3f2d5",
+    "05-single-card-dark.json": "20416266d3e87f49aaf8a1650be6fb826832c559733ae13dbf64224cb1d54306",
+    "06-five-overlapping-cards.json": "87775b5c3535f73076c4a8c5d162844c48e5a765d18fc993beb4d8f29b94e725",
+    "07-six-cards-white-background.json": "480b41099dde43af8dc54e282f5f21ca577baccef702c1ac1e7609472185c7c5",
+    "08-six-rotated-cards.json": "23986f5c13028eab4f2d3d9e6ffe71791c97e415c16bfc7d4433c62c602d5ee3",
+    "09-eight-pokemon-cards.json": "bf55b600823a35300269b83d01517864956f9251e754896c0d11125f61cbd113",
+    "10-six-pokemon-cards.json": "3a1c24d5abef9aa5a5f55a11d535d9a9a471904e6e71322f86e0bc65902562dc",
+    "11-nine-one-piece-cards.json": "c5ef079c79907f51622f5dc365a795cf47e3dcec1a59bce371b4b135334d38a9",
+    "12-ten-one-piece-cards.json": "c6ca79b0c05f2b87ac4f39eb188eb02873240aba1ac2199c5114b3b43c979582",
+    "13-eight-one-piece-cards.json": "3d887e312c0b7b08ef0e26009c74fb1b6c69b67c320942159fb6cae3d343c4bb",
+    "14-eight-mixed-one-piece-cards.json": "8a076784b1f71f1ab988525ceb1b8679ab4b0d32fa76c10962166109e0e0bf3e"
+  },
+  "strict_geometry_or_metadata_issues": [
+    {
+      "image": "01-two-cards-dark.jpg",
+      "card": 2,
+      "issue": "01-two-cards-dark.json card 2: bottom_left lies outside the visible box"
+    },
+    {
+      "image": "02-four-sideways.jpg",
+      "card": 4,
+      "issue": "02-four-sideways.json card 4: top_right lies outside the visible box"
+    },
+    {
+      "image": "04-four-cards-with-mouse.jpg",
+      "card": 4,
+      "issue": "04-four-cards-with-mouse.json card 4: bottom_right lies outside the visible box"
+    },
+    {
+      "image": "06-five-overlapping-cards.jpg",
+      "card": 4,
+      "issue": "06-five-overlapping-cards.json card 4: bottom_right lies outside the visible box"
+    }
+  ],
+  "frozen_v2_created": false
+}

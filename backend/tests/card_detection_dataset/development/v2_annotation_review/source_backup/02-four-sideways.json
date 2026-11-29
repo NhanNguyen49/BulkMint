@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "image": "02-four-sideways.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 4,
+  "cards": [
+    {
+      "x": 314,
+      "y": 0,
+      "width": 511,
+      "height": 369,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          316,
+          4
+        ],
+        [
+          816,
+          14
+        ],
+        [
+          816,
+          365
+        ],
+        [
+          312,
+          349
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 319,
+      "y": 375,
+      "width": 506,
+      "height": 363,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          324,
+          376
+        ],
+        [
+          825,
+          389
+        ],
+        [
+          824,
+          742
+        ],
+        [
+          317,
+          741
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 328,
+      "y": 785,
+      "width": 503,
+      "height": 356,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          330,
+          782
+        ],
+        [
+          832,
+          786
+        ],
+        [
+          828,
+          1145
+        ],
+        [
+          322,
+          1154
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 317,
+      "y": 1168,
+      "width": 510,
+      "height": 356,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          326,
+          1169
+        ],
+        [
+          833,
+          1162
+        ],
+        [
+          828,
+          1526
+        ],
+        [
+          315,
+          1533
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    }
+  ]
+}

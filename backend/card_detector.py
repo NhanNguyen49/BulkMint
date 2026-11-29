@@ -16,6 +16,7 @@ from card_detection_models import (
     CardDetectionResponse,
 )
 from image_validation import ValidatedImage
+from joint_quad_refinement import optimize, ordered_corners
 
 BOUNDARY_MARGIN_RATIO = 0.01
 MAX_BOUNDARY_SPAN_RATIO = 0.92
@@ -31,6 +32,9 @@ GRID_RECOVERY_CLUSTER_TOLERANCE = 0.35
 TILED_RECOVERY_SIZE_TOLERANCE = 0.25
 TILED_RECOVERY_ALIGNMENT_TOLERANCE = 0.30
 TILED_RECOVERY_MIN_IMAGE_COVERAGE = 0.65
+TILED_RECOVERY_MIN_EDGE_DENSITY = 0.03
+MIN_CANDIDATE_LUMA_STD = 24.0
+PERSPECTIVE_BORDER_MARGIN = 0.04
 
 
 class CardDetectionError(RuntimeError):
@@ -130,6 +134,7 @@ class OpenCVCardDetector:
 
         debug_capture = DetectionDebugCapture(diagnostics=[]) if debug else None
         candidates = self._detect_candidates(rgb_image, debug_capture)
+        gray_image = cv2.cvtColor(rgb_image, cv2.COLOR_RGB2GRAY)
         bounded_candidates: list[DetectionCandidate] = []
         for candidate in candidates:
             bounded_candidate = _clip_candidate_to_image(
@@ -156,21 +161,75 @@ class OpenCVCardDetector:
                     ),
                 )
                 continue
+            if not _has_independent_visual_evidence(gray_image, bounded_candidate):
+                _record_lifecycle_diagnostic(
+                    debug_capture,
+                    CandidateDiagnostic(
+                        candidate_id=candidate.candidate_id,
+                        source=candidate.source,
+                        status="rejected",
+                        reason="insufficient visual content",
+                        x=candidate.x,
+                        y=candidate.y,
+                        width=candidate.width,
+                        height=candidate.height,
+                    ),
+                )
+                continue
             bounded_candidates.append(bounded_candidate)
         if debug_capture is not None:
             debug_capture.accepted_candidates = len(bounded_candidates)
-        detections = [
-            CardDetection(
-                index=index,
-                x=candidate.x,
-                y=candidate.y,
-                width=candidate.width,
-                height=candidate.height,
-                confidence=candidate.confidence,
-                crop_image=render_crop_preview(pil_image, candidate, self.settings),
+        reposition_reasons = _reposition_reasons(
+            bounded_candidates, image_width=image_width, image_height=image_height
+        )
+        batch_warnings = []
+        if any(reason is not None and "overlap" in reason for reason in reposition_reasons):
+            batch_warnings.append(
+                "Overlapping card outlines detected; hidden cards may be missed. "
+                "Separate the cards and retake the photo."
             )
-            for index, candidate in enumerate(bounded_candidates)
-        ]
+        if any(reason is not None and "image frame" in reason for reason in reposition_reasons):
+            batch_warnings.append(
+                "A card may extend beyond the image frame. Reposition it to show all borders."
+            )
+        edges = cv2.Canny(gray_image, 40, 120)
+        original_quads = (
+            [
+                ordered_corners(cast(tuple[tuple[float, float], ...], candidate.corners))
+                for candidate in bounded_candidates
+            ]
+            if all(candidate.corners is not None for candidate in bounded_candidates)
+            else []
+        )
+        detections = []
+        for index, candidate in enumerate(bounded_candidates):
+            crop_candidate = candidate
+            if original_quads:
+                refined_quad, refinement = optimize(
+                    gray_image, edges, original_quads[index], index, original_quads, "joint-2"
+                )
+                if refinement["accepted"]:
+                    crop_candidate = replace(
+                        candidate,
+                        source="border_refined_recovery",
+                        corners=tuple((float(point[0]), float(point[1])) for point in refined_quad),
+                    )
+            detections.append(
+                CardDetection(
+                    index=index,
+                    x=candidate.x,
+                    y=candidate.y,
+                    width=candidate.width,
+                    height=candidate.height,
+                    confidence=candidate.confidence,
+                    crop_image=render_crop_preview(pil_image, crop_candidate, self.settings),
+                    needs_reposition=reposition_reasons[index] is not None,
+                    reposition_reason=reposition_reasons[index],
+                    # Boundary quality is not certified automatically, even
+                    # when the joint proposal wins its geometric comparison.
+                    requires_review=True,
+                )
+            )
 
         return CardDetectionResponse(
             image_width=image_width,
@@ -178,6 +237,7 @@ class OpenCVCardDetector:
             count=len(detections),
             detections=detections,
             debug_image=render_debug_preview(pil_image, detections),
+            batch_warnings=batch_warnings,
             debug=(
                 _build_debug_payload(rgb_image, bounded_candidates, debug_capture)
                 if debug
@@ -223,7 +283,11 @@ class OpenCVCardDetector:
             selected,
             image_width=image_width,
             image_height=image_height,
+            gray_image=gray,
             settings=self.settings,
+        )
+        tiled_recovered = _refine_recovered_borders(
+            tiled_recovered, pass_masks, image_width=image_width, image_height=image_height
         )
         if tiled_recovered:
             retained: list[DetectionCandidate] = []
@@ -420,7 +484,8 @@ class OpenCVCardDetector:
                 continue
 
             aspect_ratio = width / height
-            if not self._aspect_ratio_allowed(aspect_ratio):
+            geometry_aspect = _short_to_long_side_ratio(candidate_shape.corners)
+            if not self._aspect_ratio_allowed(geometry_aspect):
                 _record_lifecycle_diagnostic(
                     debug_capture,
                     CandidateDiagnostic(
@@ -433,7 +498,7 @@ class OpenCVCardDetector:
                         width=width,
                         height=height,
                         area=contour_area,
-                        aspect_ratio=aspect_ratio,
+                        aspect_ratio=geometry_aspect,
                         polygon_points=candidate_shape.polygon_points,
                     ),
                 )
@@ -446,7 +511,7 @@ class OpenCVCardDetector:
             )
             if rectangularity < MIN_RECTANGULARITY:
                 confidence = _calculate_confidence(
-                    aspect_ratio=aspect_ratio,
+                    aspect_ratio=geometry_aspect,
                     rectangularity=rectangularity,
                     perimeter=perimeter,
                     width=width,
@@ -475,7 +540,7 @@ class OpenCVCardDetector:
                 continue
 
             confidence = _calculate_confidence(
-                aspect_ratio=aspect_ratio,
+                aspect_ratio=geometry_aspect,
                 rectangularity=rectangularity,
                 perimeter=perimeter,
                 width=width,
@@ -518,7 +583,7 @@ class OpenCVCardDetector:
                         y=y,
                         width=width,
                         height=height,
-                        shape_area=float(width * height),
+                        shape_area=float(cv2.contourArea(polygon)),
                         polygon_points=len(polygon),
                         used_fallback=False,
                         corners=tuple(
@@ -688,7 +753,7 @@ def _build_detection_passes(blurred_gray: Any) -> list[DetectionPass]:
     morph_dilated = cv2.dilate(morph_closed, np.ones((3, 3), np.uint8), iterations=1)
 
     return [
-        DetectionPass("edge_contour", edge_dilated, False, "edge_map"),
+        DetectionPass("edge_contour", edge_dilated, True, "edge_map"),
         DetectionPass("adaptive_threshold", adaptive_closed, True, "adaptive_threshold"),
         DetectionPass("morphological_close", morph_dilated, True, "morphology_result"),
     ]
@@ -881,6 +946,53 @@ def _best_quadrilateral(contour: Any, perimeter: float) -> Any | None:
     return None
 
 
+def _short_to_long_side_ratio(corners: tuple[tuple[float, float], ...]) -> float:
+    if len(corners) != 4:
+        return 0.0
+    points = np.asarray(corners, dtype=np.float32)
+    edges = np.linalg.norm(points - np.roll(points, 1, axis=0), axis=1)
+    sides = sorted((float((edges[0] + edges[2]) / 2), float((edges[1] + edges[3]) / 2)))
+    return sides[0] / sides[1] if sides[1] else 0.0
+
+
+def _reposition_reasons(
+    candidates: list[DetectionCandidate], *, image_width: int, image_height: int
+) -> list[str | None]:
+    reasons: list[str | None] = [None] * len(candidates)
+    margin = 0.015 * min(image_width, image_height)
+    for index, candidate in enumerate(candidates):
+        if (
+            candidate.x <= margin
+            or candidate.y <= margin
+            or image_width - candidate.x - candidate.width <= margin
+            or image_height - candidate.y - candidate.height <= margin
+        ):
+            reasons[index] = "card touches image frame; reposition to show all borders"
+    for index, candidate in enumerate(candidates):
+        if candidate.corners is None:
+            continue
+        polygon = np.asarray(candidate.corners, dtype=np.float32)
+        area = cv2.contourArea(polygon)
+        if area <= 0:
+            continue
+        for other in candidates:
+            if (
+                other is candidate
+                or other.corners is None
+                or other.confidence < candidate.confidence
+            ):
+                continue
+            other_polygon = np.asarray(other.corners, dtype=np.float32)
+            other_area = cv2.contourArea(other_polygon)
+            if other_area <= 0:
+                continue
+            intersection, _ = cv2.intersectConvexConvex(polygon, other_polygon)
+            if intersection / min(area, other_area) > 0.005:
+                reasons[index] = "card outlines overlap; reposition to expose hidden border"
+                break
+    return reasons
+
+
 def _calculate_confidence(
     *,
     aspect_ratio: float,
@@ -915,11 +1027,7 @@ def _calculate_confidence(
             0.0,
             min(
                 1.0,
-                (
-                    0.5 * rectangularity
-                    + 0.35 * aspect_score
-                    + 0.15 * contour_quality
-                )
+                (0.5 * rectangularity + 0.35 * aspect_score + 0.15 * contour_quality)
                 * fallback_penalty,
             ),
         ),
@@ -1045,6 +1153,7 @@ def _recover_tiled_layout_candidates(
     *,
     image_width: int,
     image_height: int,
+    gray_image: Any,
     settings: CardDetectionSettings,
 ) -> list[DetectionCandidate]:
     """Recover a card-dominated tiled layout from repeated, aligned card evidence.
@@ -1075,9 +1184,9 @@ def _recover_tiled_layout_candidates(
         return []
     if len(consistent) >= GRID_RECOVERY_MIN_CANDIDATES:
         return []
-    detected_coverage = sum(
-        candidate.width * candidate.height for candidate in consistent
-    ) / (image_width * image_height)
+    detected_coverage = sum(candidate.width * candidate.height for candidate in consistent) / (
+        image_width * image_height
+    )
     if detected_coverage >= TILED_RECOVERY_MIN_IMAGE_COVERAGE:
         return []
 
@@ -1111,6 +1220,7 @@ def _recover_tiled_layout_candidates(
         return []
 
     recovered: list[DetectionCandidate] = []
+    edge_map = cv2.Canny(gray_image, 50, 150)
     candidate_id = -200000
     for center_y in y_lattice:
         for center_x in x_lattice:
@@ -1135,9 +1245,114 @@ def _recover_tiled_layout_candidates(
                 proposal is not None
                 and proposal.width >= median_width * 0.65
                 and proposal.height >= median_height * 0.65
+                and _candidate_edge_density(edge_map, proposal) >= TILED_RECOVERY_MIN_EDGE_DENSITY
             ):
                 recovered.append(proposal)
     return recovered
+
+
+def _candidate_edge_density(edge_map: Any, candidate: DetectionCandidate) -> float:
+    region = edge_map[
+        candidate.y : candidate.y + candidate.height,
+        candidate.x : candidate.x + candidate.width,
+    ]
+    return float(np.count_nonzero(region) / region.size) if region.size else 0.0
+
+
+def _refine_recovered_borders(
+    recovered: list[DetectionCandidate],
+    passes: list[DetectionPass],
+    *,
+    image_width: int,
+    image_height: int,
+) -> list[DetectionCandidate]:
+    """Replace an inferred cell when a nearby contour traces physical edges."""
+    if not recovered:
+        return recovered
+    adaptive = next(item for item in passes if item.source == "adaptive_threshold")
+    minimum_area = image_width * image_height * CardDetectionSettings().min_card_area_ratio
+    contours = [
+        contour
+        for contour in _find_contours(adaptive.mask)
+        if cv2.contourArea(contour) >= minimum_area
+    ]
+    refined = []
+    for cell in recovered:
+        best: tuple[float, DetectionCandidate] | None = None
+        for contour in contours:
+            rect = cv2.minAreaRect(contour)
+            width, height = rect[1]
+            if min(width, height) <= 0:
+                continue
+            aspect = min(width, height) / max(width, height)
+            if not 0.55 <= aspect <= 0.85:
+                continue
+            corners = cv2.boxPoints(rect)
+            x, y, box_width, box_height = cv2.boundingRect(corners.astype(np.int32))
+            corner_points = cast(list[list[float]], corners.tolist())
+            proposal = DetectionCandidate(
+                x=x,
+                y=y,
+                width=box_width,
+                height=box_height,
+                confidence=cell.confidence,
+                area=float(width * height),
+                candidate_id=cell.candidate_id,
+                source="border_refined_recovery",
+                aspect_ratio=box_width / box_height,
+                corners=tuple((float(point[0]), float(point[1])) for point in corner_points),
+            )
+            overlap = _iou(cell, proposal)
+            if overlap < 0.70 or _supported_rectangle_sides(contour, rect) < 3:
+                continue
+            if best is None or overlap > best[0]:
+                best = (overlap, proposal)
+        refined.append(best[1] if best else cell)
+    return refined
+
+
+def _supported_rectangle_sides(contour: Any, rect: Any) -> int:
+    """Count sides traced over most of their length by real contour pixels."""
+    (center_x, center_y), (width, height), angle_degrees = rect
+    angle = np.deg2rad(angle_degrees)
+    points = contour.reshape(-1, 2) - np.asarray([center_x, center_y])
+    along_width = points[:, 0] * np.cos(angle) + points[:, 1] * np.sin(angle)
+    along_height = -points[:, 0] * np.sin(angle) + points[:, 1] * np.cos(angle)
+    tolerance = min(width, height) * 0.04
+    supported = 0
+    for distance, target, orthogonal, extent in (
+        (along_width, width / 2, along_height, height),
+        (along_width, -width / 2, along_height, height),
+        (along_height, height / 2, along_width, width),
+        (along_height, -height / 2, along_width, width),
+    ):
+        side_points = orthogonal[np.abs(distance - target) < tolerance]
+        if len(side_points) >= 3 and float(np.ptp(side_points)) / extent >= 0.60:
+            supported += 1
+    return supported
+
+
+def _has_independent_visual_evidence(gray_image: Any, candidate: DetectionCandidate) -> bool:
+    x, y = candidate.x, candidate.y
+    x2, y2 = x + candidate.width, y + candidate.height
+    region = gray_image[y:y2, x:x2]
+    if region.size == 0:
+        return False
+    if float(np.std(region)) >= MIN_CANDIDATE_LUMA_STD:
+        return True
+    pad = max(3, round(min(candidate.width, candidate.height) * 0.05))
+    left = max(0, x - pad)
+    top = max(0, y - pad)
+    right = min(gray_image.shape[1], x2 + pad)
+    bottom = min(gray_image.shape[0], y2 + pad)
+    ring_parts = (
+        gray_image[top:y, left:right].ravel(),
+        gray_image[y2:bottom, left:right].ravel(),
+        gray_image[y:y2, left:x].ravel(),
+        gray_image[y:y2, x2:right].ravel(),
+    )
+    ring = np.concatenate(ring_parts)
+    return bool(ring.size and abs(float(np.mean(region)) - float(np.mean(ring))) >= 12)
 
 
 def _aligned_center_step(
@@ -1327,9 +1542,8 @@ def render_crop_preview(
         x1, y1, x2, y2 = _padded_crop_bounds(image, candidate, settings)
         crop = image.crop((x1, y1, x2, y2))
 
-    # Only normalize obvious portrait cards. Landscape cards intentionally remain landscape.
-    if candidate.height > candidate.width and crop.width > crop.height:
-        crop = crop.rotate(90, expand=True)
+    if crop.width > crop.height:
+        crop = _normalize_landscape_card(crop)
 
     crop.thumbnail(
         (settings.max_crop_dimension, settings.max_crop_dimension),
@@ -1347,6 +1561,18 @@ def render_crop_preview(
     return f"data:image/jpeg;base64,{encoded}"
 
 
+def _normalize_landscape_card(crop: Image.Image) -> Image.Image:
+    """Place the less textured short-side band at the bottom of a portrait crop."""
+    gray = np.asarray(crop.convert("L"))
+    edges = cv2.Canny(gray, 50, 150)
+    width = crop.width
+    left = edges[:, round(width * 0.05) : round(width * 0.20)]
+    right = edges[:, round(width * 0.80) : round(width * 0.95)]
+    left_density = float(np.count_nonzero(left) / left.size) if left.size else 0.0
+    right_density = float(np.count_nonzero(right) / right.size) if right.size else 0.0
+    return crop.rotate(90 if left_density <= right_density else -90, expand=True)
+
+
 def _perspective_crop(
     image: Image.Image,
     candidate: DetectionCandidate,
@@ -1354,17 +1580,16 @@ def _perspective_crop(
     if candidate.corners is None or len(candidate.corners) != 4:
         return None
     points = np.asarray(candidate.corners, dtype=np.float32)
-    sums = points.sum(axis=1)
-    differences = np.diff(points, axis=1).reshape(-1)
-    ordered = np.asarray(
-        [
-            points[np.argmin(sums)],
-            points[np.argmin(differences)],
-            points[np.argmax(sums)],
-            points[np.argmax(differences)],
-        ],
-        dtype=np.float32,
-    )
+    center = points.mean(axis=0)
+    angles = np.arctan2(points[:, 1] - center[1], points[:, 0] - center[0])
+    ordered = points[np.argsort(angles)]
+    top_left_index = int(np.argmin(ordered.sum(axis=1)))
+    ordered = np.roll(ordered, -top_left_index, axis=0)
+    quad_center = ordered.mean(axis=0)
+    margin = 0.0 if candidate.source == "border_refined_recovery" else PERSPECTIVE_BORDER_MARGIN
+    ordered = quad_center + (ordered - quad_center) * (1 + margin)
+    ordered[:, 0] = np.clip(ordered[:, 0], 0, image.width - 1)
+    ordered[:, 1] = np.clip(ordered[:, 1], 0, image.height - 1)
     top_left, top_right, bottom_right, bottom_left = ordered
     width = round(
         max(
@@ -1403,8 +1628,10 @@ def _padded_crop_bounds(
 ) -> tuple[int, int, int, int]:
     # Tiled cards share boundaries. Padding a recovered cell pulls neighboring
     # cards into its preview and saved inventory image.
-    padding = 0 if candidate.source == "adaptive_tiled_recovery" else round(
-        max(candidate.width, candidate.height) * settings.crop_padding_ratio
+    padding = (
+        0
+        if candidate.source == "adaptive_tiled_recovery"
+        else round(max(candidate.width, candidate.height) * settings.crop_padding_ratio)
     )
     x1 = max(0, candidate.x - padding)
     y1 = max(0, candidate.y - padding)

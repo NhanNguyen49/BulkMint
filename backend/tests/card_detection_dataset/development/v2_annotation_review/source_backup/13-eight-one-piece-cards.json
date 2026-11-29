@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "image": "13-eight-one-piece-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 8,
+  "cards": [
+    {
+      "x": 97,
+      "y": 167,
+      "width": 310,
+      "height": 416,
+      "corners": [
+        [
+          121,
+          177
+        ],
+        [
+          411,
+          175
+        ],
+        [
+          393,
+          579
+        ],
+        [
+          87,
+          578
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 426,
+      "y": 151,
+      "width": 316,
+      "height": 414,
+      "corners": [
+        [
+          434,
+          164
+        ],
+        [
+          732,
+          158
+        ],
+        [
+          739,
+          560
+        ],
+        [
+          432,
+          569
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 746,
+      "y": 155,
+      "width": 331,
+      "height": 407,
+      "corners": [
+        [
+          755,
+          163
+        ],
+        [
+          1046,
+          157
+        ],
+        [
+          1071,
+          558
+        ],
+        [
+          767,
+          565
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 1054,
+      "y": 148,
+      "width": 353,
+      "height": 414,
+      "corners": [
+        [
+          1073,
+          151
+        ],
+        [
+          1361,
+          152
+        ],
+        [
+          1396,
+          549
+        ],
+        [
+          1094,
+          551
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 58,
+      "y": 624,
+      "width": 314,
+      "height": 447,
+      "corners": [
+        [
+          66,
+          630
+        ],
+        [
+          376,
+          619
+        ],
+        [
+          371,
+          1070
+        ],
+        [
+          54,
+          1077
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 417,
+      "y": 615,
+      "width": 329,
+      "height": 451,
+      "corners": [
+        [
+          426,
+          620
+        ],
+        [
+          737,
+          612
+        ],
+        [
+          747,
+          1066
+        ],
+        [
+          423,
+          1071
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 757,
+      "y": 605,
+      "width": 349,
+      "height": 449,
+      "corners": [
+        [
+          771,
+          608
+        ],
+        [
+          1078,
+          598
+        ],
+        [
+          1106,
+          1046
+        ],
+        [
+          786,
+          1057
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 1105,
+      "y": 585,
+      "width": 364,
+      "height": 450,
+      "corners": [
+        [
+          1115,
+          593
+        ],
+        [
+          1419,
+          585
+        ],
+        [
+          1460,
+          1026
+        ],
+        [
+          1145,
+          1036
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    }
+  ]
+}

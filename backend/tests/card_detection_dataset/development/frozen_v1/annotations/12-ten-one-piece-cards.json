@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "image": "12-ten-one-piece-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 10,
+  "cards": [
+    {
+      "x": 22,
+      "y": 195,
+      "width": 284,
+      "height": 391,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 314,
+      "y": 194,
+      "width": 280,
+      "height": 391,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 609,
+      "y": 180,
+      "width": 273,
+      "height": 389,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 902,
+      "y": 176,
+      "width": 268,
+      "height": 379,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1179,
+      "y": 188,
+      "width": 274,
+      "height": 369,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 7,
+      "y": 604,
+      "width": 295,
+      "height": 403,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 307,
+      "y": 591,
+      "width": 293,
+      "height": 415,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 608,
+      "y": 576,
+      "width": 279,
+      "height": 421,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 902,
+      "y": 576,
+      "width": 295,
+      "height": 405,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1210,
+      "y": 577,
+      "width": 276,
+      "height": 404,
+      "visibility": "fully_visible"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "split": "development",
+  "images": {
+    "01-two-cards-dark.jpg": {
+      "image_sha256": "3c406b34192195ce87e8a81ade71add0e3f9b79bbd24200a3ee30a52a98f79f9",
+      "annotation_sha256": "cfcfef553226274e8a4fa0c1bae1ee6811946ca0d1125d6a030e6762e4470357"
+    },
+    "02-four-sideways.jpg": {
+      "image_sha256": "e2f73c3936a7d74ed55b71f10fc30d3627a9ffd45ce692ad62af21b3886ba5e5",
+      "annotation_sha256": "197ae043a477eef31acb0297d39fe13c1a09f1f8d0ca2f69adcfa427e8ce9624"
+    },
+    "03-empty-fabric.jpg": {
+      "image_sha256": "5f16ae3cffe6c5fca07b5fde7338ac8b1c3c4a0603b917f3752062758163b103",
+      "annotation_sha256": "38f8c2738558f629997ad3e22d113862544ae86b5a7b3d0ec5bdb6c24bb95147"
+    },
+    "04-four-cards-with-mouse.jpg": {
+      "image_sha256": "d4344179b703d0af0d640918723d7a8b5282edd602f1e4b2a6c654ba82bc6839",
+      "annotation_sha256": "327c80a0ff79b457bb5623f998a6628646b413435b3d0d5c4abf9806fd7640d4"
+    },
+    "05-single-card-dark.jpg": {
+      "image_sha256": "004a4763abbd2281697b64e9a044add4b24e302952429458990190f0bc099a53",
+      "annotation_sha256": "38a2c2bfa5038d2e0b876a0d50c6393b4b386a48994208414b742bd696855fb5"
+    },
+    "06-five-overlapping-cards.jpg": {
+      "image_sha256": "9da4f7d681edc45076a7fc020d2605cd8d7e104dd062df5e4542e61c9674aad2",
+      "annotation_sha256": "677eb1d866ec290bf7ca367e30ede27d006f0785804ea9520252d6826a90f832"
+    },
+    "07-six-cards-white-background.jpg": {
+      "image_sha256": "138c590ca3d63f111938ad0d3c7803fa1260414ebbdbe4b74238a69644977652",
+      "annotation_sha256": "a8b8881981cf67d1c27bc01a694fbc91bb0def51443c612eb2e33b1e8541a156"
+    },
+    "08-six-rotated-cards.jpg": {
+      "image_sha256": "50a5cbed39241152d9a57de139e9d3e4d361b908a49484789909e3ba9e46d76a",
+      "annotation_sha256": "694e8676b1cd6b2e3b6ee06694971d73023c568bb88be162e9524c8852cc6e0b"
+    },
+    "09-eight-pokemon-cards.jpg": {
+      "image_sha256": "b4a19ad879c845fd2914b9ab395b454d844067b59b3cb2faf0b568870860c980",
+      "annotation_sha256": "72110933e73aaa7406b4cac6152a3312ad4d263472244a590b2fe8f17243d9c7"
+    },
+    "10-six-pokemon-cards.jpg": {
+      "image_sha256": "f6c58290518f1f9a24fc6c62841b99c66da2d8e3644a25da5be2522cf8eaf5fc",
+      "annotation_sha256": "25d35cacd2ebc651dab6538aabc6503c1334b2782dda774de21bc444ffd6c3a1"
+    },
+    "11-nine-one-piece-cards.jpg": {
+      "image_sha256": "819b45d53c5366a2d6cd1f84b5f39fdf4a9795701f1f4856ec4bfe239b57212b",
+      "annotation_sha256": "a721fffaca3ce24ca3e75ca566bf77e65e2458237f7a51ac0b9b95db3593d1d2"
+    },
+    "12-ten-one-piece-cards.jpg": {
+      "image_sha256": "c8a3111c33f40f9a7c6651608f05c1d5b4805eeb07103e50a66ae6de8a78140b",
+      "annotation_sha256": "14eea5a4a6c2d50cd3d964e3bb3abdd58b92722210a68b9d180f616cf5198123"
+    },
+    "13-eight-one-piece-cards.jpg": {
+      "image_sha256": "97e85c6592d676d215e11f67b05de27ef1decbc9f94974084aa598b0ff6fefff",
+      "annotation_sha256": "4d1b68fde320523bb9d7dd1da38b8a8acb05b6cf34d57b5884176f75d15e6833"
+    },
+    "14-eight-mixed-one-piece-cards.jpg": {
+      "image_sha256": "689e9585993cd0e03899bbb4e48db01c484d6473d2a60fc003d5f46fdf978c2f",
+      "annotation_sha256": "d8b7bea2830cd786af8fcc8b76e3b3719a3568a2db8023ba240be801c2e32062"
+    }
+  }
+}

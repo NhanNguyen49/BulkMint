@@ -1,0 +1,69 @@
+{
+  "version": 2,
+  "image": "05-single-card-dark.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 1,
+  "cards": [
+    {
+      "x": 229,
+      "y": 381,
+      "width": 598,
+      "height": 831,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          254,
+          395
+        ],
+        [
+          806,
+          381
+        ],
+        [
+          827,
+          1212
+        ],
+        [
+          229,
+          1194
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 234,
+        "y": 391,
+        "width": 596,
+        "height": 828
+      },
+      "polygon_bbox_proposal": {
+        "x": 229,
+        "y": 381,
+        "width": 598,
+        "height": 831
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed"
+    }
+  ],
+  "tags": [
+    "dark_background"
+  ],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "verified_at": null
+  },
+  "annotation_basis": "human_drawn_corners_with_frozen_v1_metadata_proposals"
+}

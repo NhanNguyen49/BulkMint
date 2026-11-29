@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "image": "01-two-cards-dark.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 2,
+  "cards": [
+    {
+      "x": 250,
+      "y": 215,
+      "width": 646,
+      "height": 897,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          871,
+          228
+        ],
+        [
+          896,
+          1091
+        ],
+        [
+          250,
+          1112
+        ],
+        [
+          255,
+          215
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 251,
+        "y": 214,
+        "width": 643,
+        "height": 882
+      },
+      "polygon_bbox_proposal": {
+        "x": 250,
+        "y": 215,
+        "width": 646,
+        "height": 897
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    },
+    {
+      "x": 929,
+      "y": 211,
+      "width": 607,
+      "height": 860,
+      "corners": [
+        [
+          936,
+          221
+        ],
+        [
+          1489,
+          225
+        ],
+        null,
+        [
+          957,
+          1071
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "frame_clipped",
+        "visible"
+      ],
+      "frame_clipped": true,
+      "visibility": "frame_clipped",
+      "historical_box": {
+        "x": 929,
+        "y": 211,
+        "width": 603,
+        "height": 832
+      },
+      "polygon_bbox_proposal": null,
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "overlapping": false,
+      "needs_reposition": true,
+      "reposition_reason": "Frame-clipped physical card; reposition and retake",
+      "corner_note": "Lower-right physical corner is outside the frame; no point inferred.",
+      "bbox_source": "historical_box_extended_to_visible_corner_and_frame",
+      "polygon_scored": false
+    }
+  ],
+  "tags": [
+    "dark_background"
+  ],
+  "review": {
+    "status": "verified",
+    "reviewer": "Dataset owner approval in conversation, 2026-11-29",
+    "verified_at": "2026-11-29T16:43:45.429180+00:00",
+    "basis": "15-page visual review and explicit photo 01, 02, 04, 06 decisions"
+  },
+  "annotation_basis": "manual_physical_corners_and_owner_approved_metadata"
+}

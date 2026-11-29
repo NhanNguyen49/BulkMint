@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "image": "04-four-cards-with-mouse.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 4,
+  "cards": [
+    {
+      "x": 271,
+      "y": 350,
+      "width": 351,
+      "height": 430,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          283,
+          358
+        ],
+        [
+          597,
+          343
+        ],
+        [
+          615,
+          778
+        ],
+        [
+          286,
+          789
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 648,
+      "y": 315,
+      "width": 337,
+      "height": 440,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          653,
+          314
+        ],
+        [
+          973,
+          316
+        ],
+        [
+          985,
+          752
+        ],
+        [
+          643,
+          747
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 644,
+      "y": 787,
+      "width": 377,
+      "height": 514,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          649,
+          789
+        ],
+        [
+          995,
+          790
+        ],
+        [
+          1020,
+          1292
+        ],
+        [
+          655,
+          1290
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 276,
+      "y": 812,
+      "width": 354,
+      "height": 500,
+      "visibility": "overlapping",
+      "overlapping": true,
+      "corner_note": "a little bit of the left side was overlapping by a Magic Mouse",
+      "corners": [
+        [
+          286,
+          822
+        ],
+        [
+          621,
+          821
+        ],
+        [
+          632,
+          1316
+        ],
+        [
+          277,
+          1315
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    }
+  ]
+}

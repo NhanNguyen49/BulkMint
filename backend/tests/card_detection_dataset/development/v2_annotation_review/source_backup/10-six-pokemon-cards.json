@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "image": "10-six-pokemon-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 6,
+  "cards": [
+    {
+      "x": 173,
+      "y": 110,
+      "width": 339,
+      "height": 466,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          180,
+          119
+        ],
+        [
+          507,
+          118
+        ],
+        [
+          512,
+          576
+        ],
+        [
+          164,
+          574
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 526,
+      "y": 114,
+      "width": 342,
+      "height": 455,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          528,
+          117
+        ],
+        [
+          857,
+          121
+        ],
+        [
+          872,
+          575
+        ],
+        [
+          529,
+          576
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 879,
+      "y": 118,
+      "width": 349,
+      "height": 466,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          878,
+          128
+        ],
+        [
+          1198,
+          137
+        ],
+        [
+          1223,
+          580
+        ],
+        [
+          876,
+          583
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 127,
+      "y": 607,
+      "width": 383,
+      "height": 483,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          146,
+          611
+        ],
+        [
+          492,
+          588
+        ],
+        [
+          514,
+          1096
+        ],
+        [
+          150,
+          1121
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 515,
+      "y": 597,
+      "width": 369,
+      "height": 502,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          528,
+          599
+        ],
+        [
+          873,
+          596
+        ],
+        [
+          892,
+          1101
+        ],
+        [
+          524,
+          1103
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 893,
+      "y": 601,
+      "width": 385,
+      "height": 501,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          895,
+          600
+        ],
+        [
+          1234,
+          597
+        ],
+        [
+          1276,
+          1092
+        ],
+        [
+          909,
+          1096
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    }
+  ]
+}

@@ -3,19 +3,24 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import mimetypes
+import os
 import threading
 import webbrowser
+from datetime import UTC, datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 from urllib.parse import unquote, urlparse
 
 from PIL import Image
 
 SUPPORTED_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 DATASET_ROOT = Path(__file__).resolve().parents[1] / "tests" / "card_detection_dataset"
+HOLDOUT_HTML = Path(__file__).with_name("holdout_annotator.html")
 
 ANNOTATOR_HTML = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -39,6 +44,76 @@ document.querySelector('#save').onclick=async()=>{const payload={version:1,image
 
 def annotation_path(split_root: Path, image_name: str) -> Path:
     return split_root / "annotations" / f"{Path(image_name).stem}.json"
+
+
+def valid_quad(points: list[list[int | float] | None]) -> bool:
+    if len(points) != 4 or any(point is None for point in points):
+        return False
+    vertices = [tuple(point) for point in points if point is not None]
+    if len(set(vertices)) != 4:
+        return False
+    crosses = []
+    for index in range(4):
+        a, b, c = (vertices[(index + offset) % 4] for offset in (0, 1, 2))
+        crosses.append((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]))
+    return all(cross > 1 for cross in crosses)
+
+
+def validate_holdout_update(payload: object, existing: dict[str, Any], image_path: Path) -> dict[str, Any]:
+    """Merge editable fields while preserving existing boxes, IDs, and other metadata."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("cards"), list):
+        raise ValueError("Holdout save requires cards")
+    with Image.open(image_path) as image:
+        width, height = image.size
+    current = existing.get("cards")
+    submitted = payload["cards"]
+    if not isinstance(current, list) or len(submitted) != len(current):
+        raise ValueError("Card count changed; saved boxes must be preserved")
+    previous_cards = json.dumps(current, sort_keys=True)
+    for index, (old, new) in enumerate(zip(current, submitted, strict=True)):
+        if not isinstance(old, dict) or not isinstance(new, dict):
+            raise ValueError(f"Card {index + 1}: invalid record")
+        for key in ("id", "x", "y", "width", "height"):
+            if old.get(key) != new.get(key):
+                raise ValueError(f"Card {index + 1}: saved {key} cannot change in corner editor")
+        corners = new.get("corners", old.get("corners", [None] * 4))
+        if not isinstance(corners, list) or len(corners) != 4:
+            raise ValueError(f"Card {index + 1}: four corner slots are required")
+        default_statuses = ["visible" if point is not None else "unmarked" for point in corners]
+        statuses = new.get("corner_status", old.get("corner_status", default_statuses))
+        if not isinstance(statuses, list) or len(statuses) != 4:
+            raise ValueError(f"Card {index + 1}: four corner slots and statuses are required")
+        for number, (point, status) in enumerate(zip(corners, statuses, strict=True), 1):
+            if status not in {"visible", "occluded", "frame_clipped", "uncertain", "unmarked"}:
+                raise ValueError(f"Card {index + 1} corner {number}: invalid status")
+            if point is None:
+                if status == "visible":
+                    raise ValueError(f"Card {index + 1} corner {number}: visible point is missing")
+            elif (
+                not isinstance(point, list)
+                or len(point) != 2
+                or any(type(value) not in (int, float) for value in point)
+                or not (0 <= point[0] < width and 0 <= point[1] < height)
+                or status != "visible"
+            ):
+                raise ValueError(f"Card {index + 1} corner {number}: invalid visible coordinate")
+        if all(point is not None for point in corners) and not valid_quad(corners):
+            raise ValueError(f"Card {index + 1}: quadrilateral must be distinct, convex, and clockwise")
+        if len({tuple(point) for point in corners if point is not None}) != sum(point is not None for point in corners):
+            raise ValueError(f"Card {index + 1}: corners must be distinct")
+        for key in ("visibility", "overlapping", "frame_clipped", "needs_reposition", "reposition_reason", "corner_note"):
+            if key in new:
+                old[key] = new[key]
+        old["corners"] = corners
+        old["corner_status"] = statuses
+    if json.dumps(current, sort_keys=True) != previous_cards:
+        # Reviewed labels become drafts when geometry or metadata changes.
+        review = existing.get("review")
+        if isinstance(review, dict):
+            review["status"] = "draft"
+            review["reviewer"] = ""
+            review["verified_at"] = None
+    return existing
 
 
 def validate_annotation(payload: object, image_path: Path) -> dict[str, object]:
@@ -75,7 +150,8 @@ def build_handler(split_root: Path) -> type[BaseHTTPRequestHandler]:
         def do_GET(self) -> None:
             path = urlparse(self.path).path
             if path == "/":
-                self._send(ANNOTATOR_HTML.encode(), "text/html; charset=utf-8")
+                html = HOLDOUT_HTML.read_bytes() if split_root.name == "holdout" else ANNOTATOR_HTML.encode()
+                self._send(html, "text/html; charset=utf-8")
                 return
             if path == "/api/images":
                 items = []
@@ -83,8 +159,10 @@ def build_handler(split_root: Path) -> type[BaseHTTPRequestHandler]:
                     if image_path.suffix.lower() not in SUPPORTED_SUFFIXES:
                         continue
                     label_path = annotation_path(split_root, image_path.name)
-                    annotation = json.loads(label_path.read_text()) if label_path.exists() else None
-                    items.append({"name": image_path.name, "annotation": annotation})
+                    content = label_path.read_bytes() if label_path.exists() else None
+                    annotation = json.loads(content) if content else None
+                    items.append({"name": image_path.name, "annotation": annotation,
+                                  "sha256": hashlib.sha256(content).hexdigest() if content else None})
                 self._json(items)
                 return
             if path.startswith("/images/"):
@@ -106,11 +184,30 @@ def build_handler(split_root: Path) -> type[BaseHTTPRequestHandler]:
                 self.send_error(HTTPStatus.NOT_FOUND, "Image not found")
                 return
             try:
+                if split_root.name == "holdout" and (split_root / "frozen_v1").exists():
+                    raise ValueError("Frozen holdout annotations cannot be edited")
                 length = int(self.headers.get("Content-Length", "0"))
                 payload = json.loads(self.rfile.read(length))
-                annotation = validate_annotation(payload, image_path)
                 output = annotation_path(split_root, image_name)
-                output.write_text(json.dumps(annotation, indent=2) + "\n")
+                if split_root.name == "holdout":
+                    if not output.is_file():
+                        raise ValueError("Draw and save boxes before editing holdout corners")
+                    original = output.read_bytes()
+                    digest = hashlib.sha256(original).hexdigest()
+                    if payload.get("base_sha256") != digest:
+                        raise ValueError("Annotation changed elsewhere; reload before saving")
+                    annotation = validate_holdout_update(payload, json.loads(original), image_path)
+                    if json.loads(original) != annotation:
+                        history = split_root / "annotation_history" / image_path.stem
+                        history.mkdir(parents=True, exist_ok=True)
+                        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+                        (history / f"{stamp}.json").write_bytes(original)
+                        temporary = output.with_suffix(".json.tmp")
+                        temporary.write_text(json.dumps(annotation, indent=2) + "\n")
+                        os.replace(temporary, output)
+                else:
+                    annotation = validate_annotation(payload, image_path)
+                    output.write_text(json.dumps(annotation, indent=2) + "\n")
             except (ValueError, KeyError, json.JSONDecodeError) as error:
                 self.send_error(HTTPStatus.BAD_REQUEST, str(error))
                 return

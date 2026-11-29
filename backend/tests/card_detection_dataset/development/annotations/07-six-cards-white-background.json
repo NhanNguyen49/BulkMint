@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "image": "07-six-cards-white-background.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 6,
+  "cards": [
+    {
+      "x": 50,
+      "y": 54,
+      "width": 392,
+      "height": 487,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 533,
+      "y": 49,
+      "width": 405,
+      "height": 478,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1057,
+      "y": 52,
+      "width": 357,
+      "height": 472,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 56,
+      "y": 563,
+      "width": 399,
+      "height": 547,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 542,
+      "y": 588,
+      "width": 385,
+      "height": 551,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1016,
+      "y": 592,
+      "width": 381,
+      "height": 554,
+      "visibility": "fully_visible"
+    }
+  ]
+}

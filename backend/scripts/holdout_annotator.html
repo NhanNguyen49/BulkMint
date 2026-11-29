@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BulkMint holdout corner annotator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191c;color:#edf8f5;font:14px system-ui}
+button,select,input,textarea{background:#26383d;color:#edf8f5;border:1px solid #668086;border-radius:5px;padding:7px}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button.active,.primary{background:#217e63}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px;background:#17262a}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:calc(100vh - 59px)}
+#canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;background:#202a2d}
+aside{overflow:auto;padding:12px;border-left:1px solid #547075}aside label{display:block;margin:10px 0}
+aside input,aside select,aside textarea{width:100%}.row{display:flex;gap:6px;margin:6px 0}.row button{flex:1}
+#corners button{width:100%;text-align:left;margin:3px 0}#status{font-weight:600;color:#9be1c5}
+.help{font-size:12px;color:#b8cbd0;line-height:1.5}#coordinates{font-variant-numeric:tabular-nums}
+@media(max-width:800px){main{grid-template-columns:1fr;height:auto}#canvas{height:65vh}aside{border-left:0}}
+</style>
+</head>
+<body>
+<header>
+<select id="images" aria-label="Photograph"></select>
+<button id="selectMode" class="active">Select box</button><button id="placeMode">Place corners</button>
+<button id="fit">Fit</button><button id="zoomIn">+</button><button id="zoomOut">−</button>
+<button id="undo">Undo</button><button id="redo">Redo</button>
+<button id="save" class="primary">Save</button><span id="status"></span>
+</header>
+<main><canvas id="canvas"></canvas><aside>
+<h2>Physical card corners</h2><label>Saved card<select id="cards" aria-label="Saved card"></select></label><p id="selection">Select a saved box.</p>
+<p class="help">Place points clockwise, starting at the card's physical top-left corner: TL → TR → BR → BL. Use only visible physical corners. The polygon closes after point 4.</p>
+<div id="corners"></div>
+<div class="row"><button id="occluded">Occluded</button><button id="clipped">Frame clipped</button></div>
+<div class="row"><button id="uncertain">Uncertain</button><button id="deleteCorner">Delete point</button></div>
+<div class="row"><button id="clearQuad">Clear quadrilateral</button></div>
+<label>Visibility<select id="visibility"><option value="">Unanswered</option><option value="fully_visible">Fully visible</option><option value="overlapping">Overlapping</option><option value="frame_clipped">Frame clipped</option></select></label>
+<label><input id="overlapping" type="checkbox"> Overlapping arrangement</label>
+<label><input id="frameClipped" type="checkbox"> Frame clipped</label>
+<label>Repositioning<select id="reposition"><option value="">Unanswered</option><option value="true">Required</option><option value="false">Not required</option></select></label>
+<label>Reposition reason<input id="reason" placeholder="Why a retake is needed"></label>
+<label>Corner note<textarea id="note" rows="2" placeholder="Explain hidden or uncertain corners"></textarea></label>
+<p id="coordinates">Image coordinates: —</p>
+<p class="help">Wheel: zoom at pointer · Space or middle mouse drag: pan · Drag a corner: adjust · 1–4: select corner · O: occluded · C: clipped · U: uncertain · Delete: clear selected corner · Ctrl/Cmd+Z: undo · Ctrl/Cmd+Y or Shift+Z: redo · Ctrl/Cmd+S: save · F: fit.</p>
+<p class="help">Saved bounding boxes and IDs cannot be deleted here. Every changed annotation is backed up before save. A prior human verification becomes draft after edits.</p>
+</aside></main>
+<script>
+const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
+const names=['TL','TR','BR','BL'],esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));let items=[],item=null,img=new Image(),cards=[],selected=-1,slot=0;
+let zoom=1,panX=0,panY=0,mode='select',gesture=null,space=false,dirty=false,undo=[],redo=[];
+const clone=x=>structuredClone(x),current=()=>cards[selected],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function snapshot(){undo.push(clone(cards));if(undo.length>80)undo.shift();redo=[];dirty=true}
+function applyHistory(from,to){if(!from.length)return;to.push(clone(cards));cards=from.pop();selected=clamp(selected,0,cards.length-1);dirty=true;refresh()}
+function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left-panX)/zoom,(e.clientY-r.top-panY)/zoom]}
+function screen(p){return [p[0]*zoom+panX,p[1]*zoom+panY]}
+function validQuad(c){if(c.some(p=>!p))return null;let signs=[];for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4],d=c[(i+2)%4];signs.push((b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]))}return new Set(c.map(p=>p.join(','))).size===4&&signs.every(x=>x>1)}
+function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);draw()}
+function fit(){if(!img.naturalWidth)return;const r=canvas.getBoundingClientRect();zoom=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight)*.96;panX=(r.width-img.naturalWidth*zoom)/2;panY=(r.height-img.naturalHeight*zoom)/2;draw()}
+function draw(){const d=window.devicePixelRatio||1,w=canvas.width/d,h=canvas.height/d;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);if(!img.complete||!img.naturalWidth)return;
+ctx.save();ctx.translate(panX,panY);ctx.scale(zoom,zoom);ctx.drawImage(img,0,0);
+cards.forEach((card,i)=>{const active=i===selected;ctx.lineWidth=2/zoom;ctx.strokeStyle=active?'#ffd166':'#25d7a3';ctx.strokeRect(card.x,card.y,card.width,card.height);
+ctx.font=`${Math.max(12,15/zoom)}px system-ui`;ctx.fillStyle=ctx.strokeStyle;ctx.fillText(String(card.id??i+1),card.x+4,card.y+18/zoom);
+const c=card.corners||[null,null,null,null];ctx.strokeStyle=validQuad(c)===false?'#ff6978':'#46a6ff';ctx.lineWidth=3/zoom;
+ctx.beginPath();for(let j=0;j<4;j++){if(c[j]&&c[(j+1)%4]){ctx.moveTo(...c[j]);ctx.lineTo(...c[(j+1)%4])}}ctx.stroke();
+// Do not connect across a missing physical corner.
+c.forEach((p,j)=>{if(!p)return;ctx.beginPath();ctx.arc(p[0],p[1],(active&&j===slot?7:5)/zoom,0,Math.PI*2);ctx.fillStyle=active&&j===slot?'#ffd166':'#46a6ff';ctx.fill();ctx.strokeStyle='#102023';ctx.stroke()});
+});ctx.restore()}
+function refresh(){draw();const card=current();$('cards').innerHTML='<option value="-1">Select a box</option>'+cards.map((b,i)=>`<option value="${i}">Card ${esc(b.id??i+1)}</option>`).join('');$('cards').value=String(selected);$('selection').textContent=card?`Card ${card.id??selected+1} · saved box (${card.x}, ${card.y}, ${card.width}, ${card.height})`:'Select a saved box.';
+const c=card?.corners||[null,null,null,null],s=card?.corner_status||['unmarked','unmarked','unmarked','unmarked'];
+$('corners').innerHTML=names.map((n,i)=>`<button data-slot="${i}" class="${i===slot?'active':''}">${i+1}. ${n}: ${c[i]?`(${c[i][0]}, ${c[i][1]})`:`${s[i]||'unmarked'}`}</button>`).join('');
+$('visibility').value=card?.visibility||'';$('overlapping').checked=card?.overlapping===true;$('frameClipped').checked=card?.frame_clipped===true;
+$('reposition').value=card?.needs_reposition==null?'':String(card.needs_reposition);$('reason').value=card?.reposition_reason||'';$('note').value=card?.corner_note||'';
+$('status').textContent=`${cards.length} boxes · ${dirty?'Unsaved changes':'Saved'}${card&&validQuad(c)===false?' · Invalid quadrilateral':''}`}
+async function load(){if(dirty&&!confirm('Discard unsaved corner edits?')){$('images').value=item.name;return}item=items.find(x=>x.name===$('images').value);cards=clone(item?.annotation?.cards||[]);selected=-1;slot=0;undo=[];redo=[];dirty=false;
+img=new Image();img.onload=()=>{fit();refresh()};img.src='/images/'+encodeURIComponent(item.name)}
+async function save(){if(!item?.annotation)return;const payload={base_sha256:item.sha256,cards};const r=await fetch('/api/annotations/'+encodeURIComponent(item.name),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+if(!r.ok){$('status').textContent='Save failed: '+(await r.text()).replace(/<[^>]+>/g,' ').slice(0,240);return}
+item.annotation=await r.json();const response=await fetch('/api/images');const latest=await response.json();item.sha256=latest.find(x=>x.name===item.name).sha256;cards=clone(item.annotation.cards);dirty=false;refresh()}
+function chooseMode(value){mode=value;$('selectMode').classList.toggle('active',value==='select');$('placeMode').classList.toggle('active',value==='place')}
+function missing(status){const card=current();if(!card)return;snapshot();card.corners??=[null,null,null,null];card.corner_status??=['unmarked','unmarked','unmarked','unmarked'];card.corners[slot]=null;card.corner_status[slot]=status;slot=(slot+1)%4;refresh()}
+function setMeta(key,value){const card=current();if(!card)return;snapshot();card[key]=value;refresh()}
+canvas.addEventListener('pointerdown',e=>{if(e.button===1||space){gesture={kind:'pan',x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return}
+const p=point(e);if(selected>=0){const c=current().corners||[];const handle=c.findIndex(q=>q&&Math.hypot(...screen(q).map((v,i)=>v-[e.clientX-canvas.getBoundingClientRect().left,e.clientY-canvas.getBoundingClientRect().top][i]))<11);
+if(handle>=0){slot=handle;gesture={kind:'corner',before:clone(cards)};canvas.setPointerCapture(e.pointerId);refresh();return}}
+if(mode==='place'&&selected>=0){const card=current();snapshot();card.corners??=[null,null,null,null];card.corner_status??=['unmarked','unmarked','unmarked','unmarked'];card.corners[slot]=[Math.round(clamp(p[0],0,img.naturalWidth-1)),Math.round(clamp(p[1],0,img.naturalHeight-1))];card.corner_status[slot]='visible';slot=(slot+1)%4;refresh();return}
+selected=cards.findIndex(b=>p[0]>=b.x&&p[0]<=b.x+b.width&&p[1]>=b.y&&p[1]<=b.y+b.height);slot=0;refresh()});
+canvas.addEventListener('pointermove',e=>{const p=point(e);$('coordinates').textContent=`Image coordinates: (${Math.round(p[0])}, ${Math.round(p[1])}) / ${img.naturalWidth} × ${img.naturalHeight} · zoom ${Math.round(zoom*100)}%`;
+if(!gesture)return;if(gesture.kind==='pan'){panX+=e.clientX-gesture.x;panY+=e.clientY-gesture.y;gesture.x=e.clientX;gesture.y=e.clientY;draw()}else if(gesture.kind==='corner'){current().corners[slot]=[Math.round(clamp(p[0],0,img.naturalWidth-1)),Math.round(clamp(p[1],0,img.naturalHeight-1))];draw()}});
+canvas.addEventListener('pointerup',()=>{if(gesture?.kind==='corner'&&JSON.stringify(gesture.before)!==JSON.stringify(cards)){undo.push(gesture.before);redo=[];dirty=true;refresh()}gesture=null});
+canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,factor=e.deltaY<0?1.18:1/1.18;const z=clamp(zoom*factor,.05,12);panX=x-(x-panX)*z/zoom;panY=y-(y-panY)*z/zoom;zoom=z;draw()},{passive:false});
+$('images').onchange=load;$('cards').onchange=e=>{selected=Number(e.target.value);slot=0;refresh()};$('selectMode').onclick=()=>chooseMode('select');$('placeMode').onclick=()=>chooseMode('place');$('fit').onclick=fit;
+function zoomBy(f){const r=canvas.getBoundingClientRect(),x=r.width/2,y=r.height/2,z=clamp(zoom*f,.05,12);panX=x-(x-panX)*z/zoom;panY=y-(y-panY)*z/zoom;zoom=z;draw()}
+$('zoomIn').onclick=()=>zoomBy(1.25);$('zoomOut').onclick=()=>zoomBy(.8);$('undo').onclick=()=>applyHistory(undo,redo);$('redo').onclick=()=>applyHistory(redo,undo);$('save').onclick=save;
+$('corners').onclick=e=>{const b=e.target.closest('button[data-slot]');if(b){slot=Number(b.dataset.slot);refresh()}};
+$('occluded').onclick=()=>missing('occluded');$('clipped').onclick=()=>missing('frame_clipped');$('uncertain').onclick=()=>missing('uncertain');$('deleteCorner').onclick=()=>missing('unmarked');
+$('clearQuad').onclick=()=>{const card=current();if(!card)return;snapshot();card.corners=[null,null,null,null];card.corner_status=['unmarked','unmarked','unmarked','unmarked'];slot=0;refresh()};
+$('visibility').onchange=e=>setMeta('visibility',e.target.value||null);$('overlapping').onchange=e=>setMeta('overlapping',e.target.checked);$('frameClipped').onchange=e=>setMeta('frame_clipped',e.target.checked);
+$('reposition').onchange=e=>setMeta('needs_reposition',e.target.value===''?null:e.target.value==='true');
+for(const [id,key] of [['reason','reposition_reason'],['note','corner_note']])$(id).onchange=e=>setMeta(key,e.target.value||null);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){space=true;e.preventDefault()}
+if(e.target.matches('input,textarea,select'))return;const mod=e.ctrlKey||e.metaKey;
+if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();save()}else if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();applyHistory(e.shiftKey?redo:undo,e.shiftKey?undo:redo)}else if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();applyHistory(redo,undo)}
+else if(/^[1-4]$/.test(e.key)){slot=Number(e.key)-1;refresh()}else if(e.key==='Delete'||e.key==='Backspace'){missing('unmarked')}
+else if(e.key.toLowerCase()==='o')missing('occluded');else if(e.key.toLowerCase()==='c')missing('frame_clipped');else if(e.key.toLowerCase()==='u')missing('uncertain');else if(e.key.toLowerCase()==='f')fit()});
+document.addEventListener('keyup',e=>{if(e.code==='Space')space=false});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+window.addEventListener('resize',resize);fetch('/api/images').then(r=>r.json()).then(data=>{items=data;$('images').innerHTML=items.map(x=>`<option>${esc(x.name)}</option>`).join('');resize();if(items.length)load();else $('status').textContent='No images'});
+</script></body></html>

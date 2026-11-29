@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "image": "10-six-pokemon-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 6,
+  "cards": [
+    {
+      "x": 161,
+      "y": 116,
+      "width": 355,
+      "height": 472,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 527,
+      "y": 124,
+      "width": 350,
+      "height": 454,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 871,
+      "y": 130,
+      "width": 354,
+      "height": 460,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 143,
+      "y": 608,
+      "width": 365,
+      "height": 511,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 519,
+      "y": 596,
+      "width": 368,
+      "height": 523,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 891,
+      "y": 589,
+      "width": 373,
+      "height": 526,
+      "visibility": "fully_visible"
+    }
+  ]
+}

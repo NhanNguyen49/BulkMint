@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "image": "11-nine-one-piece-cards.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 9,
+  "cards": [
+    {
+      "x": 126,
+      "y": 148,
+      "width": 301,
+      "height": 379,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 439,
+      "y": 149,
+      "width": 288,
+      "height": 378,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 741,
+      "y": 141,
+      "width": 299,
+      "height": 377,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 84,
+      "y": 539,
+      "width": 313,
+      "height": 430,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 425,
+      "y": 539,
+      "width": 311,
+      "height": 428,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 765,
+      "y": 532,
+      "width": 303,
+      "height": 431,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 65,
+      "y": 978,
+      "width": 316,
+      "height": 492,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 425,
+      "y": 977,
+      "width": 312,
+      "height": 495,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 776,
+      "y": 989,
+      "width": 328,
+      "height": 500,
+      "visibility": "fully_visible"
+    }
+  ]
+}

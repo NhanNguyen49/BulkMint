@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "image": "05-single-card-dark.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 1,
+  "cards": [
+    {
+      "x": 229,
+      "y": 385,
+      "width": 596,
+      "height": 825,
+      "visibility": "fully_visible"
+    }
+  ]
+}

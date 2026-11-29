@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "image": "06-five-overlapping-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 5,
+  "cards": [
+    {
+      "x": 799,
+      "y": 439,
+      "width": 524,
+      "height": 629,
+      "visibility": "overlapping",
+      "corners": [
+        [
+          1001,
+          453
+        ],
+        [
+          1320,
+          587
+        ],
+        [
+          1156,
+          1041
+        ],
+        [
+          824,
+          896
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 402,
+      "y": 103,
+      "width": 495,
+      "height": 522,
+      "corners": [
+        [
+          618,
+          109
+        ],
+        [
+          921,
+          221
+        ],
+        [
+          765,
+          645
+        ],
+        [
+          448,
+          525
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 907,
+      "y": 54,
+      "width": 526,
+      "height": 513,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          929,
+          140
+        ],
+        [
+          1228,
+          50
+        ],
+        [
+          1398,
+          463
+        ],
+        [
+          1083,
+          566
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 539,
+      "y": 492,
+      "width": 421,
+      "height": 613,
+      "visibility": "overlapping",
+      "corners": [
+        [
+          555,
+          628
+        ],
+        [
+          884,
+          560
+        ],
+        [
+          999,
+          1045
+        ],
+        [
+          646,
+          1118
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    },
+    {
+      "x": 13,
+      "y": 436,
+      "width": 654,
+      "height": 603,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          18,
+          729
+        ],
+        [
+          236,
+          457
+        ],
+        [
+          615,
+          732
+        ],
+        [
+          400,
+          1026
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ]
+    }
+  ]
+}

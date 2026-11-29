@@ -1,0 +1,86 @@
+{
+  "version": 2,
+  "split": "development",
+  "frozen_at_utc": "2026-11-29T16:43:45.451690+00:00",
+  "frozen_v1_manifest_sha256": "b997b6e01186ee848c6db6f37c0a16ceca7143f19e83acca3c015b7f02aeaece",
+  "source_backup_manifest_sha256": "486d52b719c499757c27d8ad1c8ec8eee7719bd0f3cb2494e06eed43096c3e3a",
+  "validation": {
+    "images": 14,
+    "cards": 77,
+    "fully_visible": 72,
+    "incomplete": 5,
+    "scored_polygons": 74,
+    "excluded_polygons": [
+      {
+        "image": "01-two-cards-dark.jpg",
+        "card_index": 1
+      },
+      {
+        "image": "02-four-sideways.jpg",
+        "card_index": 0
+      },
+      {
+        "image": "02-four-sideways.jpg",
+        "card_index": 3
+      }
+    ]
+  },
+  "images": {
+    "01-two-cards-dark.jpg": {
+      "image_sha256": "3c406b34192195ce87e8a81ade71add0e3f9b79bbd24200a3ee30a52a98f79f9",
+      "annotation_sha256": "0f9786e3a594d5d2ca09b233a0bf53ccccd1b79830d434d7c9ea0de07cf1e3e5"
+    },
+    "02-four-sideways.jpg": {
+      "image_sha256": "e2f73c3936a7d74ed55b71f10fc30d3627a9ffd45ce692ad62af21b3886ba5e5",
+      "annotation_sha256": "a56e84dcac0a872bd0a6d10d11db6647073c4ba4a31000403eb7fece4eeed060"
+    },
+    "03-empty-fabric.jpg": {
+      "image_sha256": "5f16ae3cffe6c5fca07b5fde7338ac8b1c3c4a0603b917f3752062758163b103",
+      "annotation_sha256": "55a640e3dc52cd1c5c39e1d05215e8b88dbe33d3e90eb0da73bbbd234aaaa21b"
+    },
+    "04-four-cards-with-mouse.jpg": {
+      "image_sha256": "d4344179b703d0af0d640918723d7a8b5282edd602f1e4b2a6c654ba82bc6839",
+      "annotation_sha256": "536ad227c3de7211ff588a4c92a955977f0c8f08ca2d4d518edb7d9a9d8ed4fa"
+    },
+    "05-single-card-dark.jpg": {
+      "image_sha256": "004a4763abbd2281697b64e9a044add4b24e302952429458990190f0bc099a53",
+      "annotation_sha256": "9add4784d4db5f0cde48dd13c32217212d7ab0feb62552e40d64cff7756fcd45"
+    },
+    "06-five-overlapping-cards.jpg": {
+      "image_sha256": "9da4f7d681edc45076a7fc020d2605cd8d7e104dd062df5e4542e61c9674aad2",
+      "annotation_sha256": "ad0c8d76ddb413683a71e157aa56cee8c2f539974cc65370ea441e2206db3671"
+    },
+    "07-six-cards-white-background.jpg": {
+      "image_sha256": "138c590ca3d63f111938ad0d3c7803fa1260414ebbdbe4b74238a69644977652",
+      "annotation_sha256": "fa86e4a8c8e5fa0d6e9f40a6b773a06364648bbea51ae67f31e675379599b78e"
+    },
+    "08-six-rotated-cards.jpg": {
+      "image_sha256": "50a5cbed39241152d9a57de139e9d3e4d361b908a49484789909e3ba9e46d76a",
+      "annotation_sha256": "7233e39c5d3b045147e3bb72ca11cd337e78d4822ef223f08e1fdad8d108a6d9"
+    },
+    "09-eight-pokemon-cards.jpg": {
+      "image_sha256": "b4a19ad879c845fd2914b9ab395b454d844067b59b3cb2faf0b568870860c980",
+      "annotation_sha256": "21d2feee5884085206e60033e321a787238b23011ccfb42ecf81fef112da5ae3"
+    },
+    "10-six-pokemon-cards.jpg": {
+      "image_sha256": "f6c58290518f1f9a24fc6c62841b99c66da2d8e3644a25da5be2522cf8eaf5fc",
+      "annotation_sha256": "ef0c42762aae04621fe621811a8a222b8fb1a9375898ce58b157400a4673df00"
+    },
+    "11-nine-one-piece-cards.jpg": {
+      "image_sha256": "819b45d53c5366a2d6cd1f84b5f39fdf4a9795701f1f4856ec4bfe239b57212b",
+      "annotation_sha256": "cb7b7d0c82f44f315f8856601fdd62bc135d65095d1a6e3ea171c23c34c3530e"
+    },
+    "12-ten-one-piece-cards.jpg": {
+      "image_sha256": "c8a3111c33f40f9a7c6651608f05c1d5b4805eeb07103e50a66ae6de8a78140b",
+      "annotation_sha256": "6f1fae2f85dde04a879e59e8b6aa3d2d1d73970caf36067b8e9434b5b4f3dff0"
+    },
+    "13-eight-one-piece-cards.jpg": {
+      "image_sha256": "97e85c6592d676d215e11f67b05de27ef1decbc9f94974084aa598b0ff6fefff",
+      "annotation_sha256": "f5593403d08b916e8d1d53638ed4a84772d30cb07a71c7d751cd90b203bf999a"
+    },
+    "14-eight-mixed-one-piece-cards.jpg": {
+      "image_sha256": "689e9585993cd0e03899bbb4e48db01c484d6473d2a60fc003d5f46fdf978c2f",
+      "annotation_sha256": "dd7a416318e5cc56dcebb0b0305a84e048f8e110d298a7a4c26907d4034be377"
+    }
+  }
+}

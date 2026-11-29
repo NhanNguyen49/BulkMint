@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "image": "01-two-cards-dark.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 2,
+  "cards": [
+    {
+      "x": 255,
+      "y": 215,
+      "width": 640,
+      "height": 890,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 930,
+      "y": 214,
+      "width": 606,
+      "height": 857,
+      "visibility": "frame_clipped"
+    }
+  ]
+}

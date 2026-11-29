@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "image": "08-six-rotated-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 6,
+  "cards": [
+    {
+      "x": 122,
+      "y": 231,
+      "width": 344,
+      "height": 433,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 450,
+      "y": 73,
+      "width": 404,
+      "height": 428,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 799,
+      "y": 119,
+      "width": 444,
+      "height": 433,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1057,
+      "y": 493,
+      "width": 408,
+      "height": 517,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 625,
+      "y": 576,
+      "width": 466,
+      "height": 520,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 121,
+      "y": 621,
+      "width": 504,
+      "height": 524,
+      "visibility": "fully_visible"
+    }
+  ]
+}

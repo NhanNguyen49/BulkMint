@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "image": "14-eight-mixed-one-piece-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 8,
+  "cards": [
+    {
+      "x": 46,
+      "y": 223,
+      "width": 314,
+      "height": 422,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 388,
+      "y": 207,
+      "width": 323,
+      "height": 435,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 736,
+      "y": 196,
+      "width": 321,
+      "height": 437,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1075,
+      "y": 184,
+      "width": 320,
+      "height": 448,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 34,
+      "y": 665,
+      "width": 328,
+      "height": 463,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 384,
+      "y": 654,
+      "width": 333,
+      "height": 466,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 726,
+      "y": 642,
+      "width": 340,
+      "height": 461,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 1078,
+      "y": 633,
+      "width": 323,
+      "height": 446,
+      "visibility": "fully_visible"
+    }
+  ]
+}

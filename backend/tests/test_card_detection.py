@@ -19,6 +19,7 @@ from card_detector import (
     DetectionDebugCapture,
     OpenCVCardDetector,
     _clip_candidate_to_image,
+    _perspective_crop,
     render_crop_preview,
 )
 from image_validation import MAX_IMAGE_BYTES, ImageObject, ValidatedImage
@@ -259,10 +260,9 @@ def test_detect_cards_endpoint_clips_negative_candidate_coordinates(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     detector = OpenCVCardDetector()
-    candidate = DetectionCandidate(
-        x=-24, y=-12, width=300, height=420, confidence=0.8, area=126000
-    )
+    candidate = DetectionCandidate(x=-24, y=-12, width=300, height=420, confidence=0.8, area=126000)
     monkeypatch.setattr(detector, "_detect_candidates", lambda _image, _debug: [candidate])
+    monkeypatch.setattr(card_detector_module, "_has_independent_visual_evidence", lambda *_: True)
     monkeypatch.setattr(card_detection_api, "get_card_detector", lambda: detector)
 
     response = authenticated_client.post(
@@ -276,13 +276,12 @@ def test_detect_cards_endpoint_clips_negative_candidate_coordinates(
     assert detection["y"] == 0
     assert detection["width"] == 276
     assert detection["height"] == 408
+    assert detection["needs_reposition"] is True
 
 
 def test_detector_returns_one_crop_per_detection() -> None:
     response = OpenCVCardDetector().detect(
-        validated_image_from_bytes(
-            image_bytes(cards=[(120, 120, 260, 370), (520, 120, 260, 370)])
-        )
+        validated_image_from_bytes(image_bytes(cards=[(120, 120, 260, 370), (520, 120, 260, 370)]))
     )
 
     assert response.count == 2
@@ -312,11 +311,64 @@ def test_crop_padding_is_clamped_to_image_boundaries() -> None:
     assert crop.height > candidate.height
 
 
+def test_perspective_crop_uses_four_distinct_corners() -> None:
+    image = Image.new("RGB", (700, 1200), "black")
+    corners = ((420.0, 618.0), (121.0, 926.0), (327.0, 1145.0), (628.0, 814.0))
+    ImageDraw.Draw(image).polygon(corners, fill="white")
+    candidate = DetectionCandidate(
+        x=121,
+        y=618,
+        width=508,
+        height=528,
+        confidence=0.9,
+        area=200000,
+        corners=corners,
+    )
+
+    crop = _perspective_crop(image, candidate)
+
+    assert crop is not None
+    assert crop.width > 100 and crop.height > 100
+    assert np.asarray(crop.convert("L")).mean() > 100
+
+
+def test_overlapping_outlines_trigger_batch_warning_and_no_listing_ready_crop(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    detector = OpenCVCardDetector()
+    candidates = [
+        DetectionCandidate(
+            x=x,
+            y=y,
+            width=200,
+            height=300,
+            confidence=confidence,
+            area=60000,
+            corners=((x, y), (x + 200, y), (x + 200, y + 300), (x, y + 300)),
+        )
+        for x, y, confidence in ((100, 100, 0.9), (180, 180, 0.7))
+    ]
+    monkeypatch.setattr(detector, "_detect_candidates", lambda _image, _debug: candidates)
+    monkeypatch.setattr(card_detector_module, "_has_independent_visual_evidence", lambda *_: True)
+
+    response = detector.detect(validated_image_from_bytes(image_bytes(cards=[])))
+
+    assert response.count == 2
+    assert any("hidden cards may be missed" in warning for warning in response.batch_warnings)
+    assert response.detections[1].needs_reposition
+    assert all(not detection.listing_ready for detection in response.detections)
+
+
 def test_tiled_recovery_crop_does_not_include_neighboring_card() -> None:
     image = Image.new("RGB", (200, 150), color=(220, 30, 30))
     ImageDraw.Draw(image).rectangle((0, 0, 99, 149), fill=(20, 40, 160))
     candidate = DetectionCandidate(
-        x=0, y=0, width=100, height=150, confidence=0.55, area=15000,
+        x=0,
+        y=0,
+        width=100,
+        height=150,
+        confidence=0.55,
+        area=15000,
         source="adaptive_tiled_recovery",
     )
 
@@ -333,14 +385,22 @@ def test_tiled_recovery_crop_does_not_include_neighboring_card() -> None:
 @pytest.mark.parametrize(
     ("candidate", "expected"),
     [
-        (DetectionCandidate(x=-24, y=10, width=124, height=180, confidence=0.8, area=1),
-         (0, 10, 100, 180)),
-        (DetectionCandidate(x=10, y=-30, width=120, height=190, confidence=0.8, area=1),
-         (10, 0, 120, 160)),
-        (DetectionCandidate(x=330, y=10, width=100, height=180, confidence=0.8, area=1),
-         (330, 10, 70, 180)),
-        (DetectionCandidate(x=10, y=350, width=120, height=90, confidence=0.8, area=1),
-         (10, 350, 120, 50)),
+        (
+            DetectionCandidate(x=-24, y=10, width=124, height=180, confidence=0.8, area=1),
+            (0, 10, 100, 180),
+        ),
+        (
+            DetectionCandidate(x=10, y=-30, width=120, height=190, confidence=0.8, area=1),
+            (10, 0, 120, 160),
+        ),
+        (
+            DetectionCandidate(x=330, y=10, width=100, height=180, confidence=0.8, area=1),
+            (330, 10, 70, 180),
+        ),
+        (
+            DetectionCandidate(x=10, y=350, width=120, height=90, confidence=0.8, area=1),
+            (10, 350, 120, 50),
+        ),
     ],
 )
 def test_candidate_bounds_are_intersected_with_image(
@@ -356,9 +416,7 @@ def test_candidate_bounds_are_intersected_with_image(
 
 
 def test_candidate_fully_outside_image_is_rejected() -> None:
-    candidate = DetectionCandidate(
-        x=-200, y=20, width=100, height=180, confidence=0.8, area=1
-    )
+    candidate = DetectionCandidate(x=-200, y=20, width=100, height=180, confidence=0.8, area=1)
 
     assert _clip_candidate_to_image(candidate, image_width=400, image_height=400) is None
 
@@ -367,10 +425,9 @@ def test_detect_response_and_crop_use_clipped_candidate_geometry(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     detector = OpenCVCardDetector()
-    candidate = DetectionCandidate(
-        x=-24, y=-12, width=450, height=430, confidence=0.8, area=1
-    )
+    candidate = DetectionCandidate(x=-24, y=-12, width=450, height=430, confidence=0.8, area=1)
     monkeypatch.setattr(detector, "_detect_candidates", lambda _image, _debug: [candidate])
+    monkeypatch.setattr(card_detector_module, "_has_independent_visual_evidence", lambda *_: True)
 
     response = detector.detect(validated_image_from_bytes(image_bytes(cards=[], size=(400, 400))))
 
@@ -455,17 +512,14 @@ def test_real_regression_dataset_has_distinct_complete_detections(
 ) -> None:
     dataset = Path(__file__).parent / "card_detection_dataset" / "regression"
     fixture = dataset / "images" / fixture_name
-    annotation = json.loads(
-        (dataset / "annotations" / f"{fixture.stem}.json").read_text()
-    )
+    annotation = json.loads((dataset / "annotations" / f"{fixture.stem}.json").read_text())
     response = OpenCVCardDetector().detect(validated_image_from_bytes(fixture.read_bytes()))
     detected_boxes = [
         (detection.x, detection.y, detection.width, detection.height)
         for detection in response.detections
     ]
     expected_boxes = [
-        (card["x"], card["y"], card["width"], card["height"])
-        for card in annotation["cards"]
+        (card["x"], card["y"], card["width"], card["height"]) for card in annotation["cards"]
     ]
 
     assert response.count == annotation["expected_count"]
@@ -526,8 +580,7 @@ def test_detector_recalls_three_by_three_grid_touching_left_boundary() -> None:
     assert sum(detection.x < 40 for detection in response.detections) == 3
     assert response.debug is not None
     assert not any(
-        diagnostic.reason == "outside image boundary"
-        for diagnostic in response.debug.diagnostics
+        diagnostic.reason == "outside image boundary" for diagnostic in response.debug.diagnostics
     )
 
 
@@ -590,8 +643,7 @@ def test_detector_rejects_frame_sized_card_like_contour() -> None:
     assert response.count == 0
     assert response.debug is not None
     assert any(
-        diagnostic.reason == "spans image boundary"
-        for diagnostic in response.debug.diagnostics
+        diagnostic.reason == "spans image boundary" for diagnostic in response.debug.diagnostics
     )
 
 
@@ -651,8 +703,7 @@ def test_detector_can_collect_candidate_rejection_diagnostics() -> None:
     assert debug_capture.contours_found > 0
     assert debug_capture.plausible_candidates > 0
     assert any(
-        diagnostic.reason == "aspect ratio rejected"
-        for diagnostic in debug_capture.diagnostics
+        diagnostic.reason == "aspect ratio rejected" for diagnostic in debug_capture.diagnostics
     )
 
 
@@ -679,14 +730,14 @@ def test_portrait_crop_dimensions_remain_portrait() -> None:
     assert crop.height > crop.width
 
 
-def test_landscape_crop_dimensions_remain_landscape() -> None:
+def test_sideways_card_crop_is_normalized_to_portrait() -> None:
     response = OpenCVCardDetector().detect(
         validated_image_from_bytes(image_bytes(cards=[(160, 200, 420, 280)]))
     )
 
     crop = decode_data_uri_image(response.detections[0].crop_image)
 
-    assert crop.width > crop.height
+    assert crop.height > crop.width
 
 
 def test_crop_response_size_stays_bounded_for_large_images() -> None:

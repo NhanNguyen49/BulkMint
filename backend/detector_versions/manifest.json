@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "purpose": "Immutable comparison inputs; runnable copies differ from original source only in import paths.",
+  "source_files": {
+    "detector_versions/common/card_detection_models.py": "b93274d5eb3d7c09758803e695e71e6529153cd5b1770710c99e031f6664b5d7",
+    "detector_versions/common/image_validation.py": "771721ac487bb05d40444ca6815420ba74432cd6bc62801760781d1b6e50988b",
+    "detector_versions/final_v2/card_detector.py": "38ac3a025340ad8d0f99e1a9b1b94ea38aeb0a783c4fc07d97046defa636af69",
+    "detector_versions/joint_candidate/card_detector.py": "cf8b58d09f00fe71b2b3240b5b386103676731eeaa4371da716a2901533253ae",
+    "detector_versions/joint_candidate/joint_quad_refinement.py": "d56ea0768bb7bb8d382bc23a96e99f0d585a3f91ed1456bc0b3f0f2ed661d3ed",
+    "detector_versions/original_sources/final_v2_card_detector.py": "3401ee6bd81c7c853deed6831c2370ef8419ada8eca19e7b74dd0ada31b1f8c8",
+    "detector_versions/original_sources/joint_candidate_card_detector.py": "c786828258da4feb91afadfe9defb020542f03b681448b9435a00d3f7b8b477c",
+    "detector_versions/original_sources/joint_quad_refinement.py": "d56ea0768bb7bb8d382bc23a96e99f0d585a3f91ed1456bc0b3f0f2ed661d3ed",
+    "pyproject.toml": "35c39dc679b45415551b1a8cf95ec1ecae137ca452b635a43329d3ee4d8dcd4c",
+    "uv.lock": "a582b45cd40b185fc13ff19033c6bf400a0edc98cbd184ae6ad9bb64e85a56e5"
+  },
+  "source_checkpoints": {
+    "final_v2_detector_sha256": "3401ee6bd81c7c853deed6831c2370ef8419ada8eca19e7b74dd0ada31b1f8c8",
+    "joint_detector_sha256": "c786828258da4feb91afadfe9defb020542f03b681448b9435a00d3f7b8b477c"
+  },
+  "recorded_runtime": {
+    "python": "3.14.6",
+    "opencv": "4.13.0",
+    "numpy": "2.2.6",
+    "pillow": "12.3.0",
+    "pydantic": "2.13.4"
+  }
+}

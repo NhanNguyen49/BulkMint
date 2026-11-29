@@ -1,0 +1,331 @@
+{
+  "version": 2,
+  "image": "07-six-cards-white-background.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 6,
+  "cards": [
+    {
+      "x": 46,
+      "y": 50,
+      "width": 395,
+      "height": 498,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          84,
+          50
+        ],
+        [
+          441,
+          61
+        ],
+        [
+          421,
+          548
+        ],
+        [
+          46,
+          542
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 70,
+        "y": 48,
+        "width": 358,
+        "height": 499
+      },
+      "polygon_bbox_proposal": {
+        "x": 46,
+        "y": 50,
+        "width": 395,
+        "height": 498
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    },
+    {
+      "x": 523,
+      "y": 48,
+      "width": 413,
+      "height": 512,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          523,
+          77
+        ],
+        [
+          872,
+          48
+        ],
+        [
+          936,
+          522
+        ],
+        [
+          567,
+          560
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 526,
+        "y": 59,
+        "width": 414,
+        "height": 483
+      },
+      "polygon_bbox_proposal": {
+        "x": 523,
+        "y": 48,
+        "width": 413,
+        "height": 512
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    },
+    {
+      "x": 1045,
+      "y": 48,
+      "width": 372,
+      "height": 485,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          1048,
+          48
+        ],
+        [
+          1394,
+          61
+        ],
+        [
+          1417,
+          533
+        ],
+        [
+          1045,
+          528
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 1027,
+        "y": 39,
+        "width": 402,
+        "height": 508
+      },
+      "polygon_bbox_proposal": {
+        "x": 1045,
+        "y": 48,
+        "width": 372,
+        "height": 485
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    },
+    {
+      "x": 46,
+      "y": 571,
+      "width": 412,
+      "height": 548,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          82,
+          571
+        ],
+        [
+          458,
+          577
+        ],
+        [
+          438,
+          1119
+        ],
+        [
+          46,
+          1112
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 58,
+        "y": 562,
+        "width": 396,
+        "height": 572
+      },
+      "polygon_bbox_proposal": {
+        "x": 46,
+        "y": 571,
+        "width": 412,
+        "height": 548
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    },
+    {
+      "x": 540,
+      "y": 600,
+      "width": 389,
+      "height": 538,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          551,
+          600
+        ],
+        [
+          914,
+          601
+        ],
+        [
+          929,
+          1136
+        ],
+        [
+          540,
+          1138
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 533,
+        "y": 576,
+        "width": 409,
+        "height": 567
+      },
+      "polygon_bbox_proposal": {
+        "x": 540,
+        "y": 600,
+        "width": 389,
+        "height": 538
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    },
+    {
+      "x": 1000,
+      "y": 605,
+      "width": 400,
+      "height": 543,
+      "visibility": "fully_visible",
+      "corners": [
+        [
+          1010,
+          605
+        ],
+        [
+          1378,
+          619
+        ],
+        [
+          1400,
+          1148
+        ],
+        [
+          1000,
+          1146
+        ]
+      ],
+      "corner_status": [
+        "visible",
+        "visible",
+        "visible",
+        "visible"
+      ],
+      "historical_box": {
+        "x": 990,
+        "y": 591,
+        "width": 428,
+        "height": 557
+      },
+      "polygon_bbox_proposal": {
+        "x": 1000,
+        "y": 605,
+        "width": 400,
+        "height": 543
+      },
+      "corner_order_convention": "clockwise_cyclic",
+      "semantic_top_left_index": null,
+      "frame_clipped": false,
+      "overlapping": false,
+      "needs_reposition": false,
+      "reposition_reason": null,
+      "corner_note": "",
+      "bbox_source": "polygon_minmax_proposed",
+      "polygon_scored": true
+    }
+  ],
+  "tags": [
+    "white_background"
+  ],
+  "review": {
+    "status": "verified",
+    "reviewer": "Dataset owner approval in conversation, 2026-11-29",
+    "verified_at": "2026-11-29T16:43:45.430688+00:00",
+    "basis": "15-page visual review and explicit photo 01, 02, 04, 06 decisions"
+  },
+  "annotation_basis": "manual_physical_corners_and_owner_approved_metadata"
+}

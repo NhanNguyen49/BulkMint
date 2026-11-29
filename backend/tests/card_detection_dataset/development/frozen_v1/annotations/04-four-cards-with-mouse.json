@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "image": "04-four-cards-with-mouse.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 4,
+  "cards": [
+    {
+      "x": 280,
+      "y": 352,
+      "width": 335,
+      "height": 432,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 648,
+      "y": 310,
+      "width": 343,
+      "height": 446,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 277,
+      "y": 818,
+      "width": 346,
+      "height": 498,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 656,
+      "y": 797,
+      "width": 362,
+      "height": 500,
+      "visibility": "fully_visible"
+    }
+  ]
+}

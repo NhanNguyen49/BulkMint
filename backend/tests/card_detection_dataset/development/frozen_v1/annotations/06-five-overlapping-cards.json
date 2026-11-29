@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "image": "06-five-overlapping-cards.jpg",
+  "image_width": 1536,
+  "image_height": 1152,
+  "expected_count": 5,
+  "cards": [
+    {
+      "x": 20,
+      "y": 460,
+      "width": 593,
+      "height": 560,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 449,
+      "y": 111,
+      "width": 477,
+      "height": 529,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 927,
+      "y": 49,
+      "width": 474,
+      "height": 506,
+      "visibility": "fully_visible"
+    },
+    {
+      "x": 557,
+      "y": 564,
+      "width": 448,
+      "height": 550,
+      "visibility": "overlapping"
+    },
+    {
+      "x": 835,
+      "y": 457,
+      "width": 481,
+      "height": 582,
+      "visibility": "overlapping"
+    }
+  ]
+}

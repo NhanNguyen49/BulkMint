@@ -1,0 +1,384 @@
+{
+  "benchmark": "development/frozen_v2",
+  "independent_holdout": false,
+  "images": 14,
+  "cards": 77,
+  "excluded_polygons": [
+    {
+      "image": "01-two-cards-dark.jpg",
+      "card_index": 1
+    },
+    {
+      "image": "02-four-sideways.jpg",
+      "card_index": 0
+    },
+    {
+      "image": "02-four-sideways.jpg",
+      "card_index": 3
+    }
+  ],
+  "versions": {
+    "final_v2": {
+      "tp": 76,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.987012987012987,
+      "f1": 0.9934640522875817,
+      "fully_visible_recall": {
+        "detected": 72,
+        "denominator": 72,
+        "rate": 1.0
+      },
+      "box_iou": {
+        "mean": 0.928845,
+        "denominator": 76
+      },
+      "raw_polygon_iou": {
+        "mean": 0.9207503446591132,
+        "denominator": 73
+      },
+      "crop_polygon_iou": {
+        "mean": 0.9386009293114334,
+        "denominator": 73
+      },
+      "raw_corner_error_px": {
+        "mean": 12.011875743735326,
+        "median": 8.84886360168457,
+        "denominator": 73
+      },
+      "crop_corner_error_px": {
+        "mean": 10.156841983533885,
+        "median": 7.953376770019531,
+        "denominator": 73
+      },
+      "normalized_raw_corner_error": {
+        "mean": 0.020353815476028103,
+        "median": 0.015416652932460154,
+        "denominator": 73,
+        "definition": "Mean cyclic-aligned corner distance divided by ground-truth box diagonal"
+      },
+      "normalized_crop_corner_error": {
+        "mean": 0.01709405058098273,
+        "median": 0.013979897500072645,
+        "denominator": 73,
+        "definition": "Mean cyclic-aligned selected-crop corner distance divided by ground-truth box diagonal"
+      },
+      "incomplete_flagging": {
+        "flagged": 4,
+        "denominator": 5,
+        "rate_including_misses": 0.8
+      },
+      "usable_crop": {
+        "confirmed_pass": 64,
+        "fail": 6,
+        "unscored": 2,
+        "missed": 0,
+        "all_fully_visible": 72,
+        "confirmed_rate": 0.8888888888888888,
+        "scored_only_rate": 0.9142857142857143,
+        "reused_hash_verified_judgments": 76
+      },
+      "latency_ms": {
+        "median": 53.81381250481354,
+        "p95": 63.105082893162034,
+        "denominator_images": 14
+      },
+      "per_image": [
+        {
+          "image": "01-two-cards-dark.jpg",
+          "expected": 2,
+          "detected": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "02-four-sideways.jpg",
+          "expected": 4,
+          "detected": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "03-empty-fabric.jpg",
+          "expected": 0,
+          "detected": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "04-four-cards-with-mouse.jpg",
+          "expected": 4,
+          "detected": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "05-single-card-dark.jpg",
+          "expected": 1,
+          "detected": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "06-five-overlapping-cards.jpg",
+          "expected": 5,
+          "detected": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "image": "07-six-cards-white-background.jpg",
+          "expected": 6,
+          "detected": 6,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "08-six-rotated-cards.jpg",
+          "expected": 6,
+          "detected": 6,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "09-eight-pokemon-cards.jpg",
+          "expected": 8,
+          "detected": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "10-six-pokemon-cards.jpg",
+          "expected": 6,
+          "detected": 6,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "11-nine-one-piece-cards.jpg",
+          "expected": 9,
+          "detected": 9,
+          "tp": 9,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "12-ten-one-piece-cards.jpg",
+          "expected": 10,
+          "detected": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "13-eight-one-piece-cards.jpg",
+          "expected": 8,
+          "detected": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "14-eight-mixed-one-piece-cards.jpg",
+          "expected": 8,
+          "detected": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        }
+      ]
+    },
+    "joint_candidate": {
+      "tp": 76,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.987012987012987,
+      "f1": 0.9934640522875817,
+      "fully_visible_recall": {
+        "detected": 72,
+        "denominator": 72,
+        "rate": 1.0
+      },
+      "box_iou": {
+        "mean": 0.928845,
+        "denominator": 76
+      },
+      "raw_polygon_iou": {
+        "mean": 0.9207503446591132,
+        "denominator": 73
+      },
+      "crop_polygon_iou": {
+        "mean": 0.940976412396411,
+        "denominator": 73
+      },
+      "raw_corner_error_px": {
+        "mean": 12.011875743735326,
+        "median": 8.84886360168457,
+        "denominator": 73
+      },
+      "crop_corner_error_px": {
+        "mean": 9.788469964510774,
+        "median": 7.839010715484619,
+        "denominator": 73
+      },
+      "normalized_raw_corner_error": {
+        "mean": 0.020353815476028103,
+        "median": 0.015416652932460154,
+        "denominator": 73,
+        "definition": "Mean cyclic-aligned corner distance divided by ground-truth box diagonal"
+      },
+      "normalized_crop_corner_error": {
+        "mean": 0.016589114995260126,
+        "median": 0.013641890574027957,
+        "denominator": 73,
+        "definition": "Mean cyclic-aligned selected-crop corner distance divided by ground-truth box diagonal"
+      },
+      "incomplete_flagging": {
+        "flagged": 4,
+        "denominator": 5,
+        "rate_including_misses": 0.8
+      },
+      "usable_crop": {
+        "confirmed_pass": 65,
+        "fail": 5,
+        "unscored": 2,
+        "missed": 0,
+        "all_fully_visible": 72,
+        "confirmed_rate": 0.9027777777777778,
+        "scored_only_rate": 0.9285714285714286,
+        "reused_hash_verified_judgments": 76
+      },
+      "latency_ms": {
+        "median": 127.48377100069774,
+        "p95": 205.45448970297,
+        "denominator_images": 14
+      },
+      "per_image": [
+        {
+          "image": "01-two-cards-dark.jpg",
+          "expected": 2,
+          "detected": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "02-four-sideways.jpg",
+          "expected": 4,
+          "detected": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "03-empty-fabric.jpg",
+          "expected": 0,
+          "detected": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "04-four-cards-with-mouse.jpg",
+          "expected": 4,
+          "detected": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "05-single-card-dark.jpg",
+          "expected": 1,
+          "detected": 1,
+          "tp": 1,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "06-five-overlapping-cards.jpg",
+          "expected": 5,
+          "detected": 4,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1
+        },
+        {
+          "image": "07-six-cards-white-background.jpg",
+          "expected": 6,
+          "detected": 6,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "08-six-rotated-cards.jpg",
+          "expected": 6,
+          "detected": 6,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "09-eight-pokemon-cards.jpg",
+          "expected": 8,
+          "detected": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "10-six-pokemon-cards.jpg",
+          "expected": 6,
+          "detected": 6,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "11-nine-one-piece-cards.jpg",
+          "expected": 9,
+          "detected": 9,
+          "tp": 9,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "12-ten-one-piece-cards.jpg",
+          "expected": 10,
+          "detected": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "13-eight-one-piece-cards.jpg",
+          "expected": 8,
+          "detected": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        {
+          "image": "14-eight-mixed-one-piece-cards.jpg",
+          "expected": 8,
+          "detected": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        }
+      ]
+    }
+  }
+}

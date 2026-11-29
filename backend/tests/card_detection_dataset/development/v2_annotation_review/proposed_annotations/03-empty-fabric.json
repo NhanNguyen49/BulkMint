@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "image": "03-empty-fabric.jpg",
+  "image_width": 1152,
+  "image_height": 1536,
+  "expected_count": 0,
+  "cards": [],
+  "tags": [
+    "negative"
+  ],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "verified_at": null
+  },
+  "annotation_basis": "human_drawn_corners_with_frozen_v1_metadata_proposals"
+}
