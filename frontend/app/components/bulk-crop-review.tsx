@@ -1,5 +1,6 @@
 import { SUPPORTED_GAMES } from "@/types/cards";
 import type { CardAnalysisResult, DetectedGame } from "@/types/cards";
+import { hasValidFelixAssessment } from "@/lib/ai-crew";
 
 export type BulkCropForm = Pick<
   CardAnalysisResult,
@@ -32,6 +33,7 @@ export function BulkCropReview({
     result.identification_status === "review_required" || warnings.length > 0;
   const complete = Object.values(form).every((value) => value.trim().length > 0);
   const conflictNeedsEdit = reviewRequired && !identificationEdited;
+  const assessment = result.condition_assessment;
 
   return (
     <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-950 p-5">
@@ -78,7 +80,9 @@ export function BulkCropReview({
         <Field label="Condition Estimate" value={form.condition_guess} disabled={saving || saved}
           onChange={(value) => onUpdate("condition_guess", value)} />
       </div>
-      <p className="mt-2 text-sm text-zinc-400">Felix confidence: {result.condition_confidence ?? "unscored"}. {result.condition_explanation ?? "No visual condition evidence recorded."}</p>
+      <p className="mt-2 text-sm text-zinc-400">Felix original suggestion: {assessment?.category ?? "Unavailable"}</p>
+      <p className="mt-1 text-sm text-zinc-400">Felix confidence: {assessment?.confidence ?? result.condition_confidence ?? "unscored"}. Evidence: {assessment?.evidence ?? result.condition_explanation ?? "No visual condition evidence recorded."}</p>
+      {!hasValidFelixAssessment(result) && <p className="mt-1 text-sm text-amber-300">Felix evidence needs manual review; no complete condition assessment was returned.</p>}
       <p className="mt-1 text-sm text-amber-300">Front-only photos cannot establish complete condition or a professional grade. Inspect the back and correct the estimate before listing.</p>
 
       {conflictNeedsEdit && (

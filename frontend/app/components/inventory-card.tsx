@@ -2,6 +2,7 @@ import { EditCardFormView } from "./edit-card-form";
 import { ListingDraftPanel } from "./listing-drafts/listing-draft-panel";
 
 import type { EditCardForm, InventoryCard as InventoryCardType } from "@/types/cards";
+import type { CrewState } from "@/lib/ai-crew";
 
 type RemovalAction = "archive" | "delete";
 
@@ -26,6 +27,8 @@ type InventoryCardProps = {
   onCancelEditing: () => void;
   onOpenDrafts: (cardId: string) => void;
   onCloseDrafts: () => void;
+  onListingCrewState: (state: CrewState) => void;
+  onRocketCrewState: (state: CrewState) => void;
   onArchive: (cardId: string) => void;
   onDelete: (cardId: string) => void;
 };
@@ -48,6 +51,8 @@ export function InventoryCard({
   onCancelEditing,
   onOpenDrafts,
   onCloseDrafts,
+  onListingCrewState,
+  onRocketCrewState,
   onArchive,
   onDelete,
 }: InventoryCardProps) {
@@ -135,6 +140,8 @@ export function InventoryCard({
           cardRarity={card.rarity}
           cardCondition={card.condition_guess}
           onClose={onCloseDrafts}
+          onListingCrewState={onListingCrewState}
+          onRocketCrewState={onRocketCrewState}
         />
       )}
 

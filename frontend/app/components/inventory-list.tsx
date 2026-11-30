@@ -7,6 +7,7 @@ import type {
   InventoryCard as InventoryCardType,
   InventoryFilters,
 } from "@/types/cards";
+import type { CrewState } from "@/lib/ai-crew";
 
 type RemovalAction = "archive" | "delete";
 
@@ -35,6 +36,8 @@ type InventoryListProps = {
   onCancelEditing: () => void;
   onOpenDrafts: (cardId: string) => void;
   onCloseDrafts: () => void;
+  onListingCrewState: (state: CrewState) => void;
+  onRocketCrewState: (state: CrewState) => void;
   onArchive: (cardId: string) => void;
   onDelete: (cardId: string) => void;
 };
@@ -61,6 +64,8 @@ export function InventoryList({
   onCancelEditing,
   onOpenDrafts,
   onCloseDrafts,
+  onListingCrewState,
+  onRocketCrewState,
   onArchive,
   onDelete,
 }: InventoryListProps) {
@@ -116,6 +121,8 @@ export function InventoryList({
               onCancelEditing={onCancelEditing}
               onOpenDrafts={onOpenDrafts}
               onCloseDrafts={onCloseDrafts}
+              onListingCrewState={onListingCrewState}
+              onRocketCrewState={onRocketCrewState}
               onArchive={onArchive}
               onDelete={onDelete}
             />

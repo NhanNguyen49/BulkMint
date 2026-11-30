@@ -105,6 +105,8 @@ def test_real_sdk_sends_strict_schema_without_price() -> None:
     }
     assert result.condition_assessment is not None
     assert result.condition_assessment.category == IDENTIFICATION["condition_guess"]
+    assert result.condition_assessment.confidence == IDENTIFICATION["condition_confidence"]
+    assert result.condition_assessment.evidence == IDENTIFICATION["condition_explanation"]
     assert result.condition_assessment.model_version == "gpt-4.1-mini/identification-condition-v2"
 
 

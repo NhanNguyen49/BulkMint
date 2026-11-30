@@ -11,7 +11,10 @@ const compiled = ts.transpileModule(readFileSync(source, "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
 const componentExports = {};
-new Function("require", "exports", compiled)(createRequire(source), componentExports);
+const localRequire = createRequire(source);
+new Function("require", "exports", compiled)((id) => id === "@/lib/ai-crew"
+  ? { hasValidFelixAssessment: (result) => Boolean(result.condition_assessment) }
+  : localRequire(id), componentExports);
 
 function render(overrides = {}, showSaveAction = true) {
   return renderToStaticMarkup(createElement(componentExports.AnalysisReview, {
@@ -50,4 +53,18 @@ test("bulk crop review displays the same conflict without introducing a save act
   const html = render({ identification_status: "review_required" }, false);
   assert.match(html, /Identification review required/);
   assert.doesNotMatch(html, /Unsafe generated|Save to Inventory/);
+});
+
+test("review keeps Felix's original evidence separate from the seller correction", () => {
+  const html = render({
+    condition_guess: "Lightly Played",
+    condition_assessment: {
+      category: "Near Mint", confidence: "medium", evidence: "Visible edge wear.",
+      model_version: "test/v2", assessed_at: "2026-11-29T12:00:00Z",
+    },
+  });
+  assert.match(html, /Felix original suggestion: Near Mint/);
+  assert.match(html, /Felix confidence: medium/);
+  assert.match(html, /Evidence: Visible edge wear/);
+  assert.match(html, /Lightly Played/);
 });

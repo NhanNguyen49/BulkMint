@@ -72,6 +72,7 @@ type BulkDetectionPreviewProps = {
   selectedImage: string | null;
   onCardSaved?: (card: InventoryCard) => void;
   onBatchActivity?: (active: boolean) => void;
+  onCrewUpdate?: (state: AnalysisJobState | null, analysis: CardAnalysisResult | null) => void;
 };
 
 export function BulkDetectionPreview({
@@ -79,6 +80,7 @@ export function BulkDetectionPreview({
   selectedImage,
   onCardSaved,
   onBatchActivity,
+  onCrewUpdate,
 }: BulkDetectionPreviewProps) {
   const [result, setResult] = useState<CardDetectionResponse | null>(null);
   const [selectedDetectionIndex, setSelectedDetectionIndex] = useState<number | null>(
@@ -102,6 +104,8 @@ export function BulkDetectionPreview({
   const [batchSaving, setBatchSaving] = useState(false);
   const batchRevision = useRef(0);
   const batchController = useRef<AbortController | null>(null);
+  const batchLastAnalysis = useRef<CardAnalysisResult | null>(null);
+  const batchHadFailure = useRef(false);
   const batchStorageKey = "bulkmint-bulk-analysis";
   const uploadId = useRef<string | null>(null);
   const sourceSha256 = useRef<string | null>(null);
@@ -309,6 +313,7 @@ export function BulkDetectionPreview({
       setBatchSelectedIndex(index);
       setFormEdited(false);
       setIdentificationEdited(false);
+      onCrewUpdate?.(null, null);
       const batchItem = batchItems.find((item) => item.index === index);
       if (
         batchItem?.analysis &&
@@ -323,6 +328,7 @@ export function BulkDetectionPreview({
           condition_guess: batchItem.analysis.condition_guess,
         };
         setAnalysisResult(batchItem.analysis);
+        onCrewUpdate?.(batchItem.status, batchItem.analysis);
         setAnalysisForm(form);
         setIdentificationEdited(batchItem.identificationEdited);
         setSaved(batchItem.saveStatus === "saved");
@@ -342,6 +348,7 @@ export function BulkDetectionPreview({
 
     setAnalyzing(true);
     setAnalysisJobState("queued");
+    onCrewUpdate?.("queued", null);
     setAnalysisError(null);
     setAnalysisResult(null);
     setAnalysisForm(null);
@@ -355,12 +362,16 @@ export function BulkDetectionPreview({
       const job = await createIdentificationJob(request.cropFile, createIdempotencyKey());
       const completed = await pollAnalysisJob(job, {
         signal: controller.signal,
-        onUpdate: (updated) => setAnalysisJobState(updated.state),
+        onUpdate: (updated) => {
+          setAnalysisJobState(updated.state);
+          if (updated.state === "queued" || updated.state === "running") onCrewUpdate?.(updated.state, null);
+        },
       });
       const data = completed.result?.analysis;
       if (!data) throw new Error("The analysis job returned no identification result.");
       if (!cropSession.current.completeAnalysis(request, data)) return;
       setAnalysisResult(data);
+      onCrewUpdate?.(completed.state, data);
       setAnalysisForm({
         detected_game: data.detected_game,
         card_name: data.card_name,
@@ -374,6 +385,8 @@ export function BulkDetectionPreview({
     } catch (error) {
       if (!cropSession.current.isCurrent(request)) return;
       if (isAbortError(error)) return;
+      setAnalysisJobState("failed");
+      onCrewUpdate?.("failed", null);
       reportUnexpectedError("Selected crop analysis error:", error);
       setAnalysisError(
         error instanceof AnalysisJobError
@@ -432,6 +445,7 @@ export function BulkDetectionPreview({
       stage = "result";
       const analysis = completed.result?.analysis;
       if (!analysis) throw new Error("The analysis job returned no identification result.");
+      batchLastAnalysis.current = analysis;
       update({ job: completed, status: completed.state, analysis, error: null });
       update({
         form: {
@@ -445,6 +459,7 @@ export function BulkDetectionPreview({
       });
     } catch (error) {
       if (batchRevision.current !== revision || isAbortError(error)) return;
+      batchHadFailure.current = true;
       if (error instanceof AnalysisJobError) submittedJob = error.job;
       diagnostic(submittedJob, submittedJob?.state);
       update({
@@ -473,6 +488,9 @@ export function BulkDetectionPreview({
       ? { ...item, status: "idle", error: null }
       : item));
     setBatchRunning(true);
+    batchLastAnalysis.current = null;
+    batchHadFailure.current = false;
+    onCrewUpdate?.("running", null);
     onBatchActivity?.(true);
     // A previous single-crop review is not a result for this batch attempt.
     setAnalysisResult(null);
@@ -483,6 +501,11 @@ export function BulkDetectionPreview({
     setBatchSelectedIndex(null);
     await runBoundedBatch(queue, (item) => runBatchItem(item, revision), 2);
     if (batchRevision.current === revision) {
+      const last = batchLastAnalysis.current as CardAnalysisResult | null;
+      onCrewUpdate?.(
+        last ? (batchHadFailure.current ? "review_required" : last.identification_status === "review_required" ? "review_required" : "completed") : "failed",
+        last,
+      );
       setBatchRunning(false);
       batchController.current = null;
       onBatchActivity?.(false);

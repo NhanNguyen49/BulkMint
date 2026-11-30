@@ -1,4 +1,5 @@
 import type { CardAnalysisResult } from "@/types/cards";
+import { hasValidFelixAssessment } from "@/lib/ai-crew";
 
 type AnalysisReviewProps = {
   result: CardAnalysisResult;
@@ -22,6 +23,7 @@ export function AnalysisReview({
   const warnings = result.validation_warnings ?? [];
   const reviewRequired =
     result.identification_status === "review_required" || warnings.length > 0;
+  const assessment = result.condition_assessment;
   return (
     <div className="mt-6 bg-zinc-950 border border-zinc-800 rounded-xl p-5">
       <h2 className="text-xl font-semibold mb-1">Review Analysis</h2>
@@ -60,10 +62,12 @@ export function AnalysisReview({
         <span className="text-zinc-400">Card Number:</span>{" "}
         {result.card_number}
       </p>
-      <label className="block"><span className="text-zinc-400">Felix · condition suggestion:</span>{" "}
+      <p className="text-sm text-zinc-400">Felix original suggestion: {assessment?.category ?? "Unavailable"}</p>
+      <label className="block"><span className="text-zinc-400">Seller condition (editable):</span>{" "}
         {onConditionChange ? <input aria-label="Condition suggestion" value={result.condition_guess} onChange={(event) => onConditionChange(event.target.value)} disabled={saving || saved} className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1" /> : result.condition_guess}
       </label>
-      <p className="text-sm text-zinc-400">Confidence: {result.condition_confidence ?? "unscored"}. {result.condition_explanation ?? "No visual condition evidence recorded."}</p>
+      <p className="text-sm text-zinc-400">Felix confidence: {assessment?.confidence ?? result.condition_confidence ?? "unscored"}. Evidence: {assessment?.evidence ?? result.condition_explanation ?? "No visual condition evidence recorded."}</p>
+      {!hasValidFelixAssessment(result) && <p className="text-sm text-amber-300">Felix evidence needs manual review; no complete condition assessment was returned.</p>}
       <p className="text-sm text-amber-300">Front-only photos cannot establish complete condition. This is not a professional grade; check the back and correct the suggestion before listing.</p>
 
       {!reviewRequired && <div className="mt-5 border-t border-zinc-800 pt-4">

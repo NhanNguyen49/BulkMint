@@ -202,6 +202,11 @@ body {
   background: #f49a8e;
 }
 
+.crew-progress-dot.crew-state-review {
+  border-color: #f0b767;
+  background: #f0b767;
+}
+
 @keyframes crew-hero-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
@@ -268,6 +273,10 @@ body {
 
 .crew-state-failed .crew-member-mascot {
   animation: crew-concern 500ms ease-in-out 1;
+}
+
+.crew-state-review .crew-state-label {
+  color: #f0b767;
 }
 
 .crew-state-unavailable {

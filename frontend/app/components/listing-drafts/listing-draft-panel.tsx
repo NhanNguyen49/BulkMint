@@ -22,6 +22,7 @@ import {
 } from "@/lib/api/analysis-jobs";
 import { errorMessage, reportUnexpectedError } from "@/lib/api/client";
 import { acceptMarketPrice, fetchMarketPrice, type MarketLookup } from "@/lib/api/market-price";
+import { rocketCrewState, type CrewState } from "@/lib/ai-crew";
 import type { DraftForm, ListingDraft } from "@/types/listings";
 
 type ListingDraftPanelProps = {
@@ -34,6 +35,8 @@ type ListingDraftPanelProps = {
   cardRarity: string;
   cardCondition: string;
   onClose: () => void;
+  onListingCrewState: (state: CrewState) => void;
+  onRocketCrewState: (state: CrewState) => void;
 };
 
 function formFromDraft(draft: ListingDraft): DraftForm {
@@ -99,6 +102,8 @@ export function ListingDraftPanel({
   cardRarity,
   cardCondition,
   onClose,
+  onListingCrewState,
+  onRocketCrewState,
 }: ListingDraftPanelProps) {
   const [drafts, setDrafts] = useState<ListingDraft[]>([]);
   const [selectedDraft, setSelectedDraft] = useState<ListingDraft | null>(null);
@@ -106,6 +111,7 @@ export function ListingDraftPanel({
   const [editing, setEditing] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [generationState, setGenerationState] = useState<AnalysisJobState | null>(null);
+  const [lunaState, setLunaState] = useState<CrewState>("idle");
   const [loadingDrafts, setLoadingDrafts] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -176,6 +182,8 @@ export function ListingDraftPanel({
     generationController.current = controller;
     setGenerating(true);
     setGenerationState("queued");
+    setLunaState("active");
+    onListingCrewState("active");
     setError(null);
     setSuccess(null);
     setCopySuccess(null);
@@ -192,9 +200,15 @@ export function ListingDraftPanel({
       const createdDraft = completed.result?.draft;
       if (!createdDraft) throw new Error("The listing job returned no draft.");
       await loadDrafts(createdDraft.id);
+      setLunaState("completed");
+      onListingCrewState("completed");
       setSuccess(`Draft v${createdDraft.version} created.`);
     } catch (caughtError) {
       if (isAbortError(caughtError)) return;
+      const status: CrewState = caughtError instanceof AnalysisJobError && caughtError.job.state === "review_required" ? "review" : "failed";
+      setLunaState(status);
+      onListingCrewState(status);
+      setGenerationState(status === "review" ? "review_required" : "failed");
       reportUnexpectedError("Listing draft generation error:", caughtError);
       setError(
         caughtError instanceof AnalysisJobError
@@ -207,7 +221,7 @@ export function ListingDraftPanel({
         setGenerating(false);
       }
     }
-  }, [cardId, generating, loadDrafts]);
+  }, [cardId, generating, loadDrafts, onListingCrewState]);
 
   useEffect(() => {
     if (generatedCardRef.current === cardId) return;
@@ -243,10 +257,14 @@ export function ListingDraftPanel({
   async function checkMarketPrice() {
     if (marketBusy) return;
     setMarketBusy(true);
+    onRocketCrewState("active");
     setError(null);
     try {
-      setMarket(await fetchMarketPrice(cardId));
+      const lookup = await fetchMarketPrice(cardId);
+      setMarket(lookup);
+      onRocketCrewState(rocketCrewState(lookup.status));
     } catch (caughtError) {
+      onRocketCrewState("failed");
       setError(errorMessage(caughtError, "Unable to check market pricing."));
     } finally {
       setMarketBusy(false);
@@ -261,8 +279,10 @@ export function ListingDraftPanel({
       const updated = await acceptMarketPrice(selectedDraft.id, variantId);
       setDrafts((current) => current.map((draft) => draft.id === updated.id ? updated : draft));
       selectDraft(updated);
+      onRocketCrewState("completed");
       setSuccess("JustTCG market price accepted. Review your asking price before listing.");
     } catch (caughtError) {
+      onRocketCrewState("failed");
       setError(errorMessage(caughtError, "Unable to accept market price."));
     } finally {
       setMarketBusy(false);
@@ -375,15 +395,7 @@ export function ListingDraftPanel({
       </div>
 
       <ListingCrewStatus
-        state={
-          generationState === "queued" || generationState === "running"
-            ? "active"
-            : generationState === "failed"
-              ? "failed"
-              : generationState === "completed" || generationState === "review_required"
-                ? "completed"
-                : "idle"
-        }
+        state={lunaState}
       />
 
       <div className="mt-3 rounded-lg border border-zinc-700 p-3 text-sm">

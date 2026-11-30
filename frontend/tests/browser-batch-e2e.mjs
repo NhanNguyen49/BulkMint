@@ -119,9 +119,10 @@ try {
   await expect(page.getByRole("heading", { name: "Processing card" })).toBeVisible();
   const dots = page.locator(".crew-progress-rail .crew-progress-dot");
   assert.equal(await dots.count(), 5);
-  assert.equal(await page.locator(".crew-progress-rail .crew-state-idle").count(), 3);
-  await expect(page.locator(".crew-member.crew-state-active").filter({ hasText: "Captain Mint" })).toBeVisible();
-  await expect(page.locator(".crew-member.crew-state-active").filter({ hasText: "Ollie" })).toBeVisible();
+  assert.equal(await page.locator(".crew-progress-rail .crew-state-idle").count(), 2);
+  await expect(page.locator(".ai-crew-grid .crew-member").nth(0)).toHaveClass(/crew-state-active/);
+  await expect(page.locator(".ai-crew-grid .crew-member").nth(1)).toHaveClass(/crew-state-active/);
+  await expect(page.locator(".ai-crew-grid .crew-member").nth(2)).toHaveClass(/crew-state-active/);
   await expect(progress(9)).toBeVisible();
   await screenshot("03-nine-processing", ".ai-crew-panel");
   await screenshot("04-nine-progress", "#bulk-scan");
@@ -152,6 +153,7 @@ try {
     throw error;
   }
   await expect(page.getByRole("button", { name: "Save All Cards (8)" })).toBeVisible();
+  await expect(page.locator(".ai-crew-grid .crew-member").nth(2)).toHaveClass(/crew-state-completed/);
 
   await page.getByRole("button", { name: /Mock Card 01/ }).click();
   await expect(page.getByRole("heading", { name: "Review Selected Crop" })).toBeVisible();
@@ -173,6 +175,7 @@ try {
   console.log("nine-card batch, retry, review, save PASS");
 
   await page.getByRole("button", { name: "Generate Draft", exact: true }).first().click();
+  await expect(page.locator(".ai-crew-grid .crew-member").nth(4)).toHaveClass(/crew-state-active/);
   try {
     await expect(page.getByText("Draft v1 created.")).toBeVisible({ timeout: 30000 });
   } catch (error) {
@@ -181,8 +184,10 @@ try {
     throw error;
   }
   await expect(page.getByText(/Review-only draft for/)).toBeVisible();
+  await expect(page.locator(".ai-crew-grid .crew-member").nth(4)).toHaveClass(/crew-state-completed/);
   await page.getByRole("button", { name: "Check price" }).click();
   await expect(page.getByText(/Market pricing is not enabled/)).toBeVisible();
+  await expect(page.locator(".ai-crew-grid .crew-member").nth(3)).toHaveClass(/crew-state-unavailable/);
   await screenshot("08a-luna-listing-draft");
   await page.getByTitle("Close listing drafts").click();
   console.log("mock Luna listing draft, persistence, display PASS");

@@ -32,6 +32,7 @@ import {
 } from "@/lib/api/client";
 import { AuthenticationRequiredError } from "@/lib/api/authenticated-fetch";
 import { AnalysisSession } from "@/lib/analysis-session";
+import type { CrewState } from "@/lib/ai-crew";
 import { BROWSER_PREVIEW_TYPES, validateImageFile } from "@/lib/validation/images";
 import type {
   CardAnalysisResult,
@@ -55,6 +56,10 @@ export default function Home() {
   const [analysisUseBulkScan, setAnalysisUseBulkScan] = useState(false);
   const [analysisJobState, setAnalysisJobState] = useState<AnalysisJobState | null>(null);
   const [bulkAnalysisActive, setBulkAnalysisActive] = useState(false);
+  const [bulkCrewState, setBulkCrewState] = useState<AnalysisJobState | null>(null);
+  const [bulkCrewResult, setBulkCrewResult] = useState<CardAnalysisResult | null>(null);
+  const [listingCrewState, setListingCrewState] = useState<CrewState>("idle");
+  const [rocketStatus, setRocketStatus] = useState<CrewState>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [inventoryError, setInventoryError] = useState<string | null>(null);
   const [inventoryAuthRequired, setInventoryAuthRequired] = useState(false);
@@ -145,6 +150,8 @@ export default function Home() {
     setAnalysisError(null);
     setAnalysisUseBulkScan(false);
     setAnalysisJobState(null);
+    setBulkCrewState(null);
+    setBulkCrewResult(null);
     setSaveError(null);
     setResult(null);
     setSaved(false);
@@ -211,10 +218,14 @@ export default function Home() {
       });
       const data = completed.result?.analysis;
       if (!data) throw new Error("The analysis job returned no identification result.");
-      if (analysisSession.current.complete(request, data)) setResult(data);
+      if (analysisSession.current.complete(request, data)) {
+        setResult(data);
+        setAnalysisJobState(completed.state);
+      }
     } catch (error) {
       if (!analysisSession.current.isCurrent(request)) return;
       if (isAbortError(error)) return;
+      setAnalysisJobState("failed");
       reportUnexpectedError("Card analysis error:", error);
       setAnalysisUseBulkScan(error instanceof ApiResponseError && error.status === 409);
       setAnalysisError(
@@ -419,9 +430,11 @@ export default function Home() {
         <p className="text-zinc-400 mb-8">AI-powered TCG listing assistant</p>
 
         <AiCrewPanel
-          identificationState={analysisJobState}
+          identificationState={bulkCrewState ?? analysisJobState}
+          identificationResult={bulkCrewResult ?? result}
           batchIdentificationActive={bulkAnalysisActive}
-          conditionAssessed={Boolean(result && result.condition_confidence && result.condition_confidence !== "unscored")}
+          listingState={listingCrewState}
+          rocketState={rocketStatus}
         />
 
         <p className="mb-4 text-sm text-zinc-400">
@@ -489,6 +502,10 @@ export default function Home() {
             );
           }}
           onBatchActivity={setBulkAnalysisActive}
+          onCrewUpdate={(state, analysis) => {
+            setBulkCrewState(state);
+            setBulkCrewResult(analysis);
+          }}
         />
 
         <div className="mt-8">
@@ -522,8 +539,18 @@ export default function Home() {
             onUpdateEditField={updateEditField}
             onSaveEdit={saveEdit}
             onCancelEditing={cancelEditing}
-            onOpenDrafts={setDraftCardId}
-            onCloseDrafts={() => setDraftCardId(null)}
+            onOpenDrafts={(cardId) => {
+              setDraftCardId(cardId);
+              setListingCrewState("idle");
+              setRocketStatus("idle");
+            }}
+            onCloseDrafts={() => {
+              setDraftCardId(null);
+              setListingCrewState("idle");
+              setRocketStatus("idle");
+            }}
+            onListingCrewState={setListingCrewState}
+            onRocketCrewState={setRocketStatus}
             onArchive={archiveCard}
             onDelete={deleteCard}
           />

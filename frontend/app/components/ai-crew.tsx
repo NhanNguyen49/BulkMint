@@ -5,10 +5,12 @@ import Image from "next/image";
 
 import {
   crewStateLabel,
-  mapJobStateToCrewState,
+  felixCrewState,
+  identificationCrewState,
   type CrewJobState,
   type CrewState,
 } from "@/lib/ai-crew";
+import type { CardAnalysisResult } from "@/types/cards";
 
 type MascotProps = { size?: "small" | "large" };
 
@@ -72,34 +74,41 @@ export function CrewMember({ name, role, description, state, mascot }: CrewMembe
 
 type AiCrewPanelProps = {
   identificationState?: CrewJobState;
-  listingState?: CrewJobState;
+  identificationResult?: CardAnalysisResult | null;
+  listingState?: CrewState;
+  rocketState?: CrewState;
   batchIdentificationActive?: boolean;
-  conditionAssessed?: boolean;
 };
 
 export function AiCrewPanel({
   identificationState = null,
-  listingState = null,
+  identificationResult = null,
+  listingState = "idle",
+  rocketState = "idle",
   batchIdentificationActive = false,
-  conditionAssessed = false,
 }: AiCrewPanelProps) {
-  const ollieState = mapJobStateToCrewState(identificationState);
+  const ollieState = identificationCrewState(identificationState, identificationResult);
   const effectiveOllieState = batchIdentificationActive ? "active" : ollieState;
-  const lunaState = mapJobStateToCrewState(listingState);
+  const felixState = batchIdentificationActive ? "active" : felixCrewState(identificationState, identificationResult);
+  const lunaState = listingState;
   const captainState =
-    effectiveOllieState === "active" || lunaState === "active"
+    effectiveOllieState === "active" || lunaState === "active" || rocketState === "active"
       ? "active"
-      : ollieState === "failed" || lunaState === "failed"
+      : ollieState === "failed" || lunaState === "failed" || rocketState === "failed"
         ? "failed"
-        : ollieState === "completed" || lunaState === "completed"
+        : ollieState === "review" || felixState === "review" || lunaState === "review" || rocketState === "review"
+          ? "review"
+        : ollieState === "completed" || lunaState === "completed" || rocketState === "completed"
           ? "completed"
           : "idle";
   const activeAgent = effectiveOllieState === "active"
     ? { name: "Ollie the Owl", role: "Identification AI", message: batchIdentificationActive ? "Coordinating crop identifications…" : "Identifying the card…", mascot: <OllieMascot size="large" /> }
     : lunaState === "active"
       ? { name: "Luna the Cat", role: "Listing AI", message: "Generating an editable draft…", mascot: <LunaMascot size="large" /> }
+      : rocketState === "active"
+        ? { name: "Rocket", role: "Pricing", message: "Checking the market-price provider…", mascot: <RocketMascot size="large" /> }
       : null;
-  const panelLabel = activeAgent ? "Processing card" : "Crew standing by";
+  const panelLabel = activeAgent ? "Processing card" : captainState === "review" ? "Review needed" : "Crew standing by";
 
   return (
     <section className="ai-crew-panel" aria-labelledby="ai-crew-heading">
@@ -123,7 +132,7 @@ export function AiCrewPanel({
             {activeAgent?.message ?? "Ready for a card image or saved-card workflow."}
           </p>
           <div className="crew-progress-rail" aria-label="Workflow status">
-            {[captainState, effectiveOllieState, conditionAssessed ? "completed" : "idle", "idle", lunaState].map((state, index) => (
+            {[captainState, effectiveOllieState, felixState, rocketState, lunaState].map((state, index) => (
               <span
                 key={`crew-step-${index}`}
                 className={`crew-progress-dot crew-state-${state}`}
@@ -151,14 +160,14 @@ export function AiCrewPanel({
           name="Felix"
           role="Condition"
           description="Visual estimate from Ollie's card crop; confirm the back and edit before listing."
-          state={conditionAssessed ? "completed" : "idle"}
+          state={felixState}
           mascot={<FelixMascot size="large" />}
         />
         <CrewMember
           name="Rocket"
           role="Pricing"
-          description="Manual pricing is available. Market research requires a verified source."
-          state="idle"
+          description="Manual pricing stays available; market research needs a verified provider result."
+          state={rocketState}
           mascot={<RocketMascot size="large" />}
         />
         <CrewMember

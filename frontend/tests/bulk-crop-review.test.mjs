@@ -14,6 +14,7 @@ const componentExports = {};
 const localRequire = createRequire(source);
 new Function("require", "exports", compiled)((id) => id === "@/types/cards"
   ? { SUPPORTED_GAMES: ["Pokemon", "One Piece", "Unknown"] }
+  : id === "@/lib/ai-crew" ? { hasValidFelixAssessment: (result) => Boolean(result.condition_assessment) }
   : localRequire(id), componentExports);
 
 const form = {
@@ -50,4 +51,10 @@ test("saving, success, and API failure states are explicit", () => {
   assert.match(render({ saving: true }), /Saving selected crop/);
   assert.match(render({ saved: true }), /Saved to Inventory/);
   assert.match(render({ saveError: "API unavailable" }), /role="alert"[^>]*>API unavailable/);
+});
+
+test("bulk review flags missing Felix evidence for manual review", () => {
+  const html = render();
+  assert.match(html, /Felix original suggestion: Unavailable/);
+  assert.match(html, /Felix evidence needs manual review/);
 });
