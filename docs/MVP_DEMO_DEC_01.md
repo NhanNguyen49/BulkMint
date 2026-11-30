@@ -1,5 +1,28 @@
 # December 1 MVP demonstration path
 
+## November 29 live service startup and vision verification
+
+From the repository root, first verify local Supabase and the secret-bearing files without displaying their contents:
+
+```sh
+supabase status
+git check-ignore -v backend/.env backend/.env.local backend/.env.pre-recovery-20261129
+backend/.venv/bin/python backend/scripts/start_local_api.py --check
+backend/.venv/bin/python backend/scripts/start_local_analysis_worker.py --check
+```
+
+Use separate terminals for the services when they are not already running:
+
+```sh
+backend/.venv/bin/python backend/scripts/start_local_api.py
+backend/.venv/bin/python backend/scripts/start_local_analysis_worker.py
+cd frontend && npm run dev
+```
+
+The local launchers read `backend/.env` without printing keys, replace any stale or empty inherited `OPENAI_API_KEY` with the saved key, and obtain current **local** Supabase URL and credentials from `supabase status`. The worker launcher retains the JustTCG configuration. Run exactly one real worker. Check that `http://127.0.0.1:8001/health` responds and that the job queue is empty before restarting services; a running worker claims pending jobs and may make paid vision calls. Do not start the worker with `OPENAI_API_KEY=''`. The no-paid browser rehearsal pauses and resumes the existing process and injects its mock service only inside its own test process; it does not change the real worker environment. The `.env*` files and recovery backup are ignored by Git, with only the example templates tracked.
+
+The authorized live test used one single-card request and then the original ten failed card crops as a bounded batch: 11/11 identification jobs succeeded on their first attempt, and 11/11 returned a Felix category, confidence, and evidence. Median per-job elapsed time was 4.22 seconds (single: 5.42 seconds; ten-card total: 42.13 seconds). The provider reported 8,338 input and 1,793 output tokens. Estimated standard GPT-4.1 mini token cost is about $0.0062 using [OpenAI's published $0.40/$1.60 per-million input/output token rates](https://developers.openai.com/api/docs/models/gpt-4.1-mini); actual billing may differ. This used the entire 11-request authorization. The test account and jobs were cleaned, the original failed jobs were preserved, and one correctly configured worker was restored with an empty queue. Ollie produced card fields on all 11 calls, but several One Piece crops were labeled Dragon Ball Super, including Lulucia Kingdom, Nola, and Braham. Review the game and card number before saving or presenting a listing; successful job status does not verify identification accuracy. Felix's front-only suggestion also requires seller review.
+
 ## November 29 workflow update
 
 Smart Capture is available above upload with a default 3×3 guide, 2×2/2×3/2×5 alternatives, portrait/landscape preview, and empty slots. The overlay is excluded from captured JPEGs; choose **Detect Cards** afterward. Normal upload still works. Felix now presents Ollie's visible-evidence condition category, confidence, and explanation during review, with manual correction and a front-only disclaimer. Rocket still has no connected market source or pricing credential; the existing editable price is labeled a **manual asking price**, not a sold comparable. Live Ollie and Luna calls remain paid and were not made for this update.

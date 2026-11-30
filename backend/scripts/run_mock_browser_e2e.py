@@ -84,7 +84,6 @@ def run_locked() -> None:
     try:
         runner.create_user("owner")
         runner.create_user("other")
-        os.environ["OPENAI_API_KEY"] = "mock-browser-e2e-never-used"
         runner.mock_ai = SlowDeterministicAI()
         setattr(analysis_worker, "get_card_analysis_service", lambda: runner.mock_ai)
         setattr(

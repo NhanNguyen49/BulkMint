@@ -9,6 +9,7 @@ from PIL import Image
 import analysis_worker
 from analysis_job_models import AnalysisJobResponse
 from analysis_worker import AnalysisWorker
+from card_analysis import CardAnalysisConfigurationError
 from card_models import CardAnalysis
 from image_storage import CardImageForGeneration
 
@@ -91,6 +92,41 @@ def test_worker_crash_records_retryable_failure_for_lease_recovery() -> None:
     assert worker.run_once() is True
     assert jobs.updates[0]["status"] == "pending"
     assert jobs.updates[0]["error_code"] == "worker_failed"
+
+
+def test_missing_vision_key_fails_once_with_actionable_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job = make_job().model_copy(update={"input_image_id": uuid4()})
+    jobs = FakeJobs(job)
+
+    class FakeStorage:
+        cleaned = False
+
+        def get_image_by_id(self, **_kwargs: object) -> CardImageForGeneration:
+            return CardImageForGeneration(content=b"test-image", content_type="image/jpeg")
+
+        def delete_analysis_input(self, **_kwargs: object) -> None:
+            self.cleaned = True
+
+    def unconfigured_service() -> None:
+        raise CardAnalysisConfigurationError(
+            "Card analysis is not configured.", status_code=503
+        )
+
+    storage = FakeStorage()
+    monkeypatch.setattr(analysis_worker, "get_card_analysis_service", unconfigured_service)
+    worker = AnalysisWorker.__new__(AnalysisWorker)
+    worker.worker_id = "test-worker"
+    worker.jobs = cast(Any, jobs)
+    worker.storage = cast(Any, storage)
+    worker.access_token = "test-key"
+
+    assert worker.run_once() is True
+    assert jobs.updates[0]["status"] == "failed"
+    assert jobs.updates[0]["error_code"] == "provider_unconfigured"
+    assert jobs.updates[0]["lease_expires_at"] is None
+    assert storage.cleaned is True
 
 
 def test_worker_completes_identification_with_mocked_ai_and_cleans_input(

@@ -17,7 +17,12 @@ from pydantic import ValidationError
 import card_analysis
 import main
 from auth import AuthenticatedUser, get_current_user
-from card_analysis import AnalysisClient, CardAnalysisError, CardAnalysisService
+from card_analysis import (
+    AnalysisClient,
+    CardAnalysisConfigurationError,
+    CardAnalysisError,
+    CardAnalysisService,
+)
 from card_models import CardAnalysis, CardCreate, CardIdentification, CardUpdate
 from image_validation import read_validated_image
 
@@ -34,6 +39,18 @@ IDENTIFICATION = {
     "ebay_description": "Review the image for condition.",
 }
 USER = AuthenticatedUser(user_id=UUID(int=1), claims={}, access_token="test")
+
+
+def test_missing_vision_key_is_a_configuration_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("OPENAI_API_KEY", "")
+    card_analysis.get_card_analysis_service.cache_clear()
+    try:
+        with pytest.raises(CardAnalysisConfigurationError, match="not configured"):
+            card_analysis.get_card_analysis_service()
+    finally:
+        card_analysis.get_card_analysis_service.cache_clear()
 
 
 def upload() -> UploadFile:

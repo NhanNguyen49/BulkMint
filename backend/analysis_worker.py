@@ -17,7 +17,7 @@ from analysis_jobs_repository import (
     SupabaseAnalysisJobsRepository,
 )
 from audit_repository import get_audit_repository
-from card_analysis import get_card_analysis_service
+from card_analysis import CardAnalysisConfigurationError, get_card_analysis_service
 from image_storage import SupabaseImageStorage
 from image_validation import ImageObject, ValidatedImage
 from listing_generation import get_listing_generation_service
@@ -90,12 +90,20 @@ class AnalysisWorker:
             sha256=hashlib.sha256(image.content).hexdigest(),
         )
         try:
+            analysis_service = get_card_analysis_service()
+        except CardAnalysisConfigurationError as error:
+            self._persist_failure(
+                job_id, "provider_unconfigured", str(error), retryable=False
+            )
+            self._cleanup_input(owner_id, image_id)
+            return
+        try:
             step = run_identification(
                 IdentificationWorkflowRequest(
                     image=ValidatedImage(original=image_object, normalized=image_object)
                 ),
                 orchestrator=IdentificationOrchestrator(
-                    analysis_service=get_card_analysis_service()
+                    analysis_service=analysis_service
                 ),
             )
         except OrchestrationError as error:

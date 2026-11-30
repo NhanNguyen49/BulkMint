@@ -490,7 +490,6 @@ class Runner:
         try:
             owner_token = self.create_user("owner")
             other_token = self.create_user("other")
-            os.environ["OPENAI_API_KEY"] = "mock-e2e-never-used"
             setattr(analysis_worker, "get_card_analysis_service", lambda: self.mock_ai)
             self.worker = AnalysisWorker(worker_id=f"mock-e2e-{self.run_id.hex}")
             self.analyze_fixture("real-nine-card.png", owner_token, other_token)
