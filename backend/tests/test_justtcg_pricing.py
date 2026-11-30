@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
@@ -65,6 +66,7 @@ def test_justtcg_exact_match_and_cached_deduplication() -> None:
     assert len(requests) == 1
     assert requests[0].headers["x-api-key"] == "test-only"
     assert "OP01-001" in str(requests[0].url)
+    assert "include_statistics" not in requests[0].url.params
     assert first.variants[0].price_amount == Decimal("12.5")
     assert first.variants[0].price_kind == "provider_reported_market"
 
@@ -111,6 +113,41 @@ def test_justtcg_rejects_wrong_condition_and_set() -> None:
     assert pricing2.lookup(card()).status == "unmatched"
 
 
+def test_pokemon_number_padding_matches_without_changing_set_or_identity() -> None:
+    pokemon = replace(
+        card("Pokemon"), card_name="Pikachu", set_name="Base Set", card_number="58/102"
+    )
+    payload = {
+        "data": [{
+            "game": "Pokemon", "name": "Pikachu", "set_name": "Base Set",
+            "number": "058/102", "variants": [variant()],
+        }],
+        "meta": {"hasMore": False},
+    }
+    pricing = JustTCGPricing(
+        api_key="test", enabled=True,
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, json=payload)),
+    )
+    assert pricing.lookup(pokemon).status == "available"
+
+
+def test_laboon_is_not_matched_to_ryuma_card_number() -> None:
+    laboon = replace(card(), card_name="Laboon", set_name="Adventure on Kami's Island")
+    payload = {
+        "data": [{
+            "game": "One Piece Card Game", "name": "Laboon",
+            "set_name": "Adventure on Kami's Island", "number": "OP15-035",
+            "variants": [variant()],
+        }],
+        "meta": {"hasMore": False},
+    }
+    pricing = JustTCGPricing(
+        api_key="test", enabled=True,
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, json=payload)),
+    )
+    assert pricing.lookup(replace(laboon, card_number="OP15-036")).status == "unmatched"
+
+
 def test_justtcg_rate_limit_and_provider_failure() -> None:
     limited = JustTCGPricing(
         api_key="test",
@@ -126,6 +163,14 @@ def test_justtcg_rate_limit_and_provider_failure() -> None:
         transport=httpx.MockTransport(lambda request: httpx.Response(503)),
     )
     assert failed.lookup(card()).status == "provider_error"
+    invalid_key = JustTCGPricing(
+        api_key="test",
+        enabled=True,
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(401, json={"code": "INVALID_API_KEY"})
+        ),
+    )
+    assert invalid_key.lookup(card()).status == "provider_error"
 
 
 def test_original_felix_assessment_survives_manual_condition_edit() -> None:

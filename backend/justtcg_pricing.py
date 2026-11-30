@@ -54,6 +54,12 @@ def _key(value: str | None) -> str:
     return re.sub(r"[^a-z0-9]", "", (value or "").casefold())
 
 
+def _number_key(value: str | None) -> tuple[str, ...]:
+    """Ignore display padding while preserving the order of card-number parts."""
+    parts = re.findall(r"[a-z]+|\d+", (value or "").casefold())
+    return tuple(str(int(part)) if part.isdigit() else part for part in parts)
+
+
 class JustTCGPricing:
     def __init__(
         self,
@@ -139,7 +145,6 @@ class JustTCGPricing:
                         "number": card.card_number,
                         "limit": 20,
                         "include_price_history": "false",
-                        "include_statistics": "false",
                     },
                 )
             if response.status_code == 429:
@@ -178,13 +183,16 @@ class JustTCGPricing:
                 expected_game = (
                     "One Piece Card Game" if card.detected_game == "One Piece" else "Pokemon"
                 )
+                if _number_key(str(item.get("number") or "")) != _number_key(
+                    card.card_number
+                ):
+                    continue
                 if any(
                     _key(str(item.get(field) or "")) != _key(expected)
                     for field, expected in (
                         ("game", expected_game),
                         ("name", card.card_name),
                         ("set_name", card.set_name),
-                        ("number", card.card_number),
                     )
                 ):
                     continue

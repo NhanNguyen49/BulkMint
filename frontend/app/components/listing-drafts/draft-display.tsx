@@ -118,10 +118,12 @@ export function DraftDisplay({
             <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
               <div className="rounded-lg bg-zinc-950/70 p-3">
                 <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-                  Suggested Price
+                  Seller Asking Price
                 </dt>
                 <dd className="mt-1 text-base font-semibold text-amber-300">
-                  Price not verified
+                  {draft.price_amount === null
+                    ? "Not set"
+                    : `${draft.price_amount} ${draft.currency}`}
                 </dd>
               </div>
               <div className="rounded-lg bg-zinc-950/70 p-3">

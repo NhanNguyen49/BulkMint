@@ -11,6 +11,7 @@ import listing_api
 from auth import AuthenticatedUser, get_current_user
 from identification_validation import IdentificationReviewRequired
 from image_storage import CardImageForGeneration
+from justtcg_pricing import MarketLookup, MarketVariant
 from listing_generation import LISTING_PROMPT_VERSION
 from listing_models import (
     ListingDraftCreate,
@@ -188,6 +189,10 @@ class FakePricingRepository:
         return OBSERVATION_ID
 
     def create_manual_observation(self, **kwargs: object) -> UUID:
+        self.calls.append(kwargs)
+        return OBSERVATION_ID
+
+    def create_market_observation(self, **kwargs: object) -> UUID:
         self.calls.append(kwargs)
         return OBSERVATION_ID
 
@@ -441,6 +446,50 @@ def test_update_draft_persists_version_and_audit(
     assert isinstance(new_data, dict)
     assert old_data["version"] == 1
     assert new_data["version"] == 2
+
+
+def test_market_variant_acceptance_updates_luna_draft_with_provenance(
+    authenticated_client: TestClient,
+    draft_response: ListingDraftResponse,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = FakeListingRepository(draft_response)
+    pricing = FakePricingRepository()
+    audit = FakeAuditRepository()
+    variant = MarketVariant(
+        id="provider-variant-1",
+        card_name="Monkey D. Luffy",
+        set_name="Romance Dawn",
+        card_number="OP01-024",
+        condition="Near Mint",
+        printing="Normal",
+        language="English",
+        price_amount=Decimal("9.75"),
+        observed_at=datetime(2026, 11, 29, tzinfo=UTC),
+        retrieved_at=datetime(2026, 11, 29, tzinfo=UTC),
+    )
+    lookup = MarketLookup(status="available", variants=[variant], message="Select variant")
+    monkeypatch.setattr(listing_api, "get_listing_repository", lambda: repository)
+    monkeypatch.setattr(listing_api, "get_pricing_repository", lambda: pricing)
+    monkeypatch.setattr(listing_api, "get_audit_repository", lambda: audit)
+    monkeypatch.setattr(
+        listing_api, "get_justtcg_pricing", lambda: Mock(lookup=Mock(return_value=lookup))
+    )
+
+    quote_response = authenticated_client.get(f"/cards/{CARD_ID}/market-price")
+    assert quote_response.status_code == 200
+    assert quote_response.json()["variants"][0]["price_kind"] == "provider_reported_market"
+
+    accepted = authenticated_client.post(
+        f"/listing-drafts/{DRAFT_ID}/accept-market-price",
+        json={"variant_id": variant.id},
+    )
+    assert accepted.status_code == 200
+    assert accepted.json()["price_amount"] == "9.75"
+    assert accepted.json()["selected_pricing_observation_id"] == str(OBSERVATION_ID)
+    assert pricing.calls[0]["variant"] == variant
+    assert repository.updated_observation_id == OBSERVATION_ID
+    assert audit.events[0]["action"] == "listing_draft.market_price_accepted"
 
 
 @pytest.mark.parametrize("operation", ["create", "list", "get", "update"])
