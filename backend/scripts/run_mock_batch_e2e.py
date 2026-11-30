@@ -66,7 +66,7 @@ def real_worker_pid() -> int:
     matches = []
     for line in output.splitlines():
         pid, _, command = line.strip().partition(" ")
-        if re.search(r"(?:^|\s)analysis_worker\.py(?:\s|$)", command):
+        if re.search(r"(?:^|[\s/])analysis_worker\.py(?:\s|$)", command):
             matches.append(int(pid))
     if len(matches) != 1:
         raise RuntimeError(

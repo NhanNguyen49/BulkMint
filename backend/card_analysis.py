@@ -86,7 +86,7 @@ class CardAnalysisService:
                 max_output_tokens=1200,
                 store=False,
             )
-            usage = response.usage
+            usage = getattr(response, "usage", None)
             if usage is not None:
                 LOGGER.info(
                     "Vision usage model=%s input_tokens=%s output_tokens=%s total_tokens=%s",

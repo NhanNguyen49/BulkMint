@@ -14,6 +14,17 @@ fs.mkdirSync(screenshots, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ["camera"] });
 const page = await context.newPage();
+// This rehearsal tests the manual pricing fallback without consuming a live
+// JustTCG request while Rocket is enabled on the local API.
+await page.route("**/cards/*/market-price", (route) => route.fulfill({
+  status: 200,
+  contentType: "application/json",
+  body: JSON.stringify({
+    status: "unconfigured",
+    variants: [],
+    message: "Market pricing is not enabled. Enter an asking price manually.",
+  }),
+}));
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
 page.on("dialog", (dialog) => dialog.accept());
